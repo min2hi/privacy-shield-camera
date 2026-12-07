@@ -1,9 +1,22 @@
-# 04 — Data & Model Strategy
+# 04 — Dữ liệu và mô hình
 
-ID/payment card dùng mẫu giả, số/tên ngẫu nhiên và không mô phỏng danh tính thật. Receipt/document/phone/QR cần ghi rõ nguồn, license/consent và split theo scene/template để tránh leakage.
+## Năng lực hiện tại
 
-Mỗi dataset snapshot phải có manifest gồm ID, path, class, split group, source/license, SHA256, dimensions và annotation status. Không train trực tiếp từ thư mục ảnh không có manifest.
+| Lớp | Cách phát hiện | Trạng thái |
+|---|---|---|
+| Điện thoại | YOLOv8n pretrained COCO | Baseline phát triển |
+| Mã QR | ZXing-C++ với khôi phục nhòe theo trục, kèm OpenCV fallback | Đạt bộ giả lập, chờ nghiệm thu webcam |
+| Thẻ, giấy tờ, hóa đơn | Heuristic vùng hình chữ nhật và đặc trưng ảnh | Thử nghiệm |
+| Màn hình điện thoại | Lớp dành cho detector tương lai | Chưa khả dụng trên bundle hiện tại |
+| Khuôn mặt | YuNet | Có chế độ che mọi mặt, không cần mẫu |
+| Xác minh người đã đăng ký | MobileFaceNet ONNX | Tùy chọn, cần đo nhận nhầm và bỏ sót trên webcam thật |
 
-Đánh giá tối thiểu: per-class precision/recall/AP, confusion/support, false-negative review cho critical classes, latency CPU, size groups, rotation/light/occlusion slices và external holdout. Promotion chỉ dùng validation; test không dùng để tune.
+App đọc model từ máy. Detector có thể dùng model PyTorch hoặc ONNX từ Ultralytics có class map phù hợp. Khi dùng manifest, app kiểm tra SHA-256 và các lớp đã khai báo. Model mặc định vẫn là gói phát triển.
 
-Raw/private data, labels có thông tin cá nhân và weights generated không commit Git. Release model bundle phải có class map, thresholds, training config, dataset snapshot hash, library versions và metrics report.
+## Dữ liệu để nâng detector
+
+Dùng thẻ, tài liệu và QR giả lập. Với cảnh webcam có người thật, chỉ dùng dữ liệu đã có đồng ý và điều khoản sử dụng rõ. Chia tập theo mẫu thẻ, thiết bị và cảnh quay. Giữ riêng một tập test cho góc khó, ngược sáng, chuyển động và camera phổ thông. Không đưa ảnh webcam, mẫu mặt hoặc tập train vào Git.
+
+Bộ [MIDV-2020](https://arxiv.org/abs/2107.00396) là tài liệu xuất phát cho giấy tờ giả lập. Bổ sung clip webcam của dự án để đo khoảng cách từ dữ liệu tài liệu chụp gần tới họp trực tuyến.
+
+Đo riêng từng lớp và từng điều kiện. Các chỉ số chính là số khung che thiếu, thời gian lộ liên tục và che nhầm mỗi phút. Dùng thêm recall, precision và p95 để giải thích mức cải thiện. Xem [Model Training](08_Model_Training.md) và [Testing Strategy](17_Testing_Strategy.md).

@@ -1,173 +1,59 @@
-# 🛡️ Privacy Shield Camera
+# Privacy Shield Camera 2.0
 
-**Real-time AI-powered privacy protection for webcam feeds.**
+Ứng dụng Windows xử lý webcam tại máy. Xem trước hình đã xử lý, che khuôn mặt và vùng nhạy cảm, rồi chọn camera ảo trong ứng dụng họp hoặc phát sóng.
 
-Privacy Shield Camera tự động phát hiện và che phủ các đối tượng nhạy cảm (thẻ căn cước, thẻ ngân hàng, hóa đơn, QR code, điện thoại, tài liệu) trong luồng webcam thời gian thực, bảo vệ quyền riêng tư khi họp online, livestream, hoặc gọi video.
+## Chạy app
 
-## ✨ Key Features
+Bản thử nghiệm nội bộ 2.0.11 nằm trong `dist/rc-2.0.11/PrivacyShieldCamera/`. Mở `PrivacyShieldCamera.exe` cùng thư mục `_internal`. Gói này dùng YuNet để che mọi khuôn mặt. Bản chạy từ mã nguồn với cấu hình mặc định có thêm xác minh khuôn mặt tùy chọn. [Bắt đầu kiểm thử](docs/17_Testing_Strategy.md#bắt-đầu-kiểm-thử-trên-windows) · [Trạng thái nghiệm thu](docs/22_V2_Implementation_and_Acceptance.md) · [Đóng gói Windows](docs/18_Release_Packaging.md)
 
-| Feature | Description |
+Chạy các lệnh sau từ thư mục repo trên Windows x64 với Python 3.12. Bộ phụ thuộc đã khóa dùng chung cho launcher và CI.
+
+```powershell
+py -3.12 -m venv .venv
+.venv/Scripts/python.exe -m pip install --only-binary=:all: --require-hashes -r requirements-win-x64-py312.lock
+.venv/Scripts/python.exe privacy-shield-app/main.py --demo
+```
+
+Chạy không có `--demo` để mở camera cấu hình mặc định. Cảnh kiểm thử dùng dữ liệu giả lập và có thể chạy khi không có webcam. Các mô hình phát triển đã nằm trong `privacy-shield-app/models/`. App dùng file local và kiểm tra SHA-256 theo manifest của detector và checksum của hai model khuôn mặt.
+
+Sau khi cài môi trường, có thể mở trực tiếp `PrivacyShieldCamera.cmd` từ thư mục repo. Bản chạy từ mã nguồn dùng checkpoint `.pt` khi chưa xuất bản ONNX tương ứng.
+
+## Sử dụng
+
+1. **Camera.** Chọn webcam theo tên Windows hiển thị. **Xem trước đầu ra** hiển thị ảnh cùng hướng với camera ảo. App tự hiệu chỉnh webcam tích hợp Sonix `13D3:54B6` đã được kiểm tra. Với webcam khác có chữ bị lật, dùng **Chẩn đoán → Sửa ảnh bị lật trái–phải**. App lưu lựa chọn theo từng webcam.
+2. **Quy tắc.** Mặc định che mọi khuôn mặt được phát hiện, chưa cần đăng ký. Bật các lớp phù hợp theo nhu cầu. Một số lớp giấy tờ được ghi **Thử nghiệm**. Lớp thiếu model được ghi **Chưa khả dụng**.
+3. **Vùng che cố định.** Chọn **Vẽ vùng che** rồi kéo vùng cần che hoặc nhập tọa độ theo phần trăm. Ứng dụng lưu một vùng theo ID của từng thiết bị. Vẽ lại vùng từng lưu theo số thứ tự camera ở bản cũ. Kiểm tra vùng sau khi đổi góc đặt camera.
+4. **Camera ảo.** Cài OBS Studio và khởi tạo OBS Virtual Camera nếu máy cần backend OBS. Đóng phiên OBS Virtual Camera đang phát, chọn **Bắt đầu phát**, đợi trạng thái **Đang gửi hình đã xử lý**, rồi chọn thiết bị camera ảo trong Zoom, Teams hoặc OBS. Kiểm tra hình ngay trong ứng dụng nhận. Chọn lại **Bắt đầu phát** sau khi đổi nguồn.
+5. **Che ngay.** Bấm nút cạnh màn hình xem trước hoặc dùng **Ctrl+Shift+P** khi cửa sổ được focus. Camera ảo hiển thị **Đang yêu cầu che** trong lúc chờ, sau đó báo **Đang gửi màn hình che** khi backend xác nhận. Nếu camera ảo báo mất kết nối, tắt video trong ứng dụng nhận. Trong tab **Chẩn đoán**, xem loại vùng đang che, số đo xử lý và thông tin model.
+
+### Đăng ký khuôn mặt tùy chọn
+
+Đăng ký giúp dùng hai chế độ theo người đã đăng ký, dựa trên vector đặc trưng và bộ đối chiếu tại máy. Quá trình này không huấn luyện lại detector. App bật màn hình che trong lúc đăng ký, hỏi xác nhận trước khi thu mẫu và chỉ lưu khi bấm **HOÀN THÀNH**. Trên Windows, mẫu mới được mã hóa bằng DPAPI theo tài khoản và lưu tại `%LOCALAPPDATA%/PrivacyShieldCamera/`. Có thể xóa mẫu ngay trong **Quy tắc**.
+
+Mô hình có thể bỏ sót người hoặc vật. Đặt vùng che cố định cho vị trí luôn có thông tin riêng tư. Kết quả xác minh một người có thể sai, vì vậy dùng **Che mọi khuôn mặt** khi ưu tiên che mặt. Hướng dẫn chi tiết ở [Face Privacy](docs/07_Face_Privacy.md).
+
+## Model được triển khai thế nào?
+
+| Nhu cầu | Cách làm |
 |---|---|
-| 🔍 **Object Detection** | YOLOv8n + OpenCV hybrid detection for 7 privacy-sensitive classes |
-| 👤 **Face Recognition** | Multi-pose owner enrollment with YuNet + MobileFaceNet ONNX |
-| 🛡️ **Fail-Safe Mode** | Never leaks raw video frames on error — privacy-first architecture |
-| 🎭 **Smart Masking** | 3 modes: Solid, Gaussian Blur, Mosaic with per-class risk presets |
-| 📹 **Virtual Camera** | Output to OBS/Zoom/Teams via pyvirtualcam |
-| ⚡ **Real-time** | 25-30 FPS with frame skipping and temporal smoothing |
-| 🔒 **Encrypted Biometrics** | Face templates encrypted at rest with machine-derived keys |
-| 🌙 **Dark Mode UI** | PyDracula + Mint Green professional theme |
+| Chạy ứng dụng hằng ngày | Suy luận cục bộ với YOLOv8n qua ONNX Runtime trên CPU, YuNet và OpenCV. QR dùng ZXing-C++ kèm bước khôi phục nhòe do chuyển động. Xác minh khuôn mặt tùy chọn dùng MobileFaceNet. |
+| Hỗ trợ tốt hơn các vật như thẻ, hóa đơn và giấy tờ | Fine-tune một detector dùng chung trên dữ liệu đã gắn nhãn và kiểm tra theo cảnh trước khi thay baseline. |
+| Cá nhân hóa | Lưu quy tắc, vùng cố định theo camera và mẫu mặt do người dùng tự chọn. |
+| Thử model mới | Trỏ `model.path` và `model.manifest_path` tới trọng số đáng tin cậy và manifest tương ứng. Giữ model ở trạng thái `candidate` cho tới khi nghiệm thu. |
 
-## 🚀 Quick Start
+[Quy trình huấn luyện](docs/08_Model_Training.md) · [Kết quả triển khai và nghiệm thu 2.0](docs/22_V2_Implementation_and_Acceptance.md) · [Bộ tài liệu kỹ thuật](docs/README.md)
 
-### Prerequisites
-- Python 3.12+
-- Windows 10/11 (primary), Linux/macOS (experimental)
-- Webcam
+## Kiểm thử, đo và đóng gói
 
-### Installation
-```bash
-# Clone the repository
-git clone https://github.com/min2hi/privacy-shield-camera.git
-cd privacy-shield-camera
-
-# Create virtual environment
-python -m venv privacy-shield-app/.venv
-privacy-shield-app/.venv/Scripts/activate  # Windows
-# source privacy-shield-app/.venv/bin/activate  # Linux/macOS
-
-# Install dependencies
-pip install -r privacy-shield-app/requirements.txt
-pip install cryptography  # Optional: for biometric encryption
+```powershell
+.venv/Scripts/python.exe -m pytest -q
+.venv/Scripts/python.exe scripts/export_onnx_model.py
+.venv/Scripts/python.exe scripts/benchmark_camera.py --frames 90 --warmup 15
+.venv/Scripts/python.exe scripts/benchmark_camera.py --paced --frames 90 --warmup 15
+.venv/Scripts/python.exe privacy-shield-app/main.py --verify-demo
+.venv/Scripts/python.exe scripts/build_exe.py
 ```
 
-### Run
-```bash
-cd privacy-shield-app
-python main.py
-```
+Bản build phục vụ phát triển và kiểm thử. Script đóng gói tự chuẩn bị bundle ONNX. Dùng [kiểm tra camera ảo](docs/09_Virtual_Camera.md) để xác minh backend trên từng máy. Trước khi phân phối, thực hiện các bước trong [Đóng gói và nghiệm thu](docs/18_Release_Packaging.md).
 
-### Demo Mode (no webcam needed)
-Select "🎬 Demo Trực Quan" from the camera dropdown to see the app in action with synthetic ID cards, credit cards, and receipts.
-
-## 🏗️ Architecture
-
-```
-privacy-shield-app/
-├── main.py                    # Entry point (PySide6 GUI)
-├── app/
-│   ├── core/                  # Zero Qt dependencies
-│   │   ├── pipeline.py        # Main processing pipeline
-│   │   ├── detector.py        # YOLOv8 + heuristic detection
-│   │   ├── face_recognizer.py # YuNet + MobileFaceNet ONNX
-│   │   ├── masking.py         # Privacy mask effects
-│   │   ├── frame_scheduler.py # Frame skipping optimization
-│   │   ├── temporal_smoothing.py # Anti-flicker tracking
-│   │   ├── virtual_camera.py  # pyvirtualcam output
-│   │   └── model_bundle.py    # SHA256 model verification
-│   ├── ui/                    # PySide6 GUI layer
-│   │   ├── main_window.py     # Main application window
-│   │   ├── camera_worker.py   # QThread webcam worker
-│   │   ├── enroll_dialog.py   # Multi-pose face enrollment
-│   │   ├── custom_widgets.py  # ToggleSwitch, MetricCard
-│   │   └── style_sheets.py    # PyDracula + Mint theme
-│   └── utils/
-│       ├── config_loader.py   # YAML config with validation
-│       ├── logging_config.py  # Standard Python logging
-│       ├── console.py         # Backward-compat print wrapper
-│       └── crypto.py          # Biometric encryption
-├── configs/
-│   └── default.yaml           # Application configuration
-└── models/                    # ONNX/PT model files
-```
-
-### Design Principles
-- **Fail-Closed Privacy**: Raw video frames never reach output on any error
-- **Dependency Injection**: All core components are injectable for testing
-- **Thread Safety**: UI → Worker communication via `update_config()` with locks
-- **Zero Qt in Core**: `app/core/` has no Qt dependencies, fully testable
-
-## 🔧 Configuration
-
-Edit `configs/default.yaml` to customize:
-
-```yaml
-camera:
-  device_index: 0
-  width: 640
-  height: 480
-  fps: 30
-
-model:
-  confidence: 0.25
-  
-privacy:
-  mask_mode: mosaic        # solid_mask, gaussian_blur, mosaic
-  expand_bbox_ratio: 0.15  # Bbox expansion (0-1)
-  hold_frames: 5           # Temporal smoothing duration
-```
-
-## 🧪 Testing
-
-```bash
-# Run all tests
-python -m pytest tests/ -q
-
-# Run with coverage
-python -m pytest tests/ --cov=privacy-shield-app/app --cov-report=term-missing
-
-# Lint
-ruff check privacy-shield-app/ tests/
-```
-
-**Current: 74+ tests, ~75% line coverage**
-
-## 📋 Detection Classes
-
-| Class | Detection Method | Status |
-|---|---|---|
-| `cell phone` | YOLOv8n (COCO) | ✅ ML-based |
-| `id_card` | OpenCV heuristic | ⚠️ Experimental |
-| `credit_card` | OpenCV heuristic | ⚠️ Experimental |
-| `qr_code` | OpenCV QRCodeDetector | ✅ Reliable |
-| `receipt` | OpenCV heuristic | ⚠️ Experimental |
-| `document` | YOLO (book→document) | ⚠️ Remapped |
-| `smartphone_screen` | Derived from cell phone | ⚠️ Derived |
-
-> **Note**: Card/document detection uses OpenCV edge heuristics, not a trained ML model. For production use, consider training a custom YOLOv8 model on privacy-specific datasets.
-
-## 🔒 Privacy & Security
-
-- **Fail-safe**: Pipeline errors trigger black screen, never raw video
-- **SHA256 verification**: ONNX models verified on download
-- **Encrypted biometrics**: Face templates encrypted at rest (requires `cryptography`)
-- **No cloud**: All processing is 100% local, no data leaves the device
-- **Consent**: Face enrollment requires explicit user action
-
-## 📦 Building
-
-```bash
-# Build Windows .exe
-python scripts/build_exe.py
-
-# Output: dist/PrivacyShieldCamera/
-```
-
-## 🗺️ Roadmap
-
-- [x] Phase 1: Core pipeline with fail-safe
-- [x] Phase 2: Face recognition (multi-pose enrollment)
-- [x] Phase 3: Professional GUI (PyDracula theme)
-- [x] Phase 4: Thread safety & logging overhaul
-- [x] Phase 7: CI/CD pipeline
-- [ ] Phase 5-6: Custom model training
-- [ ] Phase 8: Performance profiling
-- [ ] Phase 11: Windows installer
-- [ ] Phase 12: Release & distribution
-
-## 📄 License
-
-MIT License — See [LICENSE](LICENSE) for details.
-
-## 👨‍💻 Author
-
-Built by [min2hi](https://github.com/min2hi)
+[Kiến trúc hiện tại](docs/05_System_Architecture.md) · [Cây thư mục](docs/14_Project_Structure.md)

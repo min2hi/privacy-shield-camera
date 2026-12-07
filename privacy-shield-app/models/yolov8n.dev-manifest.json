@@ -7,7 +7,6 @@
     "credit_card",
     "qr_code",
     "receipt",
-    "smartphone_screen",
     "document"
   ],
   "status": "development_only",

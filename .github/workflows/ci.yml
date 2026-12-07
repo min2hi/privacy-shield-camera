@@ -3,8 +3,10 @@ name: CI
 on:
   push:
     branches: [main, develop]
+    tags: ['v*']
   pull_request:
     branches: [main]
+  workflow_dispatch:
 
 jobs:
   test:
@@ -19,21 +21,70 @@ jobs:
       
       - name: Install dependencies
         run: |
-          python -m pip install --upgrade pip
-          pip install -r privacy-shield-app/requirements.txt
-          pip install pytest pytest-cov ruff
+          python -m pip install --only-binary=:all: --require-hashes -r requirements-win-x64-py312.lock
       
       - name: Lint with ruff
-        run: ruff check privacy-shield-app/ tests/ --output-format=github
-      
-      - name: Run tests
-        env:
-          QT_QPA_PLATFORM: offscreen
-        run: |
-          python -m pytest tests/ -q --tb=short
+        run: ruff check privacy-shield-app/ scripts/ tests/ --output-format=github
       
       - name: Run tests with coverage
         env:
-          QT_QPA_PLATFORM: offscreen
+          QT_QPA_PLATFORM: minimal
         run: |
-          python -m pytest tests/ --cov=privacy-shield-app/app --cov-report=term-missing -q
+          python -m pytest tests/ --cov=privacy-shield-app/privacy_shield --cov-report=term-missing -q
+
+      - name: Verify the ONNX bundle and desktop demo
+        env:
+          QT_QPA_PLATFORM: minimal
+        run: |
+          python scripts/export_onnx_model.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python scripts/benchmark_camera.py --paced --frames 10 --warmup 5
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python scripts/benchmark_session.py --duration 2 --cover-trials 2 --min-fps 0
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python privacy-shield-app/main.py --verify-demo
+
+      - name: Verify QR, card, paper and printed-field coverage for release
+        id: privacy_release
+        if: github.ref_type == 'tag' || github.event_name == 'workflow_dispatch'
+        run: |
+          python scripts/evaluate_privacy_video.py --generate datasets/ci-privacy --fixture-frames 16
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python scripts/evaluate_privacy_video.py --manifest datasets/ci-privacy/manifest.json --quality-gate packaging/privacy-release-gate.json --output artifacts/privacy-release.json
+          exit $LASTEXITCODE
+
+      - name: Save release privacy report
+        if: ${{ always() && (steps.privacy_release.outcome == 'success' || steps.privacy_release.outcome == 'failure') }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: privacy-release-report
+          path: artifacts/privacy-release.json
+          if-no-files-found: warn
+
+      - name: Verify the standalone Windows executable
+        env:
+          QT_QPA_PLATFORM: minimal
+        run: |
+          python scripts/build_exe.py --without-face-verification
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if (Get-ChildItem .\dist\PrivacyShieldCamera -Filter mobilefacenet.onnx -Recurse) {
+            throw 'The package includes an unexpected face verification model'
+          }
+          $process = Start-Process -FilePath .\dist\PrivacyShieldCamera\PrivacyShieldCamera.exe -ArgumentList '--verify-demo' -WindowStyle Hidden -PassThru
+          if (-not $process.WaitForExit(30000)) {
+            $process.Kill()
+            throw 'Standalone Windows demo timed out'
+          }
+          exit $process.ExitCode
+
+      - name: Verify the packaged virtual-camera worker
+        run: |
+          $process = Start-Process -FilePath .\dist\PrivacyShieldCamera\PrivacyShieldCamera.exe -ArgumentList '--check-camera-output' -WindowStyle Hidden -PassThru
+          if (-not $process.WaitForExit(15000)) {
+            $process.Kill()
+            throw 'Virtual-camera worker probe timed out'
+          }
+          if ($process.ExitCode -notin @(0, 2)) { exit $process.ExitCode }
+
+      - name: Verify the release inventory can be generated
+        run: python scripts/release_inventory.py dist/PrivacyShieldCamera --version "ci-$env:GITHUB_SHA" --output-dir dist

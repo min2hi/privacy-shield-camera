@@ -18,11 +18,9 @@ venv/
 Thumbs.db
 Desktop.ini
 
-# Secrets and local infrastructure state
+# Secrets
 .env
-infra/.env
 *.env
-!infra/.env.example
 *.pem
 *.key
 
@@ -42,7 +40,9 @@ privacy-shield-app/data/
 configs/registered_face.npy
 configs/registered_face.npy.json
 privacy-shield-app/configs/registered_face.npy
+privacy-shield-app/configs/registered_face.npy.json
 privacy-shield-app/models/checkpoints/
+privacy-shield-app/models/optimized/
 privacy-shield-app/models/*.engine
 privacy-shield-app/models/*.onnx.tmp
 models/*.pt

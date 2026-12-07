@@ -11,5 +11,3 @@ Privacy Shield Camera che thông tin nhạy cảm ngay trên máy người dùng
 5. Biometric enrollment có consent, reset và local-only storage.
 6. Custom model pipeline có dataset provenance và reproducible evaluation.
 7. Windows package, tests, documentation và demo evidence.
-
-AI Project Agent là deliverable hỗ trợ tùy chọn. Nó không chặn MVP desktop và không được nằm trong realtime path.

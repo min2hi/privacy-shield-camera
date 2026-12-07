@@ -1,76 +1,30 @@
-# 16 — Development Roadmap
+# 16 — Kế hoạch từ bản ứng viên đến phát hành
 
-## Quy tắc mỗi phase
+20/11/2026 · Windows x64
 
-- Đọc prerequisite và module contracts; không tự đổi privacy policy.
-- Viết regression cho boundary/hành vi rủi ro và chạy test liên quan.
-- Smoke đường thật sau unit test; hardware acceptance ghi riêng.
-- Ghi changelog, command, kết quả và phần chưa đạt.
-- Không sang phase phụ thuộc nếu acceptance cốt lõi chưa đạt.
+Dự án có ứng dụng desktop, suy luận tại máy, luồng camera ảo và môi trường build có khóa phiên bản. Bản 2.0.5 đạt cổng chất lượng giả lập cho QR và thẻ thanh toán, sẵn sàng cho testing nội bộ trên Windows. Nghiệm thu độ ổn định theo phiên 30 phút và thử trên đầu nhận thật vẫn đang mở. [Báo cáo nghiệm thu](22_V2_Implementation_and_Acceptance.md)
 
-## Phase 0 — Reproducible foundation
+Đợt 2.0.3 cải thiện nhịp phát và bổ sung đo theo cửa sổ trượt. Các phiên 70 và 45 giây tại đầu nhận giả lập đạt ngưỡng FPS ngắn hạn. Kiểm thử QR bổ sung cảnh có nhiều mã chất lượng khác nhau. Có cấu hình đóng gói che mặt bằng YuNet để loại MobileFaceNet khỏi gói thử nghiệm. Cổng 30 phút qua đầu nhận thật và các điều kiện thử nghiệm với dữ liệu nhạy cảm còn mở.
 
-- **Goal:** README/docs, Git hygiene, Python 3.12 venv, config validation, environment report.
-- **Files:** root metadata, `scripts/check_environment.py`, config tests.
-- **Acceptance:** clean install; imports/model files/config validation; pytest green; không secret/private artifact được track.
+CI có bước chặn đóng gói khi thẻ thanh toán hoặc QR trượt ngưỡng trên tập giả lập. Thử nghiệm với người dùng cần thêm video webcam độc lập và xác nhận camera ảo. [Tiêu chí kiểm tra](17_Testing_Strategy.md#kiểm-tra-chất-lượng-trước-khi-đóng-gói-bản-phát-hành)
 
-## Phase 1 — Core contracts và privacy regressions
+## Thứ tự triển khai
 
-- **Goal:** khóa detection/masking/scheduler/smoothing/fail-safe behavior.
-- **Tests:** bbox boundaries, mask modes, TTL/reset, detector errors, unsupported classes.
-- **Acceptance:** exception không trả raw frame; metrics thật; state reset đúng.
+| Ưu tiên | Hạng mục và công việc | Tiêu chí đạt | Đầu vào còn cần |
+|---|---|---|---|
+| **P0** | Củng cố vòng đời khung hình. Giữ một khung chờ trên giao diện, che preview khi khung quá hạn, bỏ khung gửi trễ và kiểm tra các cuộc đua khi đổi chính sách hoặc dừng. | Test giả lập kẹt nguồn, nghẽn giao diện và từ chối khung quá hạn ở tiến trình gửi đều đạt. Bản nguồn và bản Windows qua luồng demo che, tiếp tục và đóng. | Đã hoàn thành trong bản ứng viên 2.0.2. Đo đầu nhận thật ở P1. |
+| **P1** | Kiểm tra từ webcam tới DirectShow, rồi Zoom, Teams và OBS. Ghi kết quả khi bấm Che ngay, đổi nguồn, rút camera, driver bận và sleep/resume. | Chạy ma trận thiết bị có phiên bản và cấu hình rõ. Trên driver khỏe, mục tiêu p95 từ nút Che ngay đến màn che phía nhận là ≤250 ms. Khi driver lỗi, ghi thời gian giữ khung cuối và xác nhận app báo đúng trạng thái. | Máy Windows có OBS Virtual Camera hoặc Unity Capture đã đăng ký và ứng dụng nhận. |
+| **P1** | Ổn định 720p. Profile capture, YOLO, YuNet, QR, mask, preview và driver trên cùng máy và cùng tải. Ghi cả p50/p95, FPS khung mới, CPU và RAM. | Tối thiểu 24 khung mới/giây ở mọi cửa sổ 10 giây đầy đủ trong phiên 30 phút trên máy đích. Chạy cả lúc máy rảnh và khi chia sẻ màn hình. Mỗi tối ưu giữ được chất lượng che trên tập đối chiếu và thời gian Che ngay của đầu nhận. | Có thể tối ưu và đo trước bằng đầu nhận giả lập. Xác nhận cuối cần P1 camera thật. |
+| **P2** | Chuẩn bị bộ video webcam có nhãn cho khuôn mặt, thẻ, hóa đơn, tài liệu và QR. Đo theo chuyển động, ánh sáng, kích cỡ và cảnh có nhiều QR chất lượng khác nhau. Đối chiếu detector hiện tại và ứng viên trên cùng tập. | Tách train, validation và test theo thiết bị hoặc phiên quay. Ghi độ che, vùng che nhầm, số khung lộ liên tiếp và khả năng đọc lại QR theo từng lớp. Chốt ngưỡng theo lớp trên validation trước khi mở test. Chỉ thay detector khi kết quả test và hiệu năng đều đạt. | Video được cấp quyền, nhãn đã rà và biên bản phạm vi sử dụng. Tập giả lập hiện có dùng cho hồi quy. |
+| **P2** | Kiểm tra vòng đời dữ liệu người dùng và khả năng hỗ trợ. Thử đăng ký, hủy, xóa mẫu, lỗi quyền truy cập, nhiều camera và tỷ lệ DPI 100–200%. Rà log đầu nhận, thời gian chạy dài và thông báo khôi phục. | Xóa hoặc hủy mẫu được kiểm tra cả khi app mở lại. Log chẩn đoán chỉ chứa metadata. Trạng thái lỗi chỉ rõ người dùng cần chọn lại nguồn, bật driver hay tắt video phía nhận. | Có thể rà phần mềm trước. Cần thiết bị và phiên Windows thật để nghiệm thu DPI, hotplug và dữ liệu sinh trắc. |
+| **P3** | Chuẩn hóa bản phân phối. Chốt quyền dùng trọng số và thư viện, tạo installer, ký số, kiểm tra chữ ký và lưu danh mục file. | Từ mã nguồn và lock tái tạo được onedir cùng tài sản xác minh. Trên Windows sạch, cài, mở, nâng cấp, rollback và gỡ đều đạt. Hồ sơ công bố gồm checksum, giấy phép, phiên bản và ma trận tương thích. | Compiler Inno Setup, chứng chỉ ký, VM Windows sạch và quyết định quyền phân phối. |
 
-## Phase 2 — Camera/UI lifecycle
+## Mốc bàn giao
 
-- **Goal:** worker owned buffers, bounded disconnect, explicit runtime states, clean shutdown.
-- **Acceptance:** fake camera integration xanh; manual camera switch/disconnect evidence; UI không treo.
+1. **Bản ứng viên nội bộ.** P0 đạt, có gói Windows onedir, SHA-256 và kết quả demo. Dùng cảnh giả lập và ghi rõ các cổng còn mở.
+2. **Thử nghiệm với người dùng.** Hoàn thành P1 và P2, giữ bộ dữ liệu test độc lập và ký xác nhận kết quả trên cấu hình hỗ trợ. Giữ một bản có thể rollback.
+3. **Phát hành Windows.** Hoàn thành P3, bộ cài ký số vượt thử nghiệm trên máy sạch, tài liệu công bố khớp artifact.
 
-## Phase 3 — Virtual camera
+Phần cứng, dữ liệu và chuẩn bị phát hành có thể chạy song song. Mỗi thay đổi ảnh hưởng đến che hình phải chạy lại kiểm thử lỗi, so bộ video và ghi số đo trước khi thay bản đang dùng.
 
-- **Goal:** processed-only output adapter và trạng thái UI.
-- **Acceptance:** fake backend tests; OBS/Zoom manual smoke; output failure fail closed.
-
-## Phase 4 — Face privacy hardening
-
-- **Goal:** consent/quality/versioned template/reset, remove per-frame sensitive debug.
-- **Acceptance:** enrollment/verify/delete tests; corrupt template handled; threshold evaluation plan frozen.
-
-## Phase 5 — Dataset governance
-
-- **Goal:** synthetic/private manifest, license ledger, group-disjoint splits và annotation QC.
-- **Acceptance:** every sample traced/hashed or explicit rejected; no real ID/payment data.
-
-## Phase 6 — Custom model baseline
-
-- **Goal:** train/evaluate small detector and publish trusted bundle.
-- **Acceptance:** cold load, class compatibility, per-class metrics/slices, CPU benchmark.
-
-## Phase 7 — Model/runtime integration
-
-- **Goal:** capability-aware UI/config and model bundle validation.
-- **Acceptance:** unsupported labels blocked; corrupt/mismatched bundle fails before camera.
-
-## Phase 8 — Performance/robustness
-
-- **Goal:** profile capture/inference/masking/output; soak test; moving-object continuity.
-- **Acceptance:** declared 720p target on named hardware, memory stable, low-light/rotation reports.
-
-## Phase 9 — Agent/RAG completion
-
-- **Goal:** consistent Compose topology, allowlisted ingestion, memory/checkpoint/evaluation.
-- **Acceptance:** infra health checks, RAG citations, denylist tests; desktop remains independent.
-
-## Phase 10 — Security/privacy verification
-
-- **Goal:** secret scanning, data-flow audit, biometric deletion và crash behavior.
-- **Acceptance:** no raw artifacts/logs; fail-closed fault injection; privacy checklist signed.
-
-## Phase 11 — Windows packaging
-
-- **Goal:** versioned executable/installer, asset licenses, clean-machine startup và rollback.
-- **Acceptance:** install/run/uninstall on clean Windows VM; package hash/SBOM.
-
-## Phase 12 — Final evaluation/demo/report
-
-- **Goal:** freeze release candidate, results, limitations, demo and recovery plan.
-- **Acceptance:** Definition of Final trong tài liệu 20 đạt; mọi pending item ghi rõ, không đổi thành pass.
+[Quy trình kiểm thử](17_Testing_Strategy.md) · [Đánh giá detector](08_Model_Training.md) · [Phát hành Windows](18_Release_Packaging.md)

@@ -23,8 +23,8 @@ class StubFaceRecognizer:
 
 
 def make_pipeline(detections=None, face_rec=None):
-    from app.core.pipeline import PrivacyPipeline
-    from app.utils.config_loader import ConfigLoader
+    from privacy_shield.privacy.pipeline import PrivacyPipeline
+    from privacy_shield.storage.config import ConfigLoader
     config = ConfigLoader("privacy-shield-app/configs/default.yaml")
     detector = StubDetector(detections)
     face_recognizer = face_rec or StubFaceRecognizer()
@@ -64,7 +64,7 @@ def test_unsupported_classes_reported():
     assert "qr_code" in metrics["unsupported_classes"]
 
 
-def test_frame_skipping_reuses_detections():
+def test_detector_runs_on_each_input_frame():
     dets = [{
         "class_name": "cell phone",
         "confidence": 0.9,
@@ -72,12 +72,19 @@ def test_frame_skipping_reuses_detections():
     }]
     pipeline = make_pipeline(detections=dets)
     frame = np.ones((480, 640, 3), dtype=np.uint8) * 128
-    # Frame 1: should detect
-    _, m1 = pipeline.process_frame(frame, selected_classes=["cell phone"])
-    # Frame 2: should reuse (skip)
-    _, m2 = pipeline.process_frame(frame, selected_classes=["cell phone"])
-    assert m1["detected_count"] >= 1
-    assert m2["detected_count"] >= 1  # Reused from cache
+    received = []
+    real_detect = pipeline.detector.detect
+
+    def detect(current, selected_classes):
+        received.append(int(current[0, 0, 0]))
+        return real_detect(current, selected_classes)
+
+    pipeline.detector.detect = detect
+    for marker in (101, 102, 103):
+        frame[0, 0, 0] = marker
+        _, metrics = pipeline.process_frame(frame, selected_classes=["cell phone"])
+        assert metrics["detected_count"] >= 1
+    assert received == [101, 102, 103]
 
 
 def test_metrics_contain_fps_and_latency():

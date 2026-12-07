@@ -1,6 +1,6 @@
 import cv2
 import numpy as np
-from app.core.masking import Masker, clip_bbox, expand_bbox
+from privacy_shield.privacy.masking import Masker, clip_bbox, expand_bbox
 
 
 def test_expand_bbox_clips_to_frame_bounds():
@@ -44,3 +44,71 @@ def test_gaussian_blur_accepts_small_region():
     )
     assert output.shape == frame.shape
     assert cv2.countNonZero(cv2.cvtColor(output, cv2.COLOR_BGR2GRAY)) >= 0
+
+
+class TestMaskOverrideFaceProtection:
+    """Verify that override_mask_mode does NOT apply to face detections."""
+
+    def test_override_skips_face_detections(self):
+        """Face detections with explicit mask_mode should ignore override."""
+        masker = Masker(default_mask_mode="mosaic")
+        masker.override_mask_mode = "solid_mask"  # User selected Force Solid
+
+        frame = np.random.randint(0, 255, (480, 640, 3), dtype=np.uint8)
+        detections = [
+            {
+                "class_name": "face",
+                "bbox": (100, 100, 200, 200),
+                "confidence": 1.0,
+                "mask_mode": "gaussian_blur",
+            },
+            {"class_name": "cell phone", "bbox": (300, 300, 400, 400), "confidence": 0.9},
+        ]
+
+        # Should not crash and face should use gaussian_blur, not solid_mask
+        result = masker.apply_masks(frame, detections)
+        assert result is not None
+        assert result.shape == frame.shape
+        # Face region should be blurred, not all zeros (black)
+        assert result[110:190, 110:190].max() > 0
+        # Phone region should be solid black (all zeros)
+        assert result[310:390, 310:390].max() == 0
+
+    def test_override_applies_to_objects(self):
+        """Non-face detections should use override_mask_mode."""
+        masker = Masker(default_mask_mode="mosaic")
+        masker.override_mask_mode = "solid_mask"
+
+        frame = np.random.randint(0, 255, (480, 640, 3), dtype=np.uint8)
+        detections = [
+            {"class_name": "cell phone", "bbox": (100, 100, 200, 200), "confidence": 0.8},
+        ]
+        result = masker.apply_masks(frame, detections)
+        # The phone region should be solid black (all zeros)
+        assert result[110:190, 110:190].max() == 0  # solid_mask = black
+
+    def test_no_override_uses_preset(self):
+        """Without override, presets determine mask mode."""
+        masker = Masker(
+            class_mask_presets={"cell phone": "gaussian_blur"},
+            default_mask_mode="mosaic",
+        )
+        masker.override_mask_mode = None
+
+        frame = np.random.randint(0, 255, (480, 640, 3), dtype=np.uint8)
+        detections = [
+            {"class_name": "cell phone", "bbox": (100, 100, 200, 200), "confidence": 0.8},
+        ]
+        result = masker.apply_masks(frame, detections)
+        # Should be blurred, not solid black
+        assert result is not None
+
+
+def test_high_privacy_phone_is_opaque_even_with_blur_override():
+    frame = np.full((100, 100, 3), 127, np.uint8)
+    masker = Masker(default_mask_mode="solid_mask", expand_ratio=0)
+    masker.override_mask_mode = "gaussian_blur"
+    result = masker.apply_masks(frame, [{"class_name": "cell phone", "bbox": (20, 20, 60, 60),
+                                        "confidence": 0.9}])
+    assert not result[20:60, 20:60].any()
+    assert result[0, 0].tolist() == [127, 127, 127]

@@ -1,0 +1,21 @@
+{
+  "schema": 2,
+  "min_coverage": 0.98,
+  "min_class_instances": {
+    "credit_card": 224,
+    "id_card": 224,
+    "receipt": 224,
+    "document": 224,
+    "qr_code": 256
+  },
+  "min_sensitive_field_instances": {
+    "id_card": 224,
+    "credit_card": 224,
+    "receipt": 224,
+    "document": 224
+  },
+  "min_readable_qr": 120,
+  "min_negative_frames": 32,
+  "max_unlabelled_mask_percentage_p95": 5.0,
+  "max_unlabelled_mask_percentage": 15.0
+}

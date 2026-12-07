@@ -2,7 +2,7 @@
 
 ## Tài sản cần bảo vệ
 
-Raw frame, vùng văn bản/QR/thẻ, face embeddings, model/dataset provenance, secrets của agent và log runtime.
+Khung hình thô, vùng văn bản/QR/thẻ, mẫu xác minh khuôn mặt, thông tin nguồn gốc model và dataset, cùng log runtime.
 
 ## Threat chính
 
@@ -11,8 +11,7 @@ Raw frame, vùng văn bản/QR/thẻ, face embeddings, model/dataset provenance,
 - UI “protection off” bypass pipeline ngoài ý muốn.
 - Log/screenshot/debug lưu frame.
 - Face template bị commit, sao lưu hoặc đọc ngoài ý muốn.
-- Agent/RAG ingest dữ liệu sinh trắc hoặc secrets.
 
 ## Policy
 
-Production luôn fail closed. Mọi bypass raw preview phải là developer-only build flag, không có trong release. Log chỉ chứa timestamp, class, confidence, bbox ratios, latency và error code; không chứa pixels, OCR text hoặc embeddings. Face template phải local-only, có reset/delete và không được RAG ingest.
+Khi lỗi, bản phát hành gửi màn che. Mọi tùy chọn xem khung thô chỉ được dùng trong bản phát triển. Log giới hạn ở metadata như thời điểm, lớp, confidence, tọa độ tương đối, độ trễ và mã lỗi. Mẫu xác minh khuôn mặt chỉ lưu trên máy, có chức năng xóa và nằm ngoài log, gói phát hành và dữ liệu kiểm thử.

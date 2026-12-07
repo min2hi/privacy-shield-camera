@@ -8,7 +8,7 @@ import pytest
 def test_save_and_load_encrypted(tmp_path: Path):
     """Test round-trip encryption: save → load."""
     try:
-        from app.utils.crypto import load_encrypted_array, save_encrypted_array
+        from privacy_shield.storage.biometrics import load_encrypted_array, save_encrypted_array
     except ImportError:
         pytest.skip("crypto module not yet created")
 
@@ -25,7 +25,7 @@ def test_save_and_load_encrypted(tmp_path: Path):
 def test_load_plaintext_backward_compat(tmp_path: Path):
     """Legacy plaintext .npy files should load without error."""
     try:
-        from app.utils.crypto import load_encrypted_array
+        from privacy_shield.storage.biometrics import load_encrypted_array
     except ImportError:
         pytest.skip("crypto module not yet created")
 
@@ -41,7 +41,7 @@ def test_load_plaintext_backward_compat(tmp_path: Path):
 def test_load_nonexistent_returns_none(tmp_path: Path):
     """Missing file returns None."""
     try:
-        from app.utils.crypto import load_encrypted_array
+        from privacy_shield.storage.biometrics import load_encrypted_array
     except ImportError:
         pytest.skip("crypto module not yet created")
 
@@ -52,7 +52,7 @@ def test_load_nonexistent_returns_none(tmp_path: Path):
 def test_corrupted_file_returns_none(tmp_path: Path):
     """Corrupted file should not crash, returns None."""
     try:
-        from app.utils.crypto import load_encrypted_array
+        from privacy_shield.storage.biometrics import load_encrypted_array
     except ImportError:
         pytest.skip("crypto module not yet created")
 
@@ -67,7 +67,7 @@ def test_corrupted_file_returns_none(tmp_path: Path):
 def test_derive_machine_key():
     """Verify machine key derivation returns 32-byte urlsafe base64 key."""
     try:
-        from app.utils.crypto import _derive_machine_key
+        from privacy_shield.storage.biometrics import _derive_machine_key
     except ImportError:
         pytest.skip("crypto module not yet created")
 

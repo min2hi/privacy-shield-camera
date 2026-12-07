@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 import yaml
-from app.utils.config_loader import APP_ROOT, ConfigLoader
+from privacy_shield.storage.config import APP_ROOT, ConfigLoader
 
 
 def valid_config() -> dict:
@@ -22,8 +22,8 @@ def valid_config() -> dict:
             "mask_mode": "mosaic",
             "expand_bbox_ratio": 0.15,
             "hold_frames": 5,
-            "frame_skipping": {"enabled": True, "skip_ratio": 2},
         },
+        "face_recognition": {},
     }
 
 
@@ -46,10 +46,15 @@ def test_default_config_resolves_model_from_app_root():
         ("model.confidence", 1.1),
         ("model.iou", -0.1),
         ("model.image_size", 0),
+        ("model.learned_confidence", {"credit_card": -1}),
+        ("model.learned_confidence_min_box_fraction", 1.1),
+        ("model.phone_reference", "model.onnx"),
+        ("model.phone_reference", {"path": "model.onnx"}),
+        ("model.phone_reference", {"path": "model.onnx", "manifest_path": "manifest.json", "image_size": 0}),
         ("privacy.expand_bbox_ratio", 1.1),
         ("privacy.hold_frames", 0),
-        ("privacy.frame_skipping.skip_ratio", 0),
         ("privacy.mask_mode", "transparent"),
+        ("face_recognition.verification_enabled", "false"),
     ],
 )
 def test_invalid_config_is_rejected(tmp_path, key, value):
@@ -69,3 +74,11 @@ def test_non_mapping_yaml_is_rejected(tmp_path):
     path.write_text("- not\n- a\n- mapping\n", encoding="utf-8")
     with pytest.raises(ValueError, match="YAML mapping"):
         ConfigLoader(path)
+
+
+def test_older_yaml_with_retired_options_still_loads(tmp_path):
+    payload = valid_config()
+    payload["privacy"].update(fail_safe=False, frame_skipping={"enabled": True, "skip_ratio": 2})
+    loaded = ConfigLoader(write_config(tmp_path, payload))
+    assert loaded.get("camera.width") == 640
+    assert loaded.get("privacy.hold_frames") == 5

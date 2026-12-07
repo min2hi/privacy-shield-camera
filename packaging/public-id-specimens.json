@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "purpose": "Public specimen source catalog for training augmentation, not webcam acceptance",
+  "items": [
+    {"file": "de-1999-front.jpg", "group": "de-licence-1999", "side": "front", "size": [536, 343], "source": "https://commons.wikimedia.org/wiki/File:DE_licence_front.jpg", "url": "https://upload.wikimedia.org/wikipedia/commons/7/7c/DE_licence_front.jpg", "license": "Public domain, German official work (per source page)"},
+    {"file": "de-1999-back.jpg", "group": "de-licence-1999", "side": "back", "size": [539, 344], "source": "https://commons.wikimedia.org/wiki/File:DE_licence_back.jpg", "url": "https://upload.wikimedia.org/wikipedia/commons/c/ca/DE_licence_back.jpg", "license": "Public domain, German official work (per source page)"},
+    {"file": "de-2009-front.jpg", "group": "de-licence-2009", "side": "front", "size": [885, 560], "source": "https://commons.wikimedia.org/wiki/File:DE_Licence_2009_Front.jpg", "url": "https://upload.wikimedia.org/wikipedia/commons/0/07/DE_Licence_2009_Front.jpg", "license": "Public domain, German official work (per source page)"},
+    {"file": "de-2009-back.jpg", "group": "de-licence-2009", "side": "back", "size": [885, 560], "source": "https://commons.wikimedia.org/wiki/File:DE_Licence_2009_Back.jpg", "url": "https://upload.wikimedia.org/wikipedia/commons/9/9b/DE_Licence_2009_Back.jpg", "license": "Public domain, German official work (per source page)"},
+    {"file": "at-front.jpg", "group": "at-licence-specimen", "side": "front", "size": [480, 300], "source": "https://commons.wikimedia.org/wiki/File:A_Licence_Front.jpg", "url": "https://upload.wikimedia.org/wikipedia/commons/5/54/A_Licence_Front.jpg", "license": "Public domain, Austrian official work (per source page)"},
+    {"file": "at-back.jpg", "group": "at-licence-specimen", "side": "back", "size": [480, 300], "source": "https://commons.wikimedia.org/wiki/File:A_Licence_Back.jpg", "url": "https://upload.wikimedia.org/wikipedia/commons/f/fc/A_Licence_Back.jpg", "license": "Public domain, Austrian official work (per source page)"}
+  ]
+}

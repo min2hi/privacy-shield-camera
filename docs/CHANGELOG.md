@@ -1,5 +1,110 @@
 # Changelog
 
+## 2026-11-25 - Bản thử nghiệm nội bộ 2.0.11
+
+- Nhận diện giấy tờ theo cạnh của hình chữ nhật xoay và chi tiết in bên trong. Với hóa đơn nhỏ, lấy mẫu từ khung gốc để giữ nét chữ. Quy tắc giấy tờ có hướng dẫn dùng vùng che cố định khi góc quay hoặc ánh sáng bất lợi.
+- Phép đo video chấm cả vùng chứa chữ mẫu. Phép đo phiên camera kiểm tra khung cũ và khung mất dấu sau khi nhận màn che tới khi thấy khung mới sau lệnh tiếp tục. [Kết quả nghiệm thu](22_V2_Implementation_and_Acceptance.md)
+
+## 2026-11-20 — Bản dùng cho testing nội bộ 2.0.10
+
+- Bộ phát hiện QR mặc định dùng ZXing và khôi phục mã nhòe. OpenCV chỉ chạy khi được chọn làm bộ phát hiện QR, nhằm tránh áp thêm mặt nạ dựa riêng trên hình học.
+
+## 2026-11-20 — Bản dùng cho testing nội bộ 2.0.9
+
+- Lọc vùng giấy tờ trùng rõ với khuôn mặt đã phát hiện, kể cả khi chọn **Tắt che khuôn mặt**. Gỡ vùng nhận nhầm khỏi bộ giữ mặt nạ giữa các khung.
+- Hiển thị loại vùng đang che trong **Chẩn đoán**.
+
+## 2026-11-20 — Bản dùng cho testing nội bộ 2.0.8
+
+- Tự áp hiệu chỉnh cho webcam tích hợp Sonix đã xác nhận bị lật chữ, kể cả khi chưa có thiết lập người dùng.
+
+## 2026-11-20 — Bản dùng cho testing nội bộ 2.0.7
+
+- Thêm hiệu chỉnh trái–phải lưu theo webcam cho trường hợp chữ trong ảnh gốc bị lật. Áp hiệu chỉnh trước khi nhận diện và che ở cả ảnh xem trước và camera ảo.
+
+## 2026-11-20 — Bản dùng cho testing nội bộ 2.0.6
+
+- Chuẩn hóa góc xoay của webcam trước khi che. Hình xem trước và camera ảo giữ chiều chữ như người đối diện nhìn thấy.
+- Giữ tỷ lệ ảnh ở camera ảo và chuyển vùng che cố định theo hướng của khung hình.
+
+## 2026-11-20 — Bản dùng cho testing nội bộ 2.0.5
+
+- Dùng ZXing-C++ trong app và khôi phục vùng QR nhòe theo trục trước khi định vị lại. Giữ lựa chọn OpenCV để đối chiếu.
+- Vượt cổng chất lượng QR và thẻ thanh toán trên 16 clip giả lập. Đóng gói dependency và giấy phép cùng bản Windows.
+
+## 2026-11-20 — Bản ứng viên nội bộ 2.0.4
+
+- Kiểm tra phiên áp dụng của khung tại tiến trình camera ảo ngay trước lời gọi driver.
+- Lưu mẫu xác minh và metadata cùng nhau trong tệp mã hóa được thay thế nguyên tử.
+- Thêm ngưỡng diện tích che ngoài nhãn và build gói nội bộ từ mã nguồn đã kiểm tra.
+
+## 2026-11-20 — Thu gọn repo theo phạm vi ứng dụng Windows
+
+- Bỏ trợ lý phát triển, hạ tầng Docker và tài liệu, kiểm thử riêng của chúng.
+- Dọn các gói Windows cũ, bộ clip giả lập cũ và cache. Giữ bản ứng viên hiện tại, bộ clip dùng để nghiệm thu và báo cáo đối chiếu.
+
+## 2026-11-19 — Phát hiện thẻ nghiêng và lưu bộ clip nghiệm thu
+
+- Bổ sung phát hiện thẻ màu dựa trên hình chữ nhật xoay và chi tiết bên trong. Dùng lọc trung bình theo diện tích khi thu nhỏ để giữ viền thẻ.
+- Cho ứng viên QR thử nghiệm đọc ảnh có cạnh dài tới 960 pixel để giữ chi tiết ở mã nhỏ.
+- Ghi rõ nơi lưu trọng số, bộ clip giả lập và cấu trúc tập dữ liệu huấn luyện.
+
+## 2026-11-19 — Cổng chất lượng cho thẻ thanh toán và QR
+
+- Thêm chính sách nghiệm thu có ngưỡng độ che, số mẫu tối thiểu và kiểm tra QR còn đọc được. Báo cáo ghi kết quả từng tiêu chí.
+- CI chạy chính sách trước khi đóng gói cho tag phát hành hoặc lần chạy thủ công và giữ JSON khi trượt.
+
+## 2026-11-19 — Nhịp camera ảo, kiểm thử QR và đóng gói YuNet
+
+- Giữ nhịp gửi khi bộ phát thức dậy muộn. Nghiệm thu dùng cửa sổ FPS trượt và kiểm tra kích thước khung DirectShow đã giải mã.
+- Đánh giá mặt nạ che kín trên ảnh đầu ra, bổ sung cảnh có hai mã QR khác kích thước và độ tương phản.
+- Thêm chế độ đóng gói dùng YuNet để che mặt, với hai quy tắc tắt hoặc che mọi mặt và khả năng xóa mẫu cũ.
+
+## 2026-11-19 — Hạn dùng khung hình và kế hoạch phát hành
+
+- Giữ một khung preview chờ, dùng QImage BGR giữ dữ liệu riêng và che preview khi khung quá hạn hoặc khi đổi quy tắc.
+- Kiểm tra hạn dùng trước khi gọi driver. Đồng bộ lại trạng thái khi dừng trước lúc mở đầu ra và khi nhận xác nhận màn che cũ.
+- Cập nhật kế hoạch từ bản ứng viên đến thử nghiệm webcam và phát hành Windows.
+
+## 2026-11-19 — Dọn cây dự án và cập nhật trạng thái
+
+- Dọn gói build trung gian, môi trường kiểm thử tạm, cache và thư mục rỗng của bản cũ.
+- Gom bằng chứng 2.0.1 vào `artifacts/acceptance/` và các phép đối chiếu cũ vào `artifacts/history/`.
+- Gộp yêu cầu log vào chiến lược kiểm thử và tiêu chí bàn giao vào báo cáo nghiệm thu.
+
+## 2026-11-19 — Công cụ nghiệm thu và bản ứng viên Windows
+
+- Thêm bài đo phiên 720p bằng ID khung ở đầu nhận và thời gian che, có hỗ trợ DirectShow.
+- Thêm bộ sinh video giả lập, báo cáo độ che theo lớp và ứng viên QR thử nghiệm.
+- Khóa bộ phụ thuộc Windows x64/Python 3.12 có SHA-256, thêm inventory bản build và cấu hình installer.
+
+## 2026-11-19 — Độ tin cậy camera và QR
+
+- Tách luồng phát khỏi đọc camera và chạy pyvirtualcam trong tiến trình có thời hạn phản hồi. Gửi màn che khi người dùng yêu cầu hoặc khung quá hạn.
+- Dùng Qt Multimedia để mở và lưu vùng che theo ID camera. Thêm thông báo đặt lại vùng từng gắn với số thứ tự.
+- Che nhiều mã QR trong cùng một khung và sửa chồng chữ tại tab Chẩn đoán ở kích thước cửa sổ nhỏ.
+
+## 2026-11-19 — ONNX Runtime và bản Windows
+
+- Dùng YOLOv8n ONNX trực tiếp trên CPU. Liên kết bundle xuất với SHA-256 của checkpoint và kiểm tra class map khi nạp.
+- Đóng gói Windows bằng PyInstaller với ONNX Runtime. Thêm smoke test cho vòng đời demo và thoát app.
+- Thêm chọn backend camera ảo, báo tên thiết bị nhận và cung cấp lệnh kiểm tra DirectShow.
+
+## 2026-11-19 — Tách kiến trúc desktop 2.0
+
+- Dùng package `privacy_shield` với ranh giới giữa desktop, camera, privacy, inference và storage.
+- Dùng một đường xử lý khung hiện tại cho desktop và benchmark. Bỏ bộ bỏ khung, cache nhận diện cũ và đường CLI webcam nguyên mẫu.
+- Chuyển lưu hồ sơ vào DesktopPreferences và thu mẫu khuôn mặt vào phiên ghi danh của recognizer.
+- Xóa bản sao PyDracula và ba tài liệu nguyên mẫu đã được thay thế. Cập nhật đường dẫn kiểm thử và sơ đồ kiến trúc.
+
+## 2026-11-18 — Privacy Shield Camera 2.0 · bản phát triển
+
+- Xây màn hình Camera, tab Quy tắc và Chẩn đoán. Bổ sung màn hình che và vùng cố định theo nguồn.
+- Ghép xử lý với khung hiện tại, kiểm tra phiên quy tắc và báo trạng thái gửi từ backend camera ảo.
+- Dùng model local có kiểm tra tài sản. Thêm benchmark tổng hợp và công cụ kiểm tra dữ liệu, fine-tune một detector candidate.
+- Đăng ký mẫu mặt tùy chọn, lưu khi xác nhận và dùng DPAPI theo tài khoản trên Windows.
+- Đóng gói Windows theo danh sách tài sản model/config rõ ràng.
+
 ## 2026-10-08 — Phase 0 started
 
 - Established root README, Git ignore policy, test/lint configuration and 01–20 documentation structure.

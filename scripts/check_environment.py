@@ -57,7 +57,7 @@ def main() -> int:
 
     sys.path.insert(0, str(APP_ROOT))
     try:
-        from app.utils.config_loader import ConfigLoader
+        from privacy_shield.storage.config import ConfigLoader
 
         config = ConfigLoader(APP_ROOT / "configs" / "default.yaml")
         report["config"] = {

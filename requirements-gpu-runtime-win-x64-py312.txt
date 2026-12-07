@@ -1,0 +1,10 @@
+# Isolated optional CUDA 13 ONNX Runtime overlay.
+# Install with --no-deps into artifacts/gpu-runtime, alongside the locked CPU environment.
+onnxruntime-gpu==1.32.0 --hash=sha256:d8bc5d7668872889d605c1e7253581e021db7dea41a142ad2ab78d6d96f3f289
+nvidia-cublas==13.10.0.20 --hash=sha256:c310b749eea855b88fafb906de08d6819b87216c6711640771764fea5dcd8546
+nvidia-cuda-nvrtc==13.5.37 --hash=sha256:e8e6c10b251385707ae3abd7b4ee118de6736fd7678d0f0f4eab4d759f679c21
+nvidia-cuda-runtime==13.5.37 --hash=sha256:f225d3fa5ea6bfbb58fc4979ef72375cbe661d9107f0d8a4ff22cc151525e4a9
+nvidia-cudnn-cu13==9.28.1.4 --hash=sha256:73d874c6bd8a1c75ca040228f77c4e163efe9bab3b65bd85914e2b7334ac68ee
+nvidia-cufft==12.5.0.14 --hash=sha256:78e7585159ecf37d73af1ce43a5dea7fd3360e1af71cde08f070c07966a336bc
+nvidia-curand==10.4.5.25 --hash=sha256:f6a02a70f5b9715235df31a164a4bf3237a45be1600a5f435f5e4a0d8682eb22
+nvidia-nvjitlink==13.5.37 --hash=sha256:4465d4e8f2212118220b580c82523c5654f93a62906bd51d29d79bdfc12376c1

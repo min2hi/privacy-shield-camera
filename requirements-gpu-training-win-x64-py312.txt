@@ -1,0 +1,4 @@
+# Python 3.12 x64 Windows wheels from the official PyTorch CUDA 13.0 index.
+# Install into a separate target alongside the existing .venv, not into it.
+torch==2.14.1+cu130 --hash=sha256:0a09031e93632d14ef49553acd6211ece3ae9cdc0969a369b8c24e3cc4d15be9
+torchvision==0.29.1+cu130 --hash=sha256:14d3195e5e657fef46d08de0d3470da03a983fa383d8aa279e36e47e95d991c6
