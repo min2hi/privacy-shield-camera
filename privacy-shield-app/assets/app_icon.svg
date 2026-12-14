@@ -1,29 +1,22 @@
 <svg width="256" height="256" viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg">
   <defs>
-    <linearGradient id="c2-bg" x1="0" y1="0" x2="1" y2="1">
+    <linearGradient id="v2a-bg" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0%" stop-color="#1b2f26"/>
       <stop offset="100%" stop-color="#0d1713"/>
     </linearGradient>
-    <linearGradient id="c2-ring" x1="0" y1="0" x2="1" y2="1">
+    <linearGradient id="v2a-ring" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0%" stop-color="#b5e9ce"/>
       <stop offset="100%" stop-color="#4e9873"/>
     </linearGradient>
-    <linearGradient id="c2-gold" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#fae6c2"/>
-      <stop offset="100%" stop-color="#dfb573"/>
-    </linearGradient>
   </defs>
   <g transform="translate(128 128) scale(1.06) translate(-128 -128)">
-    <rect x="16" y="16" width="224" height="224" rx="52" fill="url(#c2-bg)" stroke="#38594a" stroke-width="5"/>
-    <!-- Studio Camera Lens -->
-    <circle cx="120" cy="120" r="64" fill="#12211b" stroke="url(#c2-ring)" stroke-width="14"/>
-    <circle cx="120" cy="120" r="42" fill="#0b1411" stroke="#365c4b" stroke-width="4"/>
-    <!-- Shutter blades -->
-    <path d="M120 78 L142 112 M162 120 L128 142 M120 162 L98 128 M78 120 L112 98" stroke="#2c4d3f" stroke-width="4" stroke-linecap="round"/>
-    <circle cx="120" cy="120" r="18" fill="#89d8b0"/>
-    <circle cx="107" cy="106" r="6" fill="#ffffff" fill-opacity="0.85"/>
-    <!-- Warm Amber Shield Badge -->
-    <path d="M180 134 L214 147 V176 C214 199 199 214 180 221 C161 214 146 199 146 176 V147 Z" fill="url(#c2-gold)" stroke="#101c17" stroke-width="8" stroke-linejoin="round"/>
-    <path d="M170 177 L177 184 L192 168" fill="none" stroke="#231d12" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="16" y="16" width="224" height="224" rx="52" fill="url(#v2a-bg)" stroke="#38594a" stroke-width="5"/>
+    <!-- Centered Studio Camera Lens -->
+    <circle cx="128" cy="128" r="68" fill="#12211b" stroke="url(#v2a-ring)" stroke-width="15"/>
+    <circle cx="128" cy="128" r="45" fill="#0b1411" stroke="#365c4b" stroke-width="4"/>
+    <!-- 6 Symmetric Aperture Shutter Blades -->
+    <path d="M128 83 L151 116 M167 105 L147 139 M167 151 L128 149 M128 173 L105 140 M89 151 L109 117 M89 105 L128 107" stroke="#2d5041" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="128" cy="128" r="19" fill="#89d8b0"/>
+    <circle cx="114" cy="113" r="6.5" fill="#ffffff" fill-opacity="0.85"/>
   </g>
 </svg>
