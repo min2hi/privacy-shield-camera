@@ -31,6 +31,7 @@ from PySide6.QtWidgets import (
 
 from privacy_shield.camera.capture import DEMO_DEVICE
 from privacy_shield.camera.session import mirror_zone, rotate_zone
+from privacy_shield.desktop.app_icon import brand_header_pixmap, load_app_icon
 from privacy_shield.desktop.camera_source import (
     QtCameraSource,
     camera_id,
@@ -130,6 +131,7 @@ class MainWindow(QMainWindow):
         self._auto_publish = auto_start and not demo and self.config.get("output.virtual_camera.enabled", False)
 
         self.setWindowTitle("Privacy Shield Camera")
+        self.setWindowIcon(load_app_icon())
         self.resize(1180, 760)
         self.setMinimumSize(800, 550)
         self.setStyleSheet(APP_STYLE)
@@ -159,7 +161,13 @@ class MainWindow(QMainWindow):
 
         header = QHBoxLayout()
         header.setSpacing(10)
-        header.addWidget(label("◆", "brand_mark"))
+        brand_logo = label("", "brand_mark")
+        brand_px = brand_header_pixmap(26, self.devicePixelRatioF())
+        if not brand_px.isNull():
+            brand_logo.setPixmap(brand_px)
+            brand_logo.setFixedSize(28, 28)
+            brand_logo.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        header.addWidget(brand_logo)
         header.addWidget(label("Privacy Shield Camera", "brand"))
         header.addSpacing(4)
         header.addWidget(label("Xử lý tại máy", "local_badge"))

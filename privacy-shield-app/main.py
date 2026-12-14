@@ -79,6 +79,7 @@ def check_camera_output(config_path: str) -> int:
 def main() -> int:
     _configure_utf8_stdio()
     from privacy_shield.bootstrap import build_pipeline
+    from privacy_shield.desktop.app_icon import configure_windows_app_id, load_app_icon
     from privacy_shield.desktop.main_window import MainWindow
     from privacy_shield.logging_config import setup_logging
     from privacy_shield.storage.config import ConfigLoader
@@ -97,7 +98,9 @@ def main() -> int:
         return check_camera_output(args.config)
 
     setup_logging()
+    configure_windows_app_id()
     app = QApplication(sys.argv)
+    app.setWindowIcon(load_app_icon())
     window = None
     settings = None
     with TemporaryDirectory() if args.verify_demo else nullcontext(None) as scratch:

@@ -995,4 +995,41 @@ def test_seven_product_ux_polish_invariants(tmp_path, qt_app):
         qt_app.processEvents()
 
 
+def test_application_brand_icon_assets_and_window_wiring(tmp_path, qt_app):
+    from PIL import IcoImagePlugin
+    from privacy_shield.desktop.app_icon import (
+        app_icon_ico_path,
+        app_icon_svg_path,
+        configure_windows_app_id,
+        load_app_icon,
+    )
+    from PySide6.QtCore import QSize
+    from PySide6.QtWidgets import QLabel
+
+    svg_path = app_icon_svg_path()
+    ico_path = app_icon_ico_path()
+    assert svg_path.is_file()
+    assert ico_path.is_file()
+    with ico_path.open("rb") as stream:
+        ico = IcoImagePlugin.IcoFile(stream)
+        required = {(16, 16), (24, 24), (32, 32), (48, 48), (64, 64), (128, 128), (256, 256)}
+        assert required.issubset(set(ico.sizes()))
+
+    configure_windows_app_id()
+    icon = load_app_icon()
+    assert not icon.isNull()
+    for px in (16, 24, 48, 256):
+        assert not icon.pixmap(QSize(px, px)).isNull()
+
+    window = _make_window(tmp_path, auto_start=False, demo=True)
+    try:
+        assert not window.windowIcon().isNull()
+        brand_lbl = window.findChild(QLabel, "brand_mark")
+        assert brand_lbl is not None
+        assert not brand_lbl.pixmap().isNull()
+    finally:
+        window.close()
+        qt_app.processEvents()
+
+
 

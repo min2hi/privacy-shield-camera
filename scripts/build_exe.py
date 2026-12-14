@@ -114,15 +114,23 @@ def main():
     build_dir = Path(mkdtemp(prefix="onnx-", dir=work))
     bundled_config, assets = stage_bundle(config, build_dir, without_face_verification=args.without_face_verification)
 
+    icon_ico = APP / "assets" / "app_icon.ico"
+    icon_svg = APP / "assets" / "app_icon.svg"
+    if not icon_ico.is_file():
+        parser.error(f"Missing application icon: {icon_ico}")
+
     command = [
         sys.executable, "-m", "PyInstaller", str(APP / "main.py"),
         "--onedir", "--windowed", "--noconfirm",
         "--name", name, "--paths", str(APP),
+        "--icon", str(icon_ico),
         "--distpath", str(destination), "--workpath", str(build_dir),
         "--specpath", str(build_dir),
         "--collect-submodules", "pyvirtualcam",
         "--copy-metadata", "zxing-cpp",
         "--add-data", f"{bundled_config};configs",
+        "--add-data", f"{icon_ico};assets",
+        "--add-data", f"{icon_svg};assets",
         "--add-data", f"{ROOT / 'LICENSE'};.",
         "--add-data", f"{ROOT / 'THIRD_PARTY_NOTICES.txt'};.",
     ]

@@ -47,7 +47,7 @@ QFrame#panel, QFrame#monitor {{
 }}
 QWidget#tab_contents, QScrollArea {{ background: transparent; border: none; }}
 QLabel {{ background: transparent; }}
-QLabel#brand_mark {{ color: #9fe0bc; font-size: 15pt; padding-right: 4px; }}
+QLabel#brand_mark {{ padding-right: 2px; }}
 QLabel#brand {{ font-size: 13.5pt; font-weight: 650; letter-spacing: 0.2px; }}
 QLabel#section_title {{ font-size: 10.5pt; font-weight: 650; color: #eef6f2; }}
 QLabel#local_badge, QLabel#preview_state {{
