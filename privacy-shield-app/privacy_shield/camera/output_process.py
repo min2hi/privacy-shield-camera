@@ -2,15 +2,51 @@
 
 from __future__ import annotations
 
+import ctypes
 import multiprocessing
+import os
 import time
 
 import numpy as np
 
 from privacy_shield.camera.virtual_output import VirtualCameraOutput, fit_processed_frame
 
-START_TIMEOUT = 4.0
+START_TIMEOUT = 15.0
 IO_TIMEOUT = 0.5
+
+
+class _ProcessPowerThrottlingState(ctypes.Structure):
+    _fields_ = [
+        ("Version", ctypes.c_ulong),
+        ("ControlMask", ctypes.c_ulong),
+        ("StateMask", ctypes.c_ulong),
+    ]
+
+
+def disable_background_throttling() -> bool:
+    """Prevent Windows 11 EcoQoS and timer coalescing when minimized behind video calls."""
+    if os.name != "nt":
+        return False
+    try:
+        kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+        set_info = getattr(kernel32, "SetProcessInformation", None)
+        if set_info is None:
+            return False
+        get_proc = kernel32.GetCurrentProcess
+        get_proc.argtypes = []
+        get_proc.restype = ctypes.c_void_p
+        # ProcessPowerThrottling = 4; 0x1 = ExecutionSpeed, 0x4 = IgnoreTimerResolution
+        state = _ProcessPowerThrottlingState(Version=1, ControlMask=0x1 | 0x4, StateMask=0)
+        set_info.argtypes = [ctypes.c_void_p, ctypes.c_int, ctypes.c_void_p, ctypes.c_ulong]
+        set_info.restype = ctypes.c_int
+        handle = get_proc()
+        ok = bool(set_info(handle, 4, ctypes.byref(state), ctypes.sizeof(state)))
+        if not ok:
+            state = _ProcessPowerThrottlingState(Version=1, ControlMask=0x1, StateMask=0)
+            ok = bool(set_info(handle, 4, ctypes.byref(state), ctypes.sizeof(state)))
+        return ok
+    except Exception:
+        return False
 
 
 class CameraBackendError(RuntimeError):
@@ -18,6 +54,7 @@ class CameraBackendError(RuntimeError):
 
 
 def _camera_process(connection, buffer, width, height, fps, backend, generation_source):
+    disable_background_throttling()
     output = VirtualCameraOutput(width, height, fps, backend_name=backend)
     frame = np.frombuffer(buffer, dtype=np.uint8).reshape((height, width, 3))
     try:

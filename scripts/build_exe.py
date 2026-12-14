@@ -56,11 +56,16 @@ def stage_bundle(config: ConfigLoader, build_dir: Path, *, without_face_verifica
         manifest_path = config.resolve_path("model.phone_reference.manifest_path")
         phone["path"], phone["manifest_path"] = add_model(model_path, manifest_path, "phone-reference")
 
+    text_det = models.get("text_detector")
+    if text_det is not None:
+        text_path = config.resolve_path("model.text_detector.path")
+        text_manifest = config.resolve_path("model.text_detector.manifest_path")
+        text_det["path"], text_det["manifest_path"] = add_model(text_path, text_manifest, "text-detector")
+
     faces = settings.setdefault("face_recognition", {})
     face_dir = config.resolve_path("face_recognition.model_dir", "models")
     if face_dir is None:
         raise ValueError("A face model directory is required for the Windows bundle")
-    add(face_dir / "face_detection_yunet.onnx", "models/face/face_detection_yunet.onnx")
     if without_face_verification:
         faces["verification_enabled"] = False
     if faces.get("verification_enabled", True):
@@ -71,6 +76,13 @@ def stage_bundle(config: ConfigLoader, build_dir: Path, *, without_face_verifica
         if source is None or sha256_file(source) != optimized_face["sha256"].lower():
             raise ValueError("ONNX YuNet SHA-256 mismatch")
         optimized_face["path"] = add(source, "models/face/yunet-dynamic.onnx")
+    else:
+        add(face_dir / "face_detection_yunet.onnx", "models/face/face_detection_yunet.onnx")
+    liveness = faces.get("liveness")
+    if liveness is not None:
+        live_path = config.resolve_path("face_recognition.liveness.path")
+        live_manifest = config.resolve_path("face_recognition.liveness.manifest_path")
+        liveness["path"], liveness["manifest_path"] = add_model(live_path, live_manifest, "face-liveness")
     faces["model_dir"] = "models/face"
     faces["template_path"] = "configs/registered_face.npy"
 
@@ -112,6 +124,7 @@ def main():
         "--copy-metadata", "zxing-cpp",
         "--add-data", f"{bundled_config};configs",
         "--add-data", f"{ROOT / 'LICENSE'};.",
+        "--add-data", f"{ROOT / 'THIRD_PARTY_NOTICES.txt'};.",
     ]
     for module in ("torch", "torchvision", "ultralytics", "onnx", "tkinter", "matplotlib", "pandas", "pytest"):
         command.extend(["--exclude-module", module])

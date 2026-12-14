@@ -1,10 +1,38 @@
-"""
-enroll_dialog.py — Hộp thoại đăng ký khuôn mặt mẫu đa hướng (Multi-Pose Face Enrollment).
-Thiết kế Wizard 3 bước chuẩn Studio Dark (Obsidian Zinc + Studio Emerald).
-"""
+"""Multi-pose face enrollment dialog matching the desktop workspace theme."""
 
 from PySide6.QtCore import Qt, Slot
+from PySide6.QtGui import QImage, QPixmap
 from PySide6.QtWidgets import QDialog, QFrame, QHBoxLayout, QLabel, QPushButton, QVBoxLayout
+
+from privacy_shield.desktop.theme import APP_STYLE
+
+DIALOG_STYLE = (
+    APP_STYLE
+    + """
+QDialog { background: #111b18; }
+QLabel#dialog_title { font-size: 13pt; font-weight: 650; color: #e9f2ee; }
+QLabel#dialog_badge {
+    color: #c6ded2; background: #22362e; border: 1px solid #355043;
+    border-radius: 9px; padding: 3px 10px; font-size: 9pt; font-weight: 600;
+}
+QLabel#dialog_desc { color: #acc1b7; font-size: 9.5pt; }
+QFrame#preview_card, QFrame#instruction_card {
+    background: #172420; border: 1px solid #2e433a; border-radius: 12px;
+}
+QLabel#preview_frame {
+    background: #0d1512; border: 1px solid #263830; border-radius: 9px;
+    color: #879a90; font-size: 9pt;
+}
+QLabel#pose_hint { color: #acc1b7; font-size: 9pt; }
+QLabel#instruction { color: #e9f2ee; font-size: 9.5pt; }
+QPushButton#capture_btn {
+    background: #a4dec0; border: 1px solid #a4dec0; color: #10251a;
+    font-weight: 650; padding: 7px 18px; border-radius: 9px;
+}
+QPushButton#capture_btn:hover { background: #bce8d0; border-color: #bce8d0; }
+QPushButton#capture_btn:disabled { background: #26352e; color: #879a90; border-color: #35483f; }
+"""
+)
 
 
 class FaceEnrollmentDialog(QDialog):
@@ -12,101 +40,29 @@ class FaceEnrollmentDialog(QDialog):
         super().__init__(parent)
         self.worker = worker
         self.current_step = 0  # 0: Nhìn thẳng, 1: Nghiêng trái, 2: Nghiêng phải
+        self._completed = False
+        self._enrollment_active = False
 
-        self.worker.begin_enrollment()
-
-        self.setWindowTitle("Đăng ký mẫu khuôn mặt")
-        self.setFixedSize(520, 370)
-        self.setWindowFlags(Qt.Dialog | Qt.CustomizeWindowHint | Qt.WindowTitleHint)
-
-        # Apply Studio Dark Style Sheet
-        self.setStyleSheet(
-            """
-            QDialog {
-                background-color: #0e1116;
-                border: 1px solid #202632;
-            }
-            QLabel {
-                color: #f3f4f6;
-                font-family: "Segoe UI Variable Text", "Segoe UI", -apple-system, sans-serif;
-            }
-            QLabel#dialog_badge {
-                font-family: "Cascadia Mono", "Consolas", monospace;
-                font-size: 7.5pt;
-                font-weight: 700;
-                color: #34d399;
-                background-color: rgba(16, 185, 129, 0.10);
-                border: 1px solid rgba(16, 185, 129, 0.28);
-                border-radius: 4px;
-                padding: 2px 7px;
-            }
-            QLabel#dialog_title {
-                color: #f9fafb;
-                font-size: 13pt;
-                font-weight: 700;
-                letter-spacing: 0.5px;
-            }
-            QLabel#dialog_desc {
-                color: #9ca3af;
-                font-size: 9pt;
-            }
-            QLabel#instruction {
-                font-size: 10pt;
-                font-weight: 500;
-                color: #e5e7eb;
-            }
-            QPushButton#capture_btn {
-                background-color: #10b981;
-                color: #05110c;
-                font-weight: 700;
-                font-size: 9.5pt;
-                border: 1px solid #059669;
-                border-radius: 6px;
-                padding: 9px 22px;
-            }
-            QPushButton#capture_btn:hover {
-                background-color: #34d399;
-                border: 1px solid #10b981;
-            }
-            QPushButton#capture_btn:pressed {
-                background-color: #059669;
-            }
-            QPushButton#capture_btn:disabled {
-                background-color: #181c24;
-                color: #6b7280;
-                border: 1px solid #222834;
-            }
-            QPushButton#cancel_btn {
-                background-color: rgba(244, 63, 94, 0.08);
-                color: #fb7185;
-                font-weight: 600;
-                font-size: 9pt;
-                border: 1px solid rgba(244, 63, 94, 0.28);
-                border-radius: 6px;
-                padding: 8px 16px;
-            }
-            QPushButton#cancel_btn:hover {
-                background-color: rgba(244, 63, 94, 0.16);
-                border: 1px solid #f43f5e;
-                color: #fda4af;
-            }
-            """
-        )
+        self.setWindowTitle("Đăng ký khuôn mặt")
+        self.setMinimumSize(520, 470)
+        self.resize(520, 470)
+        self.setStyleSheet(DIALOG_STYLE)
 
         self.setup_ui()
         self.update_step_ui()
+        self.worker.begin_enrollment()
+        self._enrollment_active = True
 
     def setup_ui(self):
         layout = QVBoxLayout(self)
-        layout.setContentsMargins(24, 22, 24, 22)
-        layout.setSpacing(16)
+        layout.setContentsMargins(22, 18, 22, 18)
+        layout.setSpacing(12)
 
-        # Header Row
         header_row = QHBoxLayout()
-        title = QLabel("ĐĂNG KÝ KHUÔN MẶT MẪU", self)
+        title = QLabel("Đăng ký khuôn mặt", self)
         title.setObjectName("dialog_title")
 
-        badge = QLabel("3-POSE BIOMETRIC", self)
+        badge = QLabel("3 góc chụp", self)
         badge.setObjectName("dialog_badge")
 
         header_row.addWidget(title)
@@ -115,178 +71,161 @@ class FaceEnrollmentDialog(QDialog):
         layout.addLayout(header_row)
 
         desc = QLabel(
-            "Thực hiện quét 3 góc khuôn mặt để hệ thống trích xuất vector đặc trưng, "
-            "giúp nhận diện chính xác chủ sở hữu ngay cả khi nghiêng đầu.",
+            "Camera ảo tự động chuyển sang màn hình che trong lúc thu mẫu. "
+            "Thực hiện chụp đủ 3 góc để nhận diện ổn định khi xoay đầu.",
             self,
         )
         desc.setObjectName("dialog_desc")
         desc.setWordWrap(True)
         layout.addWidget(desc)
 
-        # Step Visualizer (3 cards)
         self.steps_layout = QHBoxLayout()
-        self.steps_layout.setSpacing(10)
-
+        self.steps_layout.setSpacing(8)
         self.step_widgets = []
-        step_names = ["01 · Nhìn Thẳng", "02 · Nghiêng Trái", "03 · Nghiêng Phải"]
-        for name in step_names:
+        for name in ("1. Nhìn thẳng", "2. Nghiêng trái", "3. Nghiêng phải"):
             box = QFrame(self)
-            box.setFixedSize(148, 44)
+            box.setFixedHeight(36)
             box_layout = QVBoxLayout(box)
-            box_layout.setContentsMargins(6, 4, 6, 4)
-
+            box_layout.setContentsMargins(8, 4, 8, 4)
             lbl = QLabel(name, box)
-            lbl.setAlignment(Qt.AlignCenter)
-            lbl.setStyleSheet(
-                "font-family: 'Cascadia Mono', 'Consolas', 'Segoe UI', monospace; "
-                "font-weight: 700; font-size: 8.5pt; border: none; background: transparent;"
-            )
+            lbl.setAlignment(Qt.AlignmentFlag.AlignCenter)
             box_layout.addWidget(lbl)
-
-            self.steps_layout.addWidget(box)
+            self.steps_layout.addWidget(box, 1)
             self.step_widgets.append((box, lbl))
-
         layout.addLayout(self.steps_layout)
 
-        # Center display (Instruction card)
-        self.content_frame = QFrame(self)
-        self.content_frame.setStyleSheet(
-            """
-            QFrame {
-                background-color: #14181f;
-                border: 1px solid #202632;
-                border-radius: 8px;
-            }
-            """
-        )
-        content_layout = QVBoxLayout(self.content_frame)
-        content_layout.setContentsMargins(18, 16, 18, 16)
+        preview_card = QFrame(self)
+        preview_card.setObjectName("preview_card")
+        preview_layout = QVBoxLayout(preview_card)
+        preview_layout.setContentsMargins(12, 10, 12, 10)
+        preview_layout.setSpacing(6)
 
+        self.preview_label = QLabel("Đang chờ khung hình từ camera...", preview_card)
+        self.preview_label.setObjectName("preview_frame")
+        self.preview_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.preview_label.setFixedSize(288, 162)
+        preview_row = QHBoxLayout()
+        preview_row.addStretch()
+        preview_row.addWidget(self.preview_label)
+        preview_row.addStretch()
+        preview_layout.addLayout(preview_row)
+
+        self.pose_hint_lbl = QLabel("Giữ khuôn mặt trong khung xem trước để căn góc.", preview_card)
+        self.pose_hint_lbl.setObjectName("pose_hint")
+        self.pose_hint_lbl.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.pose_hint_lbl.setWordWrap(True)
+        preview_layout.addWidget(self.pose_hint_lbl)
+        layout.addWidget(preview_card)
+
+        self.content_frame = QFrame(self)
+        self.content_frame.setObjectName("instruction_card")
+        content_layout = QVBoxLayout(self.content_frame)
+        content_layout.setContentsMargins(14, 10, 14, 10)
         self.instruction_lbl = QLabel(self)
         self.instruction_lbl.setObjectName("instruction")
-        self.instruction_lbl.setAlignment(Qt.AlignCenter)
+        self.instruction_lbl.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.instruction_lbl.setWordWrap(True)
         content_layout.addWidget(self.instruction_lbl)
+        layout.addWidget(self.content_frame)
 
-        layout.addWidget(self.content_frame, 1)
-
-        # Buttons Bottom
         btn_layout = QHBoxLayout()
-
-        self.cancel_btn = QPushButton("Hủy đăng ký", self)
-        self.cancel_btn.setObjectName("cancel_btn")
-        self.cancel_btn.setCursor(Qt.PointingHandCursor)
+        self.cancel_btn = QPushButton("Hủy", self)
         self.cancel_btn.clicked.connect(self.reject)
 
-        self.capture_btn = QPushButton("CHỤP GÓC NÀY", self)
+        self.capture_btn = QPushButton("CHỤP GÓC 1/3", self)
         self.capture_btn.setObjectName("capture_btn")
-        self.capture_btn.setCursor(Qt.PointingHandCursor)
         self.capture_btn.clicked.connect(self.on_capture_clicked)
 
         btn_layout.addWidget(self.cancel_btn)
         btn_layout.addStretch()
         btn_layout.addWidget(self.capture_btn)
-
         layout.addLayout(btn_layout)
 
-    def update_step_ui(self):
-        """Cập nhật giao diện tương ứng với bước quét hiện tại."""
-        instructions = [
-            "BƯỚC 01/03 — Hãy nhìn THẲNG trực diện vào camera.\nGiữ khuôn mặt đủ sáng, rõ nét và nhấn nút chụp.",
-            "BƯỚC 02/03 — Hãy xoay đầu nhẹ sang bên TRÁI (khoảng 15°–25°).\nGiữ ổn định và nhấn nút chụp.",
-            "BƯỚC 03/03 — Hãy xoay đầu nhẹ sang bên PHẢI (khoảng 15°–25°).\nGiữ ổn định để hoàn tất góc quét cuối cùng.",
-        ]
+    @Slot(QImage, str)
+    def on_preview_frame(self, image: QImage, hint: str):
+        if not image.isNull():
+            scaled = QPixmap.fromImage(image).scaled(
+                self.preview_label.size(),
+                Qt.AspectRatioMode.KeepAspectRatio,
+                Qt.TransformationMode.SmoothTransformation,
+            )
+            self.preview_label.setPixmap(scaled)
+        if hint:
+            self.pose_hint_lbl.setText(hint)
 
+    def update_step_ui(self):
+        instructions = [
+            "Bước 1/3: Nhìn thẳng vào camera, giữ khuôn mặt rõ nét rồi bấm chụp.",
+            "Bước 2/3: Xoay đầu nhẹ sang bên trái của bạn (khoảng 15°–25°) rồi bấm chụp.",
+            "Bước 3/3: Xoay đầu nhẹ sang bên phải của bạn (khoảng 15°–25°) rồi bấm chụp.",
+        ]
         self.instruction_lbl.setText(instructions[self.current_step])
-        self.instruction_lbl.setStyleSheet("color: #e5e7eb; border: none; background: transparent;")
+        self.instruction_lbl.setStyleSheet("color: #e9f2ee;")
         self.capture_btn.setText(f"CHỤP GÓC {self.current_step + 1}/3")
         self.capture_btn.setEnabled(True)
 
-        # Update step visual widgets
         for i, (box, lbl) in enumerate(self.step_widgets):
             if i < self.current_step:
-                # Đã hoàn thành
-                box.setStyleSheet(
-                    """
-                    background-color: #10b981;
-                    border: 1px solid #059669;
-                    border-radius: 6px;
-                    """
-                )
-                lbl.setStyleSheet(
-                    "color: #05110c; font-family: 'Cascadia Mono', 'Consolas', monospace; "
-                    "font-weight: 700; font-size: 8.5pt; border: none; background: transparent;"
-                )
+                box.setStyleSheet("background: #244736; border: 1px solid #3d6b54; border-radius: 9px;")
+                lbl.setStyleSheet("color: #d6f2e2; font-weight: 650; border: none;")
             elif i == self.current_step:
-                # Đang kích hoạt
-                box.setStyleSheet(
-                    """
-                    background-color: rgba(16, 185, 129, 0.12);
-                    border: 1px solid #10b981;
-                    border-radius: 6px;
-                    """
-                )
-                lbl.setStyleSheet(
-                    "color: #34d399; font-family: 'Cascadia Mono', 'Consolas', monospace; "
-                    "font-weight: 700; font-size: 8.5pt; border: none; background: transparent;"
-                )
+                box.setStyleSheet("background: #263a31; border: 1px solid #7ab998; border-radius: 9px;")
+                lbl.setStyleSheet("color: #e9f2ee; font-weight: 650; border: none;")
             else:
-                # Chưa đến lượt
-                box.setStyleSheet(
-                    """
-                    background-color: #14181f;
-                    border: 1px solid #202632;
-                    border-radius: 6px;
-                    """
-                )
-                lbl.setStyleSheet(
-                    "color: #6b7280; font-family: 'Cascadia Mono', 'Consolas', monospace; "
-                    "font-weight: 600; font-size: 8.5pt; border: none; background: transparent;"
-                )
+                box.setStyleSheet("background: #14221d; border: 1px solid #283831; border-radius: 9px;")
+                lbl.setStyleSheet("color: #879a90; border: none;")
 
     def on_capture_clicked(self):
-        """Kích hoạt gửi tín hiệu đăng ký xuống CameraWorker."""
+        if self._completed:
+            self.accept()
+            return
         self.capture_btn.setEnabled(False)
-        self.instruction_lbl.setText("ĐANG PHÂN TÍCH — Hệ thống đang trích xuất đặc trưng khuôn mặt...")
-        self.instruction_lbl.setStyleSheet(
-            "color: #fbbf24; font-weight: 600; border: none; background: transparent;"
-        )
-
-        # Gọi xuống worker để chụp góc hiện tại
+        self.instruction_lbl.setText("Đang trích xuất đặc trưng khuôn mặt, vui lòng giữ nguyên tư thế...")
+        self.instruction_lbl.setStyleSheet("color: #ffdd9e;")
         self.worker.request_pose_enrollment(self.current_step)
 
     @Slot(bool, str)
     def on_enroll_result(self, success, message):
-        """Callback xử lý kết quả đăng ký trả về từ CameraWorker."""
         if success:
             if self.current_step < 2:
                 self.current_step += 1
                 self.update_step_ui()
             else:
+                self._completed = True
+                box, lbl = self.step_widgets[2]
+                box.setStyleSheet("background: #244736; border: 1px solid #3d6b54; border-radius: 9px;")
+                lbl.setStyleSheet("color: #d6f2e2; font-weight: 650; border: none;")
                 self.instruction_lbl.setText(
-                    "Đã lấy đủ ba góc. Chọn HOÀN THÀNH để lưu mẫu đã mã hóa trên máy."
+                    "Đã thu đủ 3 góc khuôn mặt. Chọn HOÀN THÀNH để mã hóa và lưu mẫu trên máy."
                 )
-                self.instruction_lbl.setStyleSheet(
-                    "color: #34d399; font-weight: 700; border: none; background: transparent;"
-                )
+                self.instruction_lbl.setStyleSheet("color: #b8efcf; font-weight: 650;")
                 self.capture_btn.setText("HOÀN THÀNH")
                 self.capture_btn.setEnabled(True)
-                self.capture_btn.clicked.disconnect()
-                self.capture_btn.clicked.connect(self.accept)
         else:
-            self.instruction_lbl.setText(f"CHƯA ĐẠT YÊU CẦU — {message}")
-            self.instruction_lbl.setStyleSheet(
-                "color: #fb7185; font-weight: 600; border: none; background: transparent;"
-            )
+            self.instruction_lbl.setText(f"Chưa đạt yêu cầu: {message}")
+            self.instruction_lbl.setStyleSheet("color: #ffc4c8;")
             self.capture_btn.setEnabled(True)
             self.capture_btn.setText("THỬ LẠI GÓC NÀY")
 
+    def _end_enrollment(self, *, save: bool) -> bool:
+        if not self._enrollment_active:
+            return True
+        ok = bool(self.worker.finish_enrollment(save=save))
+        if not save or ok:
+            self._enrollment_active = False
+        return ok
+
     def reject(self):
-        self.worker.finish_enrollment(save=False)
+        self._end_enrollment(save=False)
         super().reject()
 
     def accept(self):
-        if not self.worker.finish_enrollment(save=True):
+        if not self._end_enrollment(save=True):
             self.instruction_lbl.setText("Không lưu được mẫu đã mã hóa. Thử lại hoặc chọn Hủy.")
+            self.instruction_lbl.setStyleSheet("color: #ffc4c8;")
             return
         super().accept()
+
+    def closeEvent(self, event):
+        self._end_enrollment(save=False)
+        super().closeEvent(event)

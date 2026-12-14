@@ -96,6 +96,13 @@ class ConfigLoader:
         ):
             errors.append("model.learned_confidence phải ánh xạ tên lớp tới ngưỡng trong [0, 1]")
         phone_reference = self.get("model.phone_reference")
+        if (
+            isinstance(learned_confidence, dict)
+            and isinstance(learned_confidence.get("cell phone"), (int, float))
+            and learned_confidence["cell phone"] >= 1.0
+            and phone_reference is None
+        ):
+            errors.append("model.phone_reference là bắt buộc khi model.learned_confidence đặt 'cell phone' >= 1.0")
         if phone_reference is not None:
             if not isinstance(phone_reference, dict):
                 errors.append("model.phone_reference phải là mapping")
@@ -107,17 +114,39 @@ class ConfigLoader:
                 size = phone_reference.get("image_size", 320)
                 if type(size) is not int or size < 1:
                     errors.append("model.phone_reference.image_size phải là số nguyên >= 1")
+        text_detector = self.get("model.text_detector")
+        if text_detector is not None:
+            if not isinstance(text_detector, dict):
+                errors.append("model.text_detector phải là mapping")
+            else:
+                for key in ("path", "manifest_path"):
+                    value = text_detector.get(key)
+                    if not isinstance(value, str) or not value.strip():
+                        errors.append(f"model.text_detector.{key} phải là đường dẫn")
         if not isinstance(self.get("privacy.motion_tracking", False), bool):
             errors.append("privacy.motion_tracking phải là true hoặc false")
         if self.get("model.qr_backend", "zxing") not in ("zxing", "opencv"):
             errors.append("model.qr_backend phải là zxing hoặc opencv")
 
+        if not isinstance(self.get("output.virtual_camera.enabled", False), bool):
+            errors.append("output.virtual_camera.enabled phải là true hoặc false")
+
         backend = self.get("output.virtual_camera.backend")
         if backend not in (None, "obs", "unitycapture", "v4l2loopback"):
             errors.append("output.virtual_camera.backend không hợp lệ")
 
-        if not isinstance(self.get("face_recognition.verification_enabled", True), bool):
-            errors.append("face_recognition.verification_enabled phải là true hoặc false")
+        for bool_key in (
+            "face_recognition.enabled",
+            "face_recognition.verification_enabled",
+            "face_recognition.mask_owner",
+            "face_recognition.mask_stranger",
+        ):
+            if not isinstance(self.get(bool_key, True), bool):
+                errors.append(f"{bool_key} phải là true hoặc false")
+
+        face_thresh = self.get("face_recognition.threshold", 1.15)
+        if not isinstance(face_thresh, (int, float)) or isinstance(face_thresh, bool) or face_thresh <= 0:
+            errors.append("face_recognition.threshold phải là số > 0")
 
         yunet_onnx = self.get("face_recognition.yunet_onnx")
         if yunet_onnx is not None:
@@ -131,6 +160,19 @@ class ConfigLoader:
                     char not in "0123456789abcdef" for char in digest.lower()
                 ):
                     errors.append("face_recognition.yunet_onnx.sha256 phải là mã SHA-256")
+
+        face_liveness = self.get("face_recognition.liveness")
+        if face_liveness is not None:
+            if not isinstance(face_liveness, dict):
+                errors.append("face_recognition.liveness phải là mapping")
+            else:
+                for key in ("path", "manifest_path"):
+                    value = face_liveness.get(key)
+                    if not isinstance(value, str) or not value.strip():
+                        errors.append(f"face_recognition.liveness.{key} phải là đường dẫn")
+                min_live = face_liveness.get("min_live_prob", 0.50)
+                if not isinstance(min_live, (int, float)) or isinstance(min_live, bool) or not 0 <= min_live <= 1:
+                    errors.append("face_recognition.liveness.min_live_prob phải nằm trong [0, 1]")
 
         expansion = self.get("privacy.expand_bbox_ratio")
         if (

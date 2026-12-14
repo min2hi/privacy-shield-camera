@@ -35,7 +35,7 @@ def write_config(tmp_path: Path, payload: dict) -> Path:
 
 def test_default_config_resolves_model_from_app_root():
     config = ConfigLoader(APP_ROOT / "configs" / "default.yaml")
-    assert config.resolve_path("model.path") == APP_ROOT / "models" / "yolov8n.pt"
+    assert config.resolve_path("model.path") == APP_ROOT / "models" / "privacy_yolov8n.pt"
 
 
 @pytest.mark.parametrize(
@@ -51,6 +51,8 @@ def test_default_config_resolves_model_from_app_root():
         ("model.phone_reference", "model.onnx"),
         ("model.phone_reference", {"path": "model.onnx"}),
         ("model.phone_reference", {"path": "model.onnx", "manifest_path": "manifest.json", "image_size": 0}),
+        ("model.text_detector", "text.onnx"),
+        ("model.text_detector", {"path": "text.onnx"}),
         ("privacy.expand_bbox_ratio", 1.1),
         ("privacy.hold_frames", 0),
         ("privacy.mask_mode", "transparent"),
@@ -82,3 +84,10 @@ def test_older_yaml_with_retired_options_still_loads(tmp_path):
     loaded = ConfigLoader(write_config(tmp_path, payload))
     assert loaded.get("camera.width") == 640
     assert loaded.get("privacy.hold_frames") == 5
+
+
+def test_disabling_primary_phone_requires_phone_reference(tmp_path):
+    payload = valid_config()
+    payload["model"]["learned_confidence"] = {"cell phone": 1.0}
+    with pytest.raises(ValueError, match=r"model\.phone_reference"):
+        ConfigLoader(write_config(tmp_path, payload))

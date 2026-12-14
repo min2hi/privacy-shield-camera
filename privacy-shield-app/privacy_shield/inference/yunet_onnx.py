@@ -1,28 +1,29 @@
-"""CPU ONNX Runtime for the project's checked YuNet detector."""
+"""ONNX Runtime wrapper for the project's checked YuNet face detector (CPU & CUDA)."""
+
+from __future__ import annotations
 
 from pathlib import Path
 
 import cv2
 import numpy as np
-import onnxruntime as ort
 
 from privacy_shield.inference.model_bundle import sha256_file
+from privacy_shield.inference.onnx_session import create_onnx_session, validate_onnx_device
 
 STRIDES = (8, 16, 32)
 OUTPUTS = [f"{kind}_{stride}" for kind in ("cls", "obj", "bbox", "kps") for stride in STRIDES]
-SCORE_THRESHOLD = 0.45
+SCORE_THRESHOLD = 0.68
 NMS_THRESHOLD = 0.30
 TOP_K = 50
 
 
 class YuNetOnnx:
-    def __init__(self, path: Path, sha256: str) -> None:
+    def __init__(self, path: Path, sha256: str, threads: int = 1, device: str = "cpu") -> None:
+        validate_onnx_device(device)
         if sha256_file(path) != sha256.lower():
             raise ValueError("ONNX YuNet SHA-256 mismatch")
-        options = ort.SessionOptions()
-        options.intra_op_num_threads = 1
-        options.add_session_config_entry("session.intra_op.allow_spinning", "0")
-        self.session = ort.InferenceSession(str(path), options, providers=["CPUExecutionProvider"])
+        self.session = create_onnx_session(path, threads=threads, device=device)
+
         inputs = self.session.get_inputs()
         if len(inputs) != 1 or inputs[0].type != "tensor(float)" or len(inputs[0].shape) != 4:
             raise ValueError("Expected a single float32 YuNet image input")
@@ -64,5 +65,5 @@ class YuNetOnnx:
             kept = cv2.dnn.NMSBoxes(
                 faces[:, :4].astype(int).tolist(), faces[:, 14].tolist(), SCORE_THRESHOLD, NMS_THRESHOLD, top_k=TOP_K,
             )
-            faces = faces[np.asarray(kept, dtype=np.intp)]
+            faces = faces[np.asarray(kept, dtype=np.intp).reshape(-1)]
         return faces

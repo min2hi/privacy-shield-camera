@@ -92,16 +92,26 @@ class DemoVideoCapture:
         cv2.putText(frame, "4532 8910 2345 6789", (cx1 + 16, cy1 + 94), cv2.FONT_HERSHEY_SIMPLEX, 0.48, (255, 255, 255), 2)
         cv2.putText(frame, "VALID 08/29  CVV 889", (cx1 + 16, cy1 + 118), cv2.FONT_HERSHEY_SIMPLEX, 0.38, (240, 230, 210), 1)
 
-        # 3. Hóa đơn mua hàng giả lập (receipt: hẹp & cao, nền sáng)
+        # 3. Hóa đơn mua hàng giả lập (receipt: hẹp & cao, nền sáng, có chữ mặt hàng rõ ràng)
         rx1, ry1 = w - 195 - dx, 55 + dy
         rx2, ry2 = rx1 + 145, ry1 + 265
         cv2.rectangle(frame, (rx1, ry1), (rx2, ry2), (245, 245, 245), -1)
         cv2.rectangle(frame, (rx1, ry1), (rx2, ry2), (110, 110, 110), 2)
-        cv2.putText(frame, "HOA DON THANH TOAN", (rx1 + 8, ry1 + 26), cv2.FONT_HERSHEY_SIMPLEX, 0.37, (20, 20, 20), 1)
+        cv2.putText(frame, "HOA DON BAN LE", (rx1 + 10, ry1 + 26), cv2.FONT_HERSHEY_SIMPLEX, 0.42, (20, 20, 20), 1)
+        cv2.line(frame, (rx1 + 8, ry1 + 34), (rx2 - 8, ry1 + 34), (95, 95, 95), 1)
         for line_idx in range(7):
-            ly = ry1 + 52 + line_idx * 26
-            cv2.line(frame, (rx1 + 12, ly), (rx2 - 14, ly), (60, 60, 60), 2)
-        cv2.putText(frame, "TONG: 1.250.000 VND", (rx1 + 10, ry2 - 20), cv2.FONT_HERSHEY_SIMPLEX, 0.36, (10, 10, 10), 1)
+            ly = ry1 + 56 + line_idx * 25
+            cv2.putText(
+                frame,
+                f"MUC {line_idx + 1}  {120 + line_idx * 35}K",
+                (rx1 + 10, ly),
+                cv2.FONT_HERSHEY_SIMPLEX,
+                0.36,
+                (32, 36, 44),
+                1,
+            )
+            cv2.line(frame, (rx1 + 88, ly - 3), (rx2 - 10, ly - 3), (85, 90, 98), 1)
+        cv2.putText(frame, "TONG: 1.250.000", (rx1 + 10, ry2 - 16), cv2.FONT_HERSHEY_SIMPLEX, 0.38, (15, 15, 15), 1)
 
         if not hasattr(self, "_qr"):
             code = cv2.QRCodeEncoder_create().encode("Privacy Shield Camera demo")

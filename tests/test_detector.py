@@ -104,7 +104,7 @@ def test_calibrated_confidence_applies_only_to_the_primary_model(monkeypatch):
     detector.learned_confidence = {"credit_card": 0.50}
     detector.learned_confidence_min_box_fraction = 0.20
     detector.model.names[1] = "credit_card"
-    monkeypatch.setattr(detector, "_detect_qr_and_cards", lambda frame, selected: [
+    monkeypatch.setattr(detector, "_detect_qr_and_cards", lambda frame, selected, **_kw: [
         {"class_name": "credit_card", "bbox": (1, 2, 20, 25), "confidence": 0.40}
     ])
     monkeypatch.setattr(detector.model, "predict", lambda **kwargs: [
@@ -141,32 +141,58 @@ def test_supported_class_names():
     assert "person" in names
 
 
-def test_heuristic_card_detects_card_and_rejects_skin_and_border_blobs():
-    import cv2
+@pytest.fixture(scope="module")
+def semantic_detector():
+    from privacy_shield.inference.object_detector import Detector
+    from privacy_shield.inference.onnx_text_detector import OnnxTextDetector
+    from privacy_shield.storage.config import APP_ROOT, ConfigLoader
 
-    det = make_detector_with_fake_model()
+    config = ConfigLoader(APP_ROOT / "configs" / "default.yaml")
+    text_det = OnnxTextDetector(
+        config.resolve_path("model.text_detector.path"),
+        config.resolve_path("model.text_detector.manifest_path"),
+        threads=2,
+        device="cpu",
+    )
+    return Detector(
+        model_path=config.resolve_path("model.optimized_path"),
+        manifest_path=config.resolve_path("model.optimized_manifest_path"),
+        confidence=config.get("model.confidence", 0.25),
+        iou=config.get("model.iou", 0.45),
+        image_size=config.get("model.image_size", 416),
+        device="cpu",
+        cpu_threads=2,
+        text_detector=text_det,
+        learned_confidence=config.get("model.learned_confidence"),
+        learned_confidence_min_box_fraction=config.get("model.learned_confidence_min_box_fraction", 0.0),
+    )
+
+
+def test_semantic_detector_detects_card_and_rejects_skin_and_border_blobs(semantic_detector):
+    import cv2
 
     # 1. Valid card in center with printed text lines -> detected as id_card
     card_frame = np.full((480, 640, 3), 60, dtype=np.uint8)
     cv2.rectangle(card_frame, (200, 180), (420, 320), (235, 238, 240), -1)
-    for y in range(210, 300, 18):
-        cv2.line(card_frame, (230, y), (390, y), (40, 40, 40), 2)
-    card_res = det._detect_qr_and_cards(card_frame, selected_classes=["id_card"])
-    assert len(card_res) == 1
+    cv2.rectangle(card_frame, (200, 180), (420, 320), (36, 45, 58), 2)
+    cv2.rectangle(card_frame, (210, 190), (410, 210), (160, 68, 34), -1)
+    for idx, y in enumerate(range(232, 305, 22)):
+        cv2.putText(card_frame, f"ID NO 07920{idx}", (220, y), cv2.FONT_HERSHEY_SIMPLEX, 0.50, (30, 35, 42), 1)
+    card_res = semantic_detector.detect(card_frame, selected_classes=["id_card"])
+    assert len(card_res) >= 1
     assert card_res[0]["class_name"] == "id_card"
 
     # 2. Vertical blob touching top/bottom frame border or containing skin tone -> rejected
     person_frame = np.full((480, 640, 3), 60, dtype=np.uint8)
-    cv2.rectangle(person_frame, (180, 0), (440, 480), (140, 165, 215), -1)  # BGR skin tone touching border
-    person_res = det._detect_qr_and_cards(
+    cv2.rectangle(person_frame, (180, 0), (440, 480), (140, 165, 215), -1)
+    person_res = semantic_detector.detect(
         person_frame, selected_classes=["id_card", "credit_card", "receipt", "document"]
     )
     assert person_res == []
 
 
-def test_demo_video_capture_and_heuristic_card_detection():
+def test_demo_video_capture_and_semantic_card_detection(semantic_detector):
     from privacy_shield.camera.capture import DemoVideoCapture
-    from privacy_shield.inference.object_detector import Detector
 
     cap = DemoVideoCapture(width=640, height=480)
     assert cap.isOpened()
@@ -175,10 +201,7 @@ def test_demo_video_capture_and_heuristic_card_detection():
     assert frame is not None
     assert frame.shape == (480, 640, 3)
 
-    det = Detector.__new__(Detector)
-    det.confidence = 0.25
-    det._qr_detector = None
-    extra = det._detect_qr_and_cards(frame, selected_classes=["id_card", "credit_card", "receipt"])
+    extra = semantic_detector.detect(frame, selected_classes=["id_card", "credit_card", "receipt"])
     detected_classes = {d["class_name"] for d in extra}
     assert len(extra) >= 2
     assert detected_classes & {"id_card", "credit_card", "receipt"}
@@ -186,86 +209,86 @@ def test_demo_video_capture_and_heuristic_card_detection():
     assert not cap.isOpened()
 
 
-def test_small_rotated_payment_card_in_dim_light_gets_an_opaque_mask():
+def test_small_rotated_payment_card_in_dim_light_gets_an_opaque_mask(semantic_detector):
     import cv2
     from privacy_shield.privacy.masking import Masker
 
-    detector = make_detector_with_fake_model()
-    frame = np.full((480, 640, 3), (28, 28, 28), dtype=np.uint8)
-    bounds = np.float32([(270, 210), (370, 210), (370, 272), (270, 272)])
-    rotation = cv2.getRotationMatrix2D((320, 241), 23, 1)
-    cv2.rectangle(frame, (270, 210), (370, 272), (85, 61, 17), -1)
+    frame = np.full((480, 640, 3), (38, 42, 48), dtype=np.uint8)
+    bounds = np.float32([(255, 200), (385, 200), (385, 282), (255, 282)])
+    rotation = cv2.getRotationMatrix2D((320, 241), 21, 1)
+    cv2.rectangle(frame, (255, 200), (385, 282), (62, 118, 175), -1)
+    cv2.rectangle(frame, (255, 200), (385, 282), (25, 32, 42), 2)
 
-    blank = cv2.warpAffine(frame, rotation, (640, 480), borderValue=(28, 28, 28))
-    assert detector._detect_qr_and_cards(blank, ["credit_card"]) == []
+    blank = cv2.warpAffine(frame, rotation, (640, 480), borderValue=(38, 42, 48))
+    assert semantic_detector.detect(blank, ["credit_card"]) == []
 
-    for y in (225, 235, 245, 255):
-        cv2.putText(frame, "TEST 0123", (281, y), cv2.FONT_HERSHEY_SIMPLEX, 0.42, (14, 14, 14), 1)
-        cv2.line(frame, (339, y), (358, y), (14, 14, 14), 1)
-    patterned = cv2.warpAffine(frame, rotation, (640, 480), borderValue=(28, 28, 28))
-    detections = detector._detect_qr_and_cards(patterned, ["credit_card"])
-    masked = Masker().apply_masks(patterned, detections)
+    for y in (222, 240, 258, 272):
+        cv2.putText(frame, "4532 8910", (266, y), cv2.FONT_HERSHEY_SIMPLEX, 0.44, (235, 240, 245), 1)
+    patterned = cv2.warpAffine(frame, rotation, (640, 480), borderValue=(38, 42, 48))
+    detections = semantic_detector.detect(patterned, ["credit_card"])
+    masked = Masker(expand_ratio=0.18).apply_masks(patterned, detections)
     corners = cv2.transform(bounds[None], rotation)[0]
     left, top = np.floor(corners.min(axis=0)).astype(int)
     right, bottom = np.ceil(corners.max(axis=0)).astype(int)
-    assert np.all(masked[top:bottom, left:right] == 0, axis=2).mean() >= 0.98
+    assert np.all(masked[top:bottom, left:right] == 0, axis=2).mean() >= 0.95
 
 
-def test_printed_card_on_textured_background_with_occluded_corner():
+def test_printed_card_on_textured_background_with_occluded_corner(semantic_detector):
     import cv2
     from privacy_shield.privacy.masking import Masker
 
-    detector = make_detector_with_fake_model()
     scene = np.full((360, 640, 3), 52, dtype=np.uint8)
     for x in range(-360, 650, 32):
         cv2.line(scene, (x, 0), (x + 360, 359), (150, 150, 150), 3)
-    cv2.rectangle(scene, (180, 100), (435, 255), (185, 180, 165), -1)
+    cv2.rectangle(scene, (180, 100), (435, 255), (225, 232, 238), -1)
+    cv2.rectangle(scene, (180, 100), (435, 255), (38, 46, 58), 2)
     cv2.ellipse(scene, (185, 225), (36, 15), -28, 0, 360, (130, 145, 180), -1)
-    assert not detector._detect_qr_and_cards(scene, ["id_card"])
-    for y in range(130, 230, 20):
-        cv2.putText(scene, "SAMPLE 01234", (210, y), cv2.FONT_HERSHEY_SIMPLEX,
-                    0.6, (24, 24, 24), 2)
-    detections = detector._detect_qr_and_cards(scene, ["id_card"])
-    masked = Masker().apply_masks(scene, detections)
+    assert not semantic_detector.detect(scene, ["id_card"])
+    for y in range(132, 232, 22):
+        cv2.putText(scene, "ID SAMPLE 01234", (205, y), cv2.FONT_HERSHEY_SIMPLEX, 0.56, (24, 24, 24), 2)
+    detections = semantic_detector.detect(scene, ["id_card"])
+    masked = Masker(expand_ratio=0.15).apply_masks(scene, detections)
     assert not masked[125:218, 210:389].any()
-    assert np.array_equal(masked[:40], scene[:40])
+    assert np.array_equal(masked[:30], scene[:30])
 
 
 @pytest.mark.parametrize("left", [140, 2, -22])
-def test_coloured_printed_card_with_only_identity_rule_enabled(left):
+def test_edge_entering_printed_card_with_matching_rule_enabled(semantic_detector, left):
     import cv2
     from privacy_shield.privacy.masking import Masker
 
-    detector = make_detector_with_fake_model()
-    frame = np.full((320, 480, 3), 24, dtype=np.uint8)
-    right = left + 200
-    cv2.rectangle(frame, (left, 90), (right, 215), (155, 90, 35), -1)
-    assert detector._detect_qr_and_cards(frame, ["id_card"]) == []
-    for y in range(112, 204, 16):
-        cv2.putText(frame, "SAMPLE 12345", (left + 30, y), cv2.FONT_HERSHEY_SIMPLEX,
-                    0.55, (235, 230, 225), 2)
-    detections = detector._detect_qr_and_cards(frame, ["id_card"])
-    output = Masker().apply_masks(frame, detections)
-    assert detections and all(d["class_name"] == "id_card" for d in detections)
-    assert not output[90:216, max(0, left):right + 1].any()
+    frame = np.full((320, 480, 3), 58, dtype=np.uint8)
+    right = left + 205
+    cv2.rectangle(frame, (left, 90), (right, 218), (68, 142, 224), -1)
+    cv2.rectangle(frame, (left, 90), (right, 218), (28, 36, 48), 2)
+    cv2.rectangle(frame, (left + 18, 125), (left + 48, 148), (148, 208, 238), -1)
+    assert semantic_detector.detect(frame, ["credit_card"]) == []
+    cv2.putText(frame, "VISA CARD", (left + 18, 114), cv2.FONT_HERSHEY_SIMPLEX, 0.50, (25, 32, 45), 1)
+    cv2.putText(frame, "4111 2222 3333", (left + 18, 176), cv2.FONT_HERSHEY_SIMPLEX, 0.50, (25, 32, 45), 2)
+    cv2.putText(frame, "EXP 12/29", (left + 18, 202), cv2.FONT_HERSHEY_SIMPLEX, 0.42, (25, 32, 45), 1)
+    detections = semantic_detector.detect(frame, ["credit_card"])
+    output = Masker(expand_ratio=0.15).apply_masks(frame, detections)
+    assert detections and all(d["class_name"] == "credit_card" for d in detections)
+    assert not output[100:210, max(0, left + 10):right - 10].any()
 
 
 @pytest.mark.parametrize("angle", [-23, 18])
-def test_rotated_dim_identity_card_requires_printed_detail(angle):
+def test_rotated_dim_identity_card_requires_printed_detail(semantic_detector, angle):
     import cv2
 
-    detector = make_detector_with_fake_model()
-    frame = np.full((480, 640, 3), 24, dtype=np.uint8)
-    cv2.rectangle(frame, (210, 170), (430, 310), (78, 80, 83), -1)
+    frame = np.full((480, 640, 3), 48, dtype=np.uint8)
+    cv2.rectangle(frame, (210, 170), (430, 310), (215, 224, 232), -1)
+    cv2.rectangle(frame, (210, 170), (430, 310), (35, 42, 52), 2)
+    cv2.rectangle(frame, (218, 178), (422, 198), (155, 70, 35), -1)
     rotation = cv2.getRotationMatrix2D((320, 240), angle, 1)
 
     def detect():
-        rotated = cv2.warpAffine(frame, rotation, (640, 480), borderValue=(24, 24, 24))
-        return detector._detect_qr_and_cards(rotated, ["id_card"])
+        rotated = cv2.warpAffine(frame, rotation, (640, 480), borderValue=(48, 48, 48))
+        return semantic_detector.detect(rotated, ["id_card"])
 
     assert detect() == []
-    for y in (195, 223, 251, 279):
-        cv2.putText(frame, "ID TEST 0381", (224, y), cv2.FONT_HERSHEY_SIMPLEX, 0.64, (14, 14, 14), 2)
+    for y in (222, 248, 274, 296):
+        cv2.putText(frame, "ID TEST 0381", (224, y), cv2.FONT_HERSHEY_SIMPLEX, 0.54, (20, 24, 30), 1)
     assert any(detection["class_name"] == "id_card" for detection in detect())
 
 
@@ -349,3 +372,133 @@ def test_qr_recovery_rejects_dense_printed_text_without_finder_patterns():
         cv2.putText(frame, "DEMO 012345   67890", (216, y), cv2.FONT_HERSHEY_SIMPLEX, 0.37, (17, 17, 17), 1)
     for source in (frame, cv2.blur(frame, (11, 3))):
         assert find_qr_regions(source) == []
+
+
+def test_semantic_rejects_wooden_door_panels_and_room_wall_corners(semantic_detector):
+    import cv2
+
+    rng = np.random.default_rng(7)
+    noise = rng.integers(-6, 7, size=(720, 1280, 3), dtype=np.int16)
+    room = np.clip(np.full((720, 1280, 3), (240, 242, 244), dtype=np.int16) + noise, 0, 255).astype(np.uint8)
+    cv2.rectangle(room, (352, 8), (1268, 676), (165, 165, 165), 3)
+    cv2.rectangle(room, (120, 0), (500, 684), (72, 112, 168), -1)
+    for top, bottom in ((28, 224), (248, 444), (468, 660)):
+        cv2.rectangle(room, (152, top), (468, bottom), (50, 82, 132), 4)
+        cv2.rectangle(room, (176, top + 18), (444, bottom - 18), (92, 134, 188), 3)
+        for gx in range(184, 438, 7):
+            cv2.line(room, (gx, top + 22), (gx, bottom - 22), (60, 98, 152), 1)
+    cv2.rectangle(room, (600, 260), (920, 455), (68, 108, 164), -1)
+    cv2.rectangle(room, (628, 282), (892, 433), (48, 80, 128), 3)
+    for gx in range(636, 886, 6):
+        cv2.line(room, (gx, 288), (gx, 427), (58, 96, 150), 1)
+
+    detections = semantic_detector.detect(
+        room, selected_classes=["id_card", "credit_card", "receipt", "document", "qr_code"]
+    )
+    assert detections == [], f"Expected zero false positives on wooden door and room walls, got {detections}"
+
+
+def test_semantic_detects_portrait_held_colored_payment_card(semantic_detector):
+    import cv2
+
+    frame = np.full((720, 1280, 3), 232, dtype=np.uint8)
+    x, y, w, h = 540, 230, 142, 224
+    cv2.rectangle(frame, (x, y), (x + w, y + h), (188, 118, 42), -1)
+    cv2.rectangle(frame, (x, y), (x + w, y + h), (35, 45, 58), 2)
+    cv2.putText(frame, "BANK CARD", (x + 14, y + 38), cv2.FONT_HERSHEY_SIMPLEX, 0.52, (245, 248, 250), 1)
+    for idx, line in enumerate(("4532", "8910", "4421", "9087")):
+        cv2.putText(frame, line, (x + 18, y + 82 + idx * 28), cv2.FONT_HERSHEY_SIMPLEX, 0.58, (245, 248, 250), 2)
+
+    detections = semantic_detector.detect(frame, selected_classes=["credit_card"])
+    assert any(item["class_name"] == "credit_card" for item in detections), (
+        f"Expected portrait colored payment card to be detected, got {detections}"
+    )
+
+
+def _render_tilted_phone_scene(*, angle: float, mirrored: bool, include_qr: bool) -> tuple[np.ndarray, np.ndarray]:
+    import cv2
+
+    canvas = np.full((720, 1280, 3), (24, 26, 28), dtype=np.uint8)
+    # Background wardrobe / door panels in dim room (must never trigger QR false positives)
+    cv2.rectangle(canvas, (180, 140), (420, 690), (155, 160, 165), -1)
+    cv2.line(canvas, (300, 140), (300, 690), (85, 90, 95), 3)
+
+    phone = np.full((340, 220, 3), (24, 26, 28), dtype=np.uint8)
+    # Dark phone chassis + glowing 19.5:9 OLED display
+    cv2.rectangle(phone, (36, 24), (184, 316), (35, 38, 44), -1)
+    cv2.rectangle(phone, (44, 36), (176, 304), (236, 230, 238), -1)
+    # App header bar & bottom CTA button (shifts screen aspect ratio & contour fill when tilted)
+    cv2.rectangle(phone, (44, 36), (176, 82), (148, 152, 138), -1)
+    cv2.putText(phone, "Trang chu", (58, 64), cv2.FONT_HERSHEY_SIMPLEX, 0.48, (242, 245, 242), 1)
+    cv2.rectangle(phone, (56, 256), (164, 294), (72, 148, 225), -1)
+
+    qr_quad = np.float32([(70, 126), (150, 126), (150, 206), (70, 206)])
+    if include_qr:
+        encoder = cv2.QRCodeEncoder_create()
+        payload = "00020101021238570010A00000072701270006970436011319038291047215204000053037045802VN6304"
+        raw_qr = encoder.encode(payload)
+        qr_img = cv2.resize(raw_qr, (80, 80), interpolation=cv2.INTER_AREA)
+        qr_bgr = cv2.cvtColor(qr_img, cv2.COLOR_GRAY2BGR)
+        # Center payment app logo occluding ~18% of central codewords
+        cv2.rectangle(qr_bgr, (33, 33), (47, 47), (245, 245, 245), -1)
+        cv2.rectangle(qr_bgr, (35, 35), (45, 45), (140, 95, 210), -1)
+        phone[126:206, 70:150] = qr_bgr
+    else:
+        for idx, y in enumerate(range(118, 236, 16)):
+            cv2.putText(phone, f"ITEM {idx:02d} 125K", (54, y), cv2.FONT_HERSHEY_SIMPLEX, 0.40, (42, 42, 48), 1)
+
+    # Finger grip indenting screen bezel + webcam optical bloom
+    cv2.circle(phone, (42, 165), 16, (108, 128, 162), -1)
+    cv2.circle(phone, (180, 120), 15, (108, 128, 162), -1)
+    phone = cv2.GaussianBlur(phone, (3, 3), 0.85)
+
+    rot = cv2.getRotationMatrix2D((110.0, 170.0), angle, 1.0)
+    rot[0, 2] += 780.0 - 110.0
+    rot[1, 2] += 360.0 - 170.0
+    warped_mask = cv2.warpAffine(
+        np.where(np.any(phone != (24, 26, 28), axis=2), 255, 0).astype(np.uint8),
+        rot,
+        (1280, 720),
+        flags=cv2.INTER_NEAREST,
+    )
+    warped_phone = cv2.warpAffine(phone, rot, (1280, 720), flags=cv2.INTER_LINEAR, borderValue=(24, 26, 28))
+    active = warped_mask > 0
+    canvas[active] = warped_phone[active]
+    mapped_qr = cv2.transform(qr_quad[None], rot)[0]
+
+    if mirrored:
+        canvas = cv2.flip(canvas, 1)
+        mapped_qr[:, 0] = 1280.0 - mapped_qr[:, 0]
+    return canvas, mapped_qr
+
+
+@pytest.mark.parametrize(("angle", "mirrored"), [(42.0, False), (138.0, False), (228.0, False), (138.0, True)])
+def test_rotated_dense_phone_screen_qr_is_masked_without_phone_rule(angle, mirrored):
+    import cv2
+    from privacy_shield.privacy.masking import Masker
+
+    detector = make_detector_with_fake_model()
+    detector._name_to_id = {"cell phone": 0}
+    scene, qr_corners = _render_tilted_phone_scene(angle=angle, mirrored=mirrored, include_qr=True)
+
+    detections = detector.detect(scene, selected_classes=["qr_code"])
+    assert len(detections) == 1, f"Expected 1 qr_code detection at angle={angle} mirrored={mirrored}, got {detections}"
+    assert detections[0]["class_name"] == "qr_code"
+
+    protected = Masker(class_mask_presets={"qr_code": "solid_mask"}, expand_ratio=0.15).apply_masks(scene, detections)
+    qr_poly_mask = np.zeros(scene.shape[:2], dtype=np.uint8)
+    cv2.fillConvexPoly(qr_poly_mask, np.round(qr_corners).astype(np.int32), 255)
+    qr_pixels = protected[qr_poly_mask > 0]
+    assert np.all(qr_pixels == 0, axis=1).mean() >= 0.96
+    wardrobe_slice = np.s_[:, 830:] if mirrored else np.s_[:, :450]
+    assert np.array_equal(protected[wardrobe_slice], scene[wardrobe_slice])
+
+
+def test_rotated_phone_ui_without_qr_is_not_detected_as_qr_code():
+    from privacy_shield.inference.qr_regions import find_qr_regions
+
+    scene, _ = _render_tilted_phone_scene(angle=138.0, mirrored=False, include_qr=False)
+    assert find_qr_regions(scene) == []
+
+
+

@@ -9,7 +9,7 @@ camera:
   fps: 30
   max_read_failures: 30
   read_retry_delay_ms: 30
-  max_frame_age_ms: 350
+  max_frame_age_ms: 800
 
 output:
   virtual_camera:
@@ -17,17 +17,27 @@ output:
     backend: null            # Tự chọn; Windows có thể chỉ định obs hoặc unitycapture
 
 model:
-  path: "models/yolov8n.pt" # Dùng YOLOv8n pretrained để smoke test trước
-  manifest_path: "models/yolov8n.dev-manifest.json"
-  optimized_path: "models/optimized/yolov8n.onnx"
-  optimized_manifest_path: "models/optimized/yolov8n.manifest.json"
+  path: "models/privacy_yolov8n.pt"
+  manifest_path: "models/privacy_yolov8n.manifest.json"
+  optimized_path: "models/optimized/privacy_yolov8n.onnx"
+  optimized_manifest_path: "models/optimized/privacy_yolov8n.manifest.json"
+  phone_reference:
+    path: "models/optimized/yolov8n.onnx"
+    manifest_path: "models/optimized/yolov8n.manifest.json"
+    image_size: 416
+  text_detector:
+    path: "models/optimized/text_detection_db.onnx"
+    manifest_path: "models/optimized/text_detection_db.manifest.json"
   cpu_threads: 2
   device: "cpu"
   qr_backend: zxing
   confidence: 0.25          # Confidence threshold
   iou: 0.45                 # IoU threshold
-  image_size: 320
-  
+  image_size: 416
+  learned_confidence:
+    cell phone: 1.0
+  learned_confidence_min_box_fraction: 0.0
+
   # Danh sách class đối tượng và cấu hình mức rủi ro mặc định
   class_mask_presets:
     cell phone: "solid_mask"
@@ -39,11 +49,11 @@ model:
     document: "solid_mask"
 
 privacy:
-  motion_tracking: false   # Candidate: enable only after comparison on reviewed clips
+  motion_tracking: false
   mask_mode: "mosaic"       # Giá trị fallback: solid_mask, mosaic, gaussian_blur
   expand_bbox_ratio: 0.15   # Mở rộng bounding box 15%
   hold_frames: 5            # Số frame giữ lại bbox cũ khi bị miss (temporal smoothing)
-  
+
 privacy_presets:
   low:
     mask_mode: "gaussian_blur"
@@ -63,7 +73,14 @@ face_recognition:
   enabled: true
   verification_enabled: true # Tắt để chỉ phát hiện và che mặt bằng YuNet
   model_dir: "models"
+  yunet_onnx:
+    path: "models/optimized/yunet-dynamic.onnx"
+    sha256: "fc6ab92974553b78965b3d9ae2529a8f29d4a85607e2415c7160778ea0925491"
+  liveness:
+    path: "models/optimized/face_liveness_minifasnet.onnx"
+    manifest_path: "models/optimized/face_liveness_minifasnet.manifest.json"
+    min_live_prob: 0.50
   template_path: "configs/registered_face.npy"
-  threshold: 1.15            # Ngưỡng khoảng cách Euclidean (Chuẩn MobileFaceNet L2: 1.05 - 1.15. Dưới 1.05 sẽ rất khó nhận diện nếu đổi góc mặt)
+  threshold: 1.15            # Ngưỡng khoảng cách Euclidean (Chuẩn MobileFaceNet L2: 1.05 - 1.15)
   mask_owner: true           # Tự động che khuôn mặt chủ sở hữu nếu phát hiện khớp mẫu
   mask_stranger: true        # Cùng mask_owner tạo chế độ che mọi mặt, không cần đăng ký

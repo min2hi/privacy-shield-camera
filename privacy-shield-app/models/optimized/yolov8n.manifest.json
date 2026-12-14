@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "model_sha256": "b524f61319905f571169d1b76795e18cb86b44c35548ed93e9be0da2eb35c478",
+  "source_model_sha256": "f59b3d833e2ff32e194b5bb8e08d211dc7c5bdf144b90d2c8412c47ccfc83b36",
+  "supported_privacy_classes": [
+    "cell phone"
+  ],
+  "status": "validated",
+  "source": "Ultralytics YOLOv8n COCO phone reference (dynamic ONNX export)"
+}

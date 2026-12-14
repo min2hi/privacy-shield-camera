@@ -42,14 +42,25 @@ configs/registered_face.npy.json
 privacy-shield-app/configs/registered_face.npy
 privacy-shield-app/configs/registered_face.npy.json
 privacy-shield-app/models/checkpoints/
-privacy-shield-app/models/optimized/
+privacy-shield-app/models/optimized/*
+!privacy-shield-app/models/optimized/privacy_yolov8n.onnx
+!privacy-shield-app/models/optimized/privacy_yolov8n.manifest.json
+!privacy-shield-app/models/optimized/yolov8n.onnx
+!privacy-shield-app/models/optimized/yolov8n.manifest.json
+!privacy-shield-app/models/optimized/text_detection_db.onnx
+!privacy-shield-app/models/optimized/text_detection_db.manifest.json
+!privacy-shield-app/models/optimized/yunet-dynamic.onnx
+!privacy-shield-app/models/optimized/face_liveness_minifasnet.onnx
+!privacy-shield-app/models/optimized/face_liveness_minifasnet.manifest.json
 privacy-shield-app/models/*.engine
 privacy-shield-app/models/*.onnx.tmp
 models/*.pt
 models/*.onnx
 !models/*.json
 
-# Keep the small development assets already shipped with the prototype.
+# Keep the validated production & development assets shipped with the repository.
+!privacy-shield-app/models/privacy_yolov8n.pt
+!privacy-shield-app/models/privacy_yolov8n.manifest.json
 !privacy-shield-app/models/yolov8n.pt
 !privacy-shield-app/models/face_detection_yunet.onnx
 !privacy-shield-app/models/mobilefacenet.onnx

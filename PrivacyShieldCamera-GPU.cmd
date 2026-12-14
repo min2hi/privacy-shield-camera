@@ -12,5 +12,6 @@ if not exist "%PSC_GPU_RUNTIME%\onnxruntime" (
     exit /b 1
 )
 set "PYTHONPATH=%PSC_GPU_RUNTIME%"
+set "PATH=%PSC_GPU_RUNTIME%\nvidia\cudnn\bin;%PSC_GPU_RUNTIME%\nvidia\cu13\bin\x86_64;%PATH%"
 "%PSC_PYTHON%" "%PSC_PROJECT%privacy-shield-app\main.py" --device cuda %*
 exit /b %ERRORLEVEL%

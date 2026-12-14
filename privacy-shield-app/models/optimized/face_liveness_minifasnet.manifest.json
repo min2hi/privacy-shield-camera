@@ -1,0 +1,9 @@
+{
+  "schema_version": 1,
+  "model_sha256": "d7b3cd9ba8a7ceb13baa8c4720902e27ca3112eff52f926c08804af6b6eecc7b",
+  "supported_privacy_classes": [
+    "face"
+  ],
+  "status": "validated",
+  "source": "Minivision Silent-Face-Anti-Spoofing 2.7_80x80_MiniFASNetV2 ONNX (Apache-2.0)"
+}

@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "model_sha256": "7a4abd232a6c2450382ee23ce21b646ea47e75ca9cf1633b0ebc506c3d62f659",
+  "supported_privacy_classes": [
+    "cell phone",
+    "credit_card",
+    "document",
+    "id_card",
+    "qr_code",
+    "receipt"
+  ],
+  "learned_classes": [
+    "id_card",
+    "credit_card",
+    "cell phone",
+    "receipt",
+    "document"
+  ],
+  "status": "validated",
+  "source": "Local fine-tuning on a provenance-audited YOLO dataset",
+  "dataset_sha256": "826b7e628a9b9eb0842e8954bd3dbd50b382a384ac8d018411ff86e9365b779a",
+  "base_sha256": "f59b3d833e2ff32e194b5bb8e08d211dc7c5bdf144b90d2c8412c47ccfc83b36",
+  "created_at": "2026-12-10T04:47:07.280284+00:00"
+}

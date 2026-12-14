@@ -57,9 +57,11 @@ Recipe dùng cài đặt theo người dùng và thư mục ứng dụng riêng 
 
 | Tài sản | Bằng chứng | Việc cần chốt trước khi phân phối |
 |---|---|---|
-| YOLOv8n ONNX | Manifest ghi SHA-256 của checkpoint và file xuất | Xác định điều khoản phân phối áp dụng cho trọng số và gói kết hợp. [Ultralytics Licensing](https://www.ultralytics.com/license) |
-| YuNet | SHA-256 khớp Git LFS pointer của OpenCV Zoo | Kèm thông báo MIT của đúng model. [Bản ghi upstream](https://github.com/opencv/opencv_zoo/blob/main/models/face_detection_yunet/face_detection_yunet_2023mar.onnx) · [Giấy phép YuNet](https://github.com/opencv/opencv_zoo/blob/main/models/face_detection_yunet/LICENSE) |
-| MobileFaceNet | SHA-256 khớp `w600k_mbf.onnx` trong gói `buffalo_sc.zip` chính thức của InsightFace v0.7 | Điều khoản công bố giới hạn các model phát hành của InsightFace cho nghiên cứu phi thương mại. Chốt quyền phân phối phù hợp hoặc thay trọng số trước khi phát hành. [Tệp phát hành](https://github.com/deepinsight/insightface/releases/tag/v0.7) · [Điều khoản InsightFace](https://github.com/deepinsight/insightface/blob/master/README.md) |
+| YOLOv8n-Privacy & YOLOv8n-Phone ONNX | Manifest ghi SHA-256 của checkpoint `privacy_yolov8n.pt`, `privacy_yolov8n.onnx` và `yolov8n.onnx` | Xác định điều khoản phân phối áp dụng cho trọng số và gói kết hợp. [Ultralytics Licensing](https://www.ultralytics.com/license) |
+| PP-OCRv3 DBNet (`text_detection_db.onnx`) | Manifest xác thực SHA-256 của trọng số OpenCV Zoo / PaddleOCR | Kèm giấy phép Apache-2.0 và ghi nhận bản quyền trong `THIRD_PARTY_NOTICES.txt`. [OpenCV Zoo Text Detection DB](https://github.com/opencv/opencv_zoo/tree/main/models/text_detection_db) |
+| MiniFASNetV2 (`face_liveness_minifasnet.onnx`) | Manifest xác thực SHA-256 của trọng số Minivision `2.7_80x80_MiniFASNetV2` | Kèm giấy phép Apache-2.0 và ghi nhận bản quyền trong `THIRD_PARTY_NOTICES.txt`. [Silent-Face-Anti-Spoofing](https://github.com/minivision-ai/Silent-Face-Anti-Spoofing) |
+| YuNet (`yunet-dynamic.onnx` / `face_detection_yunet.onnx`) | SHA-256 khớp bản ghi OpenCV Zoo | Kèm thông báo MIT của đúng model trong `THIRD_PARTY_NOTICES.txt`. [Bản ghi upstream](https://github.com/opencv/opencv_zoo/blob/main/models/face_detection_yunet/face_detection_yunet_2023mar.onnx) · [Giấy phép YuNet](https://github.com/opencv/opencv_zoo/blob/main/models/face_detection_yunet/LICENSE) |
+| MobileFaceNet (`mobilefacenet.onnx`) | SHA-256 khớp `w600k_mbf.onnx` trong gói `buffalo_sc.zip` chính thức của InsightFace v0.7 | Điều khoản công bố giới hạn các model phát hành của InsightFace cho nghiên cứu phi thương mại. Dùng `--without-face-verification` khi đóng gói công khai hoặc thay trọng số thương mại trước khi phát hành. [Tệp phát hành](https://github.com/deepinsight/insightface/releases/tag/v0.7) · [Điều khoản InsightFace](https://github.com/deepinsight/insightface/blob/master/README.md) |
 
 ## Duyệt trước khi chia sẻ
 

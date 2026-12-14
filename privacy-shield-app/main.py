@@ -44,6 +44,13 @@ def verify_demo(window: MainWindow):
     return lambda: stage == len(states)
 
 
+def _configure_utf8_stdio() -> None:
+    for stream in (sys.stdout, sys.stderr):
+        reconfigure = getattr(stream, "reconfigure", None)
+        if callable(reconfigure):
+            reconfigure(encoding="utf-8", errors="replace")
+
+
 def check_camera_output(config_path: str) -> int:
     import numpy as np
     from privacy_shield.camera.output_process import CameraBackendError, ProcessVirtualCameraOutput
@@ -58,17 +65,19 @@ def check_camera_output(config_path: str) -> int:
         output.open()
         print(f"Camera ảo: {output.device_name}")
         output.send_bgr(np.zeros((height, width, 3), dtype=np.uint8))
-        output.close()
     except CameraBackendError as exc:
         print(str(exc), file=sys.stderr)
         return 2
     except (OSError, RuntimeError) as exc:
         print(str(exc), file=sys.stderr)
         return 3
+    finally:
+        output.close()
     return 0
 
 
 def main() -> int:
+    _configure_utf8_stdio()
     from privacy_shield.bootstrap import build_pipeline
     from privacy_shield.desktop.main_window import MainWindow
     from privacy_shield.logging_config import setup_logging

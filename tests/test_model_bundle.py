@@ -109,7 +109,12 @@ def test_package_staging_relocates_candidate_and_phone_reference(tmp_path):
     from scripts.build_exe import APP, ConfigLoader, stage_bundle
 
     config = ConfigLoader(APP / "configs/default.yaml")
-    for asset, prefix in (("candidate", "model"), ("phone", "model.phone_reference")):
+    for asset, prefix in (
+        ("candidate", "model"),
+        ("phone", "model.phone_reference"),
+        ("text", "model.text_detector"),
+        ("liveness", "face_recognition.liveness"),
+    ):
         weights = tmp_path / f"{asset}.onnx"
         manifest = tmp_path / f"{asset}.manifest.json"
         weights.write_bytes(asset.encode())
@@ -136,6 +141,8 @@ def test_package_staging_relocates_candidate_and_phone_reference(tmp_path):
 
     assert bundle["model"]["path"] == "models/detector.onnx"
     assert bundle["model"]["phone_reference"]["path"] == "models/phone-reference.onnx"
+    assert bundle["model"]["text_detector"]["path"] == "models/text-detector.onnx"
+    assert bundle["face_recognition"]["liveness"]["path"] == "models/face-liveness.onnx"
     assert bundle["face_recognition"]["yunet_onnx"]["path"] == "models/face/yunet-dynamic.onnx"
     assert bundle["face_recognition"]["template_path"] == "configs/registered_face.npy"
     assert bundle["face_recognition"]["verification_enabled"] is False
@@ -143,4 +150,7 @@ def test_package_staging_relocates_candidate_and_phone_reference(tmp_path):
     assert config.get("face_recognition.template_path") == str(tmp_path / "private.npy")
     assert (work / "bundle/models/detector.onnx").read_bytes() == b"candidate"
     assert (work / "bundle/models/phone-reference.onnx").read_bytes() == b"phone"
+    assert (work / "bundle/models/text-detector.onnx").read_bytes() == b"text"
+    assert (work / "bundle/models/face-liveness.onnx").read_bytes() == b"liveness"
     assert not (work / "bundle/models/face/mobilefacenet.onnx").exists()
+    assert not (work / "bundle/models/face/face_detection_yunet.onnx").exists()

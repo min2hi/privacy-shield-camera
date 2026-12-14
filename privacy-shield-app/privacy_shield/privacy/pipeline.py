@@ -20,7 +20,24 @@ HEURISTIC_DOCUMENTS = frozenset({"id_card", "credit_card", "receipt", "document"
 
 
 def _is_heuristic_document(detection):
-    return detection.get("source") == "heuristic" and detection["class_name"] in HEURISTIC_DOCUMENTS
+    return detection.get("source") in {"heuristic", "text_cluster"} and detection["class_name"] in HEURISTIC_DOCUMENTS
+
+
+def _torso_zones_from_faces(faces, frame_shape: tuple[int, int]) -> list[tuple[int, int, int, int]]:
+    fh, fw = frame_shape[:2]
+    zones: list[tuple[int, int, int, int]] = []
+    for face in faces:
+        landmarks = face.get("face_object")
+        if landmarks is not None and len(landmarks) >= 15 and float(landmarks[-1]) < 0.65:
+            continue
+        x, y, w, h = face["bbox"]
+        tx1 = max(0, round(x - 0.65 * w))
+        ty1 = max(0, round(y + 0.95 * h))
+        tx2 = min(fw, round(x + 1.65 * w))
+        ty2 = min(fh, round(y + 3.60 * h))
+        if tx2 > tx1 and ty2 > ty1:
+            zones.append((tx1, ty1, tx2, ty2))
+    return zones
 
 
 def _duplicates_visible_face(detection, faces):
@@ -63,6 +80,8 @@ class PrivacyPipeline:
 
     def reset_tracking(self) -> None:
         self.smoothing.reset()
+        if hasattr(self.detector, "reset_caches"):
+            self.detector.reset_caches()
         self._last_policy = None
         self._last_frame_at = None
         self._fps = 0.0
@@ -115,14 +134,28 @@ class PrivacyPipeline:
                     "fps": 0.0, "latency_ms": 0.0, "detected_count": 0,
                 }
 
+            mask_faces = self.face_rec_enabled and (self.mask_owner_face or self.mask_strangers_face)
+            need_face_context = self.face_rec_enabled and (
+                mask_faces
+                or required is None
+                or bool(required & HEURISTIC_DOCUMENTS)
+                or any(_is_heuristic_document(d) for d in self.smoothing.active_boxes)
+            )
+            observed_faces = self.face_recognizer.detect_faces(frame) if need_face_context else []
+            torso_zones = _torso_zones_from_faces(observed_faces, frame.shape) if observed_faces else ()
+
             objects = []
             if required is None or required:
-                objects = self.detector.detect(frame, selected_classes=required)
-            mask_faces = self.face_rec_enabled and (self.mask_owner_face or self.mask_strangers_face)
+                prev_zones = getattr(self.detector, "_active_excluded_zones", ())
+                self.detector._active_excluded_zones = torso_zones
+                try:
+                    objects = self.detector.detect(frame, selected_classes=required)
+                finally:
+                    self.detector._active_excluded_zones = prev_zones
+
             check_documents = self.face_rec_enabled and any(
                 _is_heuristic_document(detection) for detection in chain(objects, self.smoothing.active_boxes)
             )
-            observed_faces = self.face_recognizer.detect_faces(frame) if mask_faces or check_documents else []
             faces = []
             if mask_faces:
                 faces, _ = face_masks(

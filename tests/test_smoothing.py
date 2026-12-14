@@ -59,3 +59,24 @@ def test_motion_without_features_preserves_last_observed_mask_and_expires():
     assert smoothing.update([], frame=frame) == []
     smoothing.reset()
     assert smoothing.update([], frame=frame) == []
+
+
+def test_stationary_micro_jitter_is_damped_while_covering_current_observation():
+    smoothing = TemporalSmoothing(hold_frames=4)
+    jitter_sequence = [
+        (100, 100, 280, 300),
+        (104, 97, 284, 297),
+        (99, 102, 279, 302),
+        (103, 98, 283, 298),
+    ]
+    emitted = []
+    for obs in jitter_sequence:
+        box = smoothing.update([detection(obs, "face", "solid_mask")])[0]["bbox"]
+        assert box[0] <= obs[0] and box[1] <= obs[1] and box[2] >= obs[2] and box[3] >= obs[3]
+        emitted.append(box)
+
+    # Raw left edge swung 100 -> 104 -> 99 -> 103 (total travel = 4 + 5 + 4 = 13 px);
+    # stabilized left edge must damp inward oscillation sharply (< 6 px total travel).
+    left_travel = sum(abs(emitted[i][0] - emitted[i - 1][0]) for i in range(1, len(emitted)))
+    assert left_travel < 6, f"Expected stationary mask edge jitter to be damped, got {emitted}"
+

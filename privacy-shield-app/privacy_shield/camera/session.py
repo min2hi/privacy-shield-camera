@@ -11,7 +11,10 @@ import cv2
 import numpy as np
 
 from privacy_shield.camera.capture import DEMO_DEVICE, open_capture
-from privacy_shield.camera.output_process import ProcessVirtualCameraOutput
+from privacy_shield.camera.output_process import (
+    ProcessVirtualCameraOutput,
+    disable_background_throttling,
+)
 from privacy_shield.camera.output_publisher import OutputPublisher
 from privacy_shield.logging_config import get_logger
 from privacy_shield.privacy.masking import apply_solid_mask
@@ -51,6 +54,7 @@ class CameraSession:
         on_frame=None,
         on_camera_error=None,
         on_enrollment=None,
+        on_enrollment_frame=None,
     ):
         self.pipeline = pipeline
         self.device_index = device_index
@@ -62,11 +66,13 @@ class CameraSession:
         self._flip_horizontal = False
         self.enroll_pose_index = -1
         self.enroll_start_time = 0.0
+        self._enrolling = False
+        self._last_enroll_preview = 0.0
         self.capture_factory = capture_factory or open_capture
         self.width = int(pipeline.config.get("camera.width", 640))
         self.height = int(pipeline.config.get("camera.height", 480))
         fps = pipeline.config.get("camera.fps", 30)
-        self.max_age = pipeline.config.get("camera.max_frame_age_ms", 350) / 1000
+        self.max_age = pipeline.config.get("camera.max_frame_age_ms", 800) / 1000
         backend = pipeline.config.get("output.virtual_camera.backend")
         factory = output_factory or partial(ProcessVirtualCameraOutput, backend_name=backend)
         opaque = self._fallback("paused_safe", "OUTPUT COVERED")[0]
@@ -87,6 +93,7 @@ class CameraSession:
         self.on_frame = on_frame
         self.on_camera_error = on_camera_error
         self.on_enrollment = on_enrollment
+        self.on_enrollment_frame = on_enrollment_frame
 
     @property
     def running(self):
@@ -99,19 +106,27 @@ class CameraSession:
 
     def begin_enrollment(self):
         with self._pipeline_lock:
-            self.pipeline.face_recognizer.begin_enrollment()
+            with self._config_lock:
+                self.pipeline.face_recognizer.begin_enrollment()
+                self._enrolling = True
+                self._last_enroll_preview = 0.0
+                self._revision += 1
+                self.output.configure(self._revision, cover=True)
 
     def finish_enrollment(self, *, save):
         with self._pipeline_lock:
-            with self._config_lock:
-                self.enroll_pose_index = -1
-                self._revision += 1
-                self.output.configure(self._revision)
             try:
                 success = self.pipeline.face_recognizer.finish_enrollment(save=save)
             except OSError:
                 logger.exception("Could not persist local face template")
+                success = False
+            if save and not success:
                 return False
+            with self._config_lock:
+                self._enrolling = False
+                self.enroll_pose_index = -1
+                self._revision += 1
+                self.output.configure(self._revision, cover=not self.safe_mode_active)
             self.pipeline.reset_tracking()
             return success
 
@@ -166,7 +181,8 @@ class CameraSession:
 
     def _get_config(self):
         with self._config_lock:
-            config = (self.safe_mode_active, self.override_mask_mode, self.selected_classes.copy())
+            safe_mode = self.safe_mode_active and not self._enrolling
+            config = (safe_mode, self.override_mask_mode, self.selected_classes.copy())
             self._applied_revision = self._revision
             self._applied_zones = self.fixed_zones
             self._applied_flip = self._flip_horizontal
@@ -204,7 +220,7 @@ class CameraSession:
     def _publish(self, frame, metrics, captured_at=None):
         with self._config_lock:
             revision = self._revision
-            safe_mode = self.running and self.safe_mode_active
+            safe_mode = self.running and self.safe_mode_active and not self._enrolling
         now = time.perf_counter()
         timestamp = now if captured_at is None else captured_at
         deadline = timestamp + self.max_age
@@ -229,27 +245,82 @@ class CameraSession:
             if self.on_frame is not None:
                 self.on_frame(frame, metrics)
 
+    @staticmethod
+    def _estimate_pose(recognize, shape):
+        try:
+            return recognize.estimate_head_pose(shape, mirrored=False)
+        except TypeError:
+            pose = recognize.estimate_head_pose(shape)
+            return (3 - pose) if pose in (1, 2) else pose
+
+    def _emit_enrollment_guide(self, frame, faces, detected_pose, target_pose=-1):
+        callback = self.on_enrollment_frame
+        if callback is None:
+            return
+        now = time.monotonic()
+        if now - self._last_enroll_preview < 1 / 15:
+            return
+        self._last_enroll_preview = now
+        h, w = frame.shape[:2]
+        scale = min(1.0, 320.0 / max(1, w))
+        pw, ph = max(1, round(w * scale)), max(1, round(h * scale))
+        guide = cv2.resize(frame, (pw, ph), interpolation=cv2.INTER_AREA) if scale < 1.0 else frame.copy()
+        guide = cv2.flip(guide, 1)
+        if not faces:
+            hint = "Chưa thấy khuôn mặt trong khung hình"
+        elif len(faces) > 1:
+            hint = "Chỉ để một khuôn mặt trong khung hình"
+        else:
+            fx, fy, fw, fh = faces[0]["bbox"]
+            gx2 = pw - round(fx * scale)
+            gx1 = pw - round((fx + fw) * scale)
+            gy1, gy2 = round(fy * scale), round((fy + fh) * scale)
+            pose_ok = detected_pose == target_pose if target_pose >= 0 else detected_pose in (0, 1, 2)
+            ready = min(fw, fh) >= 100 and pose_ok
+            color = (152, 198, 140) if ready else (140, 185, 220)
+            cv2.rectangle(guide, (max(0, gx1), max(0, gy1)), (min(pw - 1, gx2), min(ph - 1, gy2)), color, 2)
+            if min(fw, fh) < 100:
+                hint = "Đưa khuôn mặt lại gần camera hơn"
+            elif detected_pose == -2:
+                hint = "Giữ đầu ngang tầm mắt, tránh cúi hoặc ngửa quá nhiều"
+            elif detected_pose == 1:
+                hint = "Đã nhận diện góc nghiêng trái"
+            elif detected_pose == 2:
+                hint = "Đã nhận diện góc nghiêng phải"
+            else:
+                hint = "Đã nhận diện góc nhìn thẳng"
+        callback(guide, hint)
+
     def _handle_enrollment(self, frame):
         with self._config_lock:
+            enrolling = self._enrolling
             pose, started = self.enroll_pose_index, self.enroll_start_time
-        if pose < 0:
+        if not enrolling and pose < 0:
             return
         recognize = self.pipeline.face_recognizer
+        detected_pose = None
         with self._pipeline_lock:
             faces = recognize.detect_faces(frame)
             if len(faces) == 1:
                 face = faces[0]
                 _, _, width, height = face["bbox"]
                 shape = face["face_object"]
-                if min(width, height) >= 100 and recognize.estimate_head_pose(shape) == pose:
+                detected_pose = self._estimate_pose(recognize, shape)
+                if pose >= 0 and min(width, height) >= 100 and detected_pose == pose:
                     with self._config_lock:
-                        if (pose, started) != (self.enroll_pose_index, self.enroll_start_time):
-                            return
-                        success = recognize.register_face_pose(frame, face["bbox"], pose, face_object=shape)
-                    self._finish_enrollment(pose, started, success, "Đã lấy mẫu" if success else "Không trích xuất được mẫu")
-                    return
-        if time.monotonic() - started > 5:
-            self._finish_enrollment(pose, started, False, "Cần đúng một khuôn mặt rõ, ở đúng góc")
+                        still_active = (pose, started) == (self.enroll_pose_index, self.enroll_start_time)
+                    if not still_active:
+                        return
+                    success = recognize.register_face_pose(frame, face["bbox"], pose, face_object=shape)
+                    if success:
+                        if enrolling:
+                            self._emit_enrollment_guide(frame, faces, detected_pose, pose)
+                        self._finish_enrollment(pose, started, True, "Đã lấy mẫu")
+                        return
+        if enrolling:
+            self._emit_enrollment_guide(frame, faces, detected_pose, pose)
+        if pose >= 0 and time.monotonic() - started > 5:
+            self._finish_enrollment(pose, started, False, "Cần đúng một khuôn mặt thật rõ nét, ở đúng góc")
 
     def _finish_enrollment(self, pose, started, success, message):
         with self._config_lock:
@@ -288,6 +359,7 @@ class CameraSession:
         return processed, metrics
 
     def run(self):
+        disable_background_throttling()
         config = self.pipeline.config
         fps = config.get("camera.fps", 30)
         max_failures = config.get("camera.max_read_failures", 30)

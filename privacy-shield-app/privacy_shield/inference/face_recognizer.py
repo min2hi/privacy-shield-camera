@@ -4,24 +4,31 @@ face_recognizer.py — Quản lý phát hiện khuôn mặt (OpenCV YuNet) và t
 """
 from __future__ import annotations
 
-import hashlib
 import json
 import threading
 from collections.abc import Sequence
 from contextlib import nullcontext
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import cv2
 import numpy as np
-import onnxruntime as ort
 
+from privacy_shield.inference.model_bundle import sha256_file
+from privacy_shield.inference.onnx_session import create_onnx_session
 from privacy_shield.inference.yunet_onnx import YuNetOnnx
 from privacy_shield.logging_config import get_logger
 from privacy_shield.storage.biometrics import load_encrypted_template, save_encrypted_array
 
+if TYPE_CHECKING:
+    import onnxruntime as ort
+
 logger = get_logger(__name__)
+_LOW_LIGHT_FACE_LUT: np.ndarray = np.array(
+    [min(255, round(((idx / 255.0) ** 0.45) * 255.0)) for idx in range(256)],
+    dtype=np.uint8,
+)
 
 
 class FaceRecognizer:
@@ -46,7 +53,11 @@ class FaceRecognizer:
         legacy_template_path: Path | None = None,
         *,
         verification_enabled: bool = True,
-        yunet_model: tuple[Path, str] | None = None,
+        yunet_model: tuple[Any, ...] | None = None,
+        liveness_detector: Any | None = None,
+        text_detector: Any | None = None,
+        device: str | None = None,
+        cpu_threads: int = 2,
     ) -> None:
         self._lock = threading.RLock()
         self.threshold = threshold
@@ -56,9 +67,12 @@ class FaceRecognizer:
         self.registered_face_path = Path(registered_face_path)
         self.legacy_template_path = legacy_template_path
         self.verification_enabled = verification_enabled
+        self.liveness_detector = liveness_detector
+        self.text_detector = text_detector
         self.ort_session = None
         
-        # 1. Đảm bảo các mô hình YuNet và MobileFaceNet ONNX tồn tại
+        self._use_yunet_onnx = yunet_model is not None
+        # 1. Đảm bảo các mô hình khuôn mặt đang kích hoạt tồn tại và khớp SHA-256
         self._ensure_models_exist()
         
         if yunet_model is not None:
@@ -66,30 +80,21 @@ class FaceRecognizer:
         else:
             self.detector = cv2.FaceDetectorYN.create(
                 model=str(self.detector_path), config="", input_size=(320, 320),
-                score_threshold=0.45, nms_threshold=0.3, top_k=50,
+                score_threshold=0.68, nms_threshold=0.3, top_k=50,
             )
 
         if not verification_enabled:
             self.registered_embeddings = []
             return
         
-        # 3. Khởi tạo ONNX Runtime Session cho MobileFaceNet với cấu hình tối ưu
-        available_providers = set(ort.get_available_providers())
-        providers = [
-            provider
-            for provider in ('CUDAExecutionProvider', 'CPUExecutionProvider')
-            if provider in available_providers
-        ]
-        sess_options = ort.SessionOptions()
-        sess_options.graph_optimization_level = ort.GraphOptimizationLevel.ORT_ENABLE_ALL
-        sess_options.intra_op_num_threads = 2  # Tránh hao phí chuyển ngữ cảnh thread của CPU
-        
-        try:
-            self.ort_session = ort.InferenceSession(str(self.model_path), sess_options, providers=providers)
-            logger.info("FaceRecognizer: providers=%s", self.ort_session.get_providers())
-        except Exception as e:
-            logger.warning("FaceRecognizer: preferred providers failed (%s); retrying CPU", e)
-            self.ort_session = ort.InferenceSession(str(self.model_path), sess_options, providers=['CPUExecutionProvider'])
+        # 3. Khởi tạo ONNX Runtime Session cho MobileFaceNet theo đúng cấu hình thiết bị (device)
+        self.ort_session = create_onnx_session(
+            self.model_path,
+            threads=cpu_threads,
+            device=device,
+            enable_all_optimizations=True,
+        )
+        logger.info("FaceRecognizer: providers=%s", self.ort_session.get_providers())
             
         self.input_name = self.ort_session.get_inputs()[0].name
         output_shape = self.ort_session.get_outputs()[0].shape
@@ -116,11 +121,15 @@ class FaceRecognizer:
 
     def _ensure_models_exist(self) -> None:
         """Verify the face-model assets enabled in this configuration."""
-        paths = (self.detector_path, self.model_path) if self.verification_enabled else (self.detector_path,)
+        paths: list[Path] = []
+        if not getattr(self, "_use_yunet_onnx", False):
+            paths.append(self.detector_path)
+        if self.verification_enabled:
+            paths.append(self.model_path)
         for path in paths:
             if not path.is_file():
                 raise FileNotFoundError(f"Thiếu model khuôn mặt cục bộ: {path}")
-            if self._sha256(path) != self._MODEL_CHECKSUMS[path.name]:
+            if sha256_file(path) != self._MODEL_CHECKSUMS[path.name]:
                 raise ValueError(f"Model khuôn mặt không khớp SHA-256: {path.name}")
 
     # Tọa độ chuẩn 5 điểm landmark ArcFace / InsightFace (112x112)
@@ -190,6 +199,48 @@ class FaceRecognizer:
 
         return embedding
 
+    def _run_yunet(self, image: np.ndarray) -> np.ndarray | None:
+        ih, iw = image.shape[:2]
+        if self.optimized_detector is not None:
+            return self.optimized_detector.detect(image)
+        if not hasattr(self, "_last_input_size") or self._last_input_size != (iw, ih):
+            self.detector.setInputSize((iw, ih))
+            self._last_input_size = (iw, ih)
+        _, detected = self.detector.detect(image)
+        return detected
+
+    @staticmethod
+    def _unrotate_yunet_faces(
+        faces: np.ndarray,
+        det_w: int,
+        det_h: int,
+        *,
+        clockwise: bool,
+    ) -> np.ndarray:
+        mapped = faces.copy()
+        bx, by, bw, bh = faces[:, 0], faces[:, 1], faces[:, 2], faces[:, 3]
+        if clockwise:
+            # Image was rotated 90° CW (shape: det_w x det_h); invert back to (det_h x det_w)
+            mapped[:, 0] = by
+            mapped[:, 1] = det_h - (bx + bw)
+            mapped[:, 2] = bh
+            mapped[:, 3] = bw
+            for k in range(4, 14, 2):
+                rx, ry = faces[:, k], faces[:, k + 1]
+                mapped[:, k] = ry
+                mapped[:, k + 1] = det_h - 1.0 - rx
+        else:
+            # Image was rotated 90° CCW (shape: det_w x det_h); invert back to (det_h x det_w)
+            mapped[:, 0] = det_w - (by + bh)
+            mapped[:, 1] = bx
+            mapped[:, 2] = bh
+            mapped[:, 3] = bw
+            for k in range(4, 14, 2):
+                rx, ry = faces[:, k], faces[:, k + 1]
+                mapped[:, k] = det_w - 1.0 - ry
+                mapped[:, k + 1] = rx
+        return mapped
+
     def detect_faces(self, frame: np.ndarray) -> list[dict[str, Any]]:
         """Phát hiện tất cả khuôn mặt trong frame bằng YuNet.
         Tối ưu hiệu năng: thu nhỏ ảnh lớn (ví dụ 640x480 -> 320x240) khi chạy YuNet,
@@ -214,44 +265,75 @@ class FaceRecognizer:
             inv_scale_x = 1.0
             inv_scale_y = 1.0
 
-        if self.optimized_detector is not None:
-            faces = self.optimized_detector.detect(det_frame)
-        else:
-            if not hasattr(self, "_last_input_size") or self._last_input_size != (det_w, det_h):
-                self.detector.setInputSize((det_w, det_h))
-                self._last_input_size = (det_w, det_h)
-            _, faces = self.detector.detect(det_frame)
+        liveness = getattr(self, "liveness_detector", None)
+        text_det = getattr(self, "text_detector", None)
 
-        results: list[dict[str, Any]] = []
-        if faces is not None:
-            for raw_face in faces:
+        def _collect_valid(raw_faces: np.ndarray | None) -> list[dict[str, Any]]:
+            accepted: list[dict[str, Any]] = []
+            if raw_faces is None:
+                return accepted
+            for raw_face in raw_faces:
                 face = raw_face.copy()
                 if inv_scale_x != 1.0 or inv_scale_y != 1.0:
                     face[0:14:2] *= inv_scale_x
                     face[1:14:2] *= inv_scale_y
-                bbox = face[0:4].astype(int)
-                xmin, ymin, width, height = bbox
-
-                # Giới hạn tọa độ trong biên ảnh (fix: trừ offset khi clip)
+                xmin, ymin, width, height = face[0:4].astype(int)
                 if xmin < 0:
-                    width += xmin  # giảm width theo phần bị clip
+                    width += xmin
                     xmin = 0
                 if ymin < 0:
                     height += ymin
                     ymin = 0
                 width = min(width, w - xmin)
                 height = min(height, h - ymin)
+                if width <= 10 or height <= 10:
+                    continue
+                candidate_bbox = [int(xmin), int(ymin), int(width), int(height)]
+                if liveness is not None and not liveness.is_live_human_face(
+                    frame,
+                    candidate_bbox,
+                    face_object=face,
+                    text_detector=text_det,
+                ):
+                    continue
+                accepted.append({"bbox": candidate_bbox, "face_object": face})
+            return accepted
 
-                if width > 10 and height > 10:
-                    results.append({
-                        "bbox": [int(xmin), int(ymin), int(width), int(height)],
-                        "face_object": face,
-                    })
+        results = _collect_valid(self._run_yunet(det_frame))
+        probe_frame = det_frame
+        if not results and float(det_frame.mean()) < 54.0:
+            probe_frame = cv2.LUT(det_frame, _LOW_LIGHT_FACE_LUT)
+            results = _collect_valid(self._run_yunet(probe_frame))
+
+        if not results:
+            candidates_90: list[tuple[float, np.ndarray]] = []
+            for rot_code, is_cw in ((cv2.ROTATE_90_CLOCKWISE, True), (cv2.ROTATE_90_COUNTERCLOCKWISE, False)):
+                rot_faces = self._run_yunet(cv2.rotate(probe_frame, rot_code))
+                if rot_faces is None or len(rot_faces) == 0:
+                    continue
+                upright_mask = 0.5 * (rot_faces[:, 5] + rot_faces[:, 7]) < 0.5 * (rot_faces[:, 11] + rot_faces[:, 13])
+                valid_rot = rot_faces[upright_mask]
+                if len(valid_rot) == 0:
+                    continue
+                candidates_90.append(
+                    (
+                        float(np.max(valid_rot[:, 14])),
+                        self._unrotate_yunet_faces(valid_rot, det_w, det_h, clockwise=is_cw),
+                    )
+                )
+            for _, unrotated in sorted(candidates_90, key=lambda item: item[0], reverse=True):
+                results = _collect_valid(unrotated)
+                if results:
+                    break
+
         return results
 
-    def estimate_head_pose(self, face_object: Sequence[float] | np.ndarray) -> int:
+    def estimate_head_pose(
+        self, face_object: Sequence[float] | np.ndarray, *, mirrored: bool = True
+    ) -> int:
         """Ước lượng hướng quay đầu ngang (Left/Right/Frontal) và dọc (Pitch) dựa trên tỉ lệ khoảng cách mắt-mũi-miệng.
-        Hệ thống webcam đã lật gương (mirrored frame) nên tỉ lệ đảo ngược:
+        Khi `mirrored=True` (khung hình đã lật gương selfie), tỉ lệ ảnh khớp chiều gương;
+        khi `mirrored=False` (khung hình gốc không lật gương của V2), đảo chiều trái/phải theo hướng quay thật của người dùng:
           - -2: Cúi/Ngửa đầu (Pitch lỗi)
           - 0: Nhìn thẳng
           - 1: Nghiêng trái
@@ -299,12 +381,17 @@ class FaceRecognizer:
             else:
                 pose = 0  # Nhìn thẳng
 
+        if not mirrored and pose in (1, 2):
+            pose = 3 - pose
         return pose
 
     def register_face(self, frame: np.ndarray, face_bbox: Sequence[int]) -> bool:
         """Chụp khuôn mặt và lưu làm mẫu mặt thẳng duy nhất (tương thích ngược)."""
         xmin, ymin, w, h = face_bbox
-        face_crop = frame[ymin : ymin + h, xmin : xmin + w]
+        fh, fw = frame.shape[:2]
+        x1, y1 = max(0, int(xmin)), max(0, int(ymin))
+        x2, y2 = min(fw, int(xmin + w)), min(fh, int(ymin + h))
+        face_crop = frame[y1:y2, x1:x2]
 
         if face_crop.size == 0:
             return False
@@ -327,9 +414,17 @@ class FaceRecognizer:
         và vector vùng mặt (crop) cho góc mặt cụ thể (pose_index).
         """
         xmin, ymin, w, h = face_bbox
-        face_crop = frame[ymin : ymin + h, xmin : xmin + w]
+        fh, fw = frame.shape[:2]
+        x1, y1 = max(0, int(xmin)), max(0, int(ymin))
+        x2, y2 = min(fw, int(xmin + w)), min(fh, int(ymin + h))
+        face_crop = frame[y1:y2, x1:x2]
 
         if face_crop.size == 0:
+            return False
+        liveness = getattr(self, "liveness_detector", None)
+        if liveness is not None and not liveness.is_live_for_biometrics(
+            frame, [x1, y1, x2 - x1, y2 - y1], face_object=face_object
+        ):
             return False
 
         embedding_crop = self.extract_embedding(face_crop)
@@ -415,7 +510,7 @@ class FaceRecognizer:
                 "schema_version": 1,
                 "embedding_dimension": self.embedding_dimension,
                 "embedding_count": int(payload.shape[0]),
-                "model_sha256": self._sha256(self.model_path),
+                "model_sha256": sha256_file(self.model_path),
                 "created_at": datetime.now(UTC).isoformat(),
             }
             committed_embeddings = [row.copy() for row in payload]
@@ -454,7 +549,7 @@ class FaceRecognizer:
                             and hasattr(self, "model_path")
                             and Path(self.model_path).exists()
                         ):
-                            actual_sha = self._sha256(self.model_path)
+                            actual_sha = sha256_file(self.model_path)
                             if actual_sha != expected_sha:
                                 raise ValueError(
                                     f"embedding model_sha256 mismatch (expected {expected_sha[:12]}..., got {actual_sha[:12]}...)"
@@ -508,14 +603,6 @@ class FaceRecognizer:
         return self.registered_face_path.with_suffix(
             self.registered_face_path.suffix + ".json"
         )
-
-    @staticmethod
-    def _sha256(path: str | Path) -> str:
-        digest = hashlib.sha256()
-        with Path(path).open("rb") as handle:
-            for chunk in iter(lambda: handle.read(1024 * 1024), b""):
-                digest.update(chunk)
-        return digest.hexdigest()
 
     def _get_gallery_embeddings(self) -> list[np.ndarray]:
         """Tổng hợp bộ mẫu đối sánh gồm các vector gốc + Centroid Prototype + Geodesic Midpoints."""
@@ -593,15 +680,26 @@ class FaceRecognizer:
         if face_crop.size == 0:
             return False, 999.0, True
 
+        liveness = getattr(self, "liveness_detector", None)
+
+        def _confirm_owner_liveness(matched_dist: float) -> tuple[bool, float, bool]:
+            if liveness is not None and not liveness.is_live_for_biometrics(
+                frame, [x1, y1, x2 - x1, y2 - y1], face_object=face.get("face_object")
+            ):
+                # Matched owner template, but liveness is below biometric threshold (2D spoof or harsh glare):
+                # fail-closed (verify_failed=True) so face_policy masks the face in BOTH owner/stranger policies.
+                return False, matched_dist, True
+            return True, matched_dist, False
+
         try:
             candidates: list[np.ndarray] = []
             emb_crop = self.extract_embedding(face_crop)
             if emb_crop is not None:
                 candidates.append(emb_crop)
                 is_matched_crop, dist_crop = self.verify_face(emb_crop)
-                # Nếu khớp rõ ràng ngay từ probe đầu tiên thì trả về tức thì (1 ONNX pass)
+                # Nếu khớp rõ ràng ngay từ probe đầu tiên thì xác nhận liveness và trả về tức thì
                 if is_matched_crop and dist_crop < self.threshold * 0.88:
-                    return True, dist_crop, False
+                    return _confirm_owner_liveness(dist_crop)
 
             face_obj = face.get("face_object")
             emb_aligned: np.ndarray | None = None
@@ -644,10 +742,9 @@ class FaceRecognizer:
                         best_dist = dist_eq
                         best_matched = matched_eq
 
-            return best_matched, best_dist, False
+            if best_matched:
+                return _confirm_owner_liveness(best_dist)
+            return False, best_dist, False
         except Exception as exc:
             logger.warning("verify_face_region error: %s", exc)
             return False, 999.0, True
-
-
-

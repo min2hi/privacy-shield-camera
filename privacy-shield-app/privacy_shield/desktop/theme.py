@@ -1,48 +1,179 @@
 """Visual styles shared by the desktop camera workspace."""
 
-APP_STYLE = """
-QWidget { color: #e9f2ee; font-family: "Segoe UI"; font-size: 10pt; }
-QFrame#panel, QFrame#monitor { background: #182522; border: 1px solid #30423a; border-radius: 12px; }
-QWidget#workspace, QMainWindow, QDialog { background: #111b18; }
-QWidget#tab_contents { background: #182522; }
-QLabel { background: transparent; }
-QLabel#brand_mark { color: #a3dfbc; font-size: 16pt; padding-right: 6px; }
-QLabel#brand { font-size: 14pt; font-weight: 650; }
-QLabel#page_title { font-size: 24pt; font-weight: 650; }
-QLabel#section_title { font-size: 11pt; font-weight: 650; }
-QLabel#local_badge, QLabel#preview_state {
-    color: #b8ccc2; background: #263a31; border: 1px solid #354e42; border-radius: 6px;
-    padding: 4px 8px;
-}
-QLabel#muted { color: #acc1b7; }
-QLabel#metrics { color: #b5cdc0; padding: 9px; background: #14221d; border-radius: 6px; }
-QLabel#output_state { background: #263a31; padding: 7px 10px; border-radius: 6px; font-weight: 650; }
-QLabel#output_state[state="sending"] { color: #b8efcf; background: #244736; }
+from __future__ import annotations
+
+import tempfile
+from pathlib import Path
+
+import cv2
+import numpy as np
+
+
+def _ensure_ui_icons() -> tuple[str, str]:
+    icon_dir = Path(tempfile.gettempdir()) / "privacy_shield_ui_icons"
+    icon_dir.mkdir(parents=True, exist_ok=True)
+    check_path = icon_dir / "check_v2.png"
+    chevron_path = icon_dir / "chevron_v2.png"
+
+    if not check_path.is_file():
+        canvas = np.zeros((32, 32, 4), dtype=np.uint8)
+        pts = np.array([[7, 17], [13, 23], [25, 10]], dtype=np.int32)
+        cv2.polylines(canvas, [pts], isClosed=False, color=(18, 36, 26, 255), thickness=4, lineType=cv2.LINE_AA)
+        cv2.imwrite(str(check_path), canvas)
+
+    if not chevron_path.is_file():
+        canvas = np.zeros((28, 28, 4), dtype=np.uint8)
+        pts = np.array([[7, 11], [14, 18], [21, 11]], dtype=np.int32)
+        cv2.polylines(canvas, [pts], isClosed=False, color=(198, 224, 210, 240), thickness=3, lineType=cv2.LINE_AA)
+        cv2.imwrite(str(chevron_path), canvas)
+
+    return check_path.as_posix(), chevron_path.as_posix()
+
+
+_CHECK_ICON, _CHEVRON_ICON = _ensure_ui_icons()
+
+APP_STYLE = f"""
+QWidget {{ color: #e9f2ee; font-family: "Segoe UI"; font-size: 10pt; }}
+QWidget#workspace, QMainWindow, QDialog {{ background: #111b18; }}
+QFrame#panel, QFrame#monitor {{
+    background: #172420; border: 1px solid #2e433a; border-radius: 14px;
+}}
+QWidget#tab_contents, QScrollArea {{ background: transparent; border: none; }}
+QLabel {{ background: transparent; }}
+QLabel#brand_mark {{ color: #9fe0bc; font-size: 15pt; padding-right: 4px; }}
+QLabel#brand {{ font-size: 13.5pt; font-weight: 650; letter-spacing: 0.2px; }}
+QLabel#section_title {{ font-size: 10.5pt; font-weight: 650; color: #eef6f2; }}
+QLabel#local_badge, QLabel#preview_state {{
+    color: #c6ded2; background: #22362e; border: 1px solid #355043; border-radius: 9px;
+    padding: 4px 11px; font-size: 9.5pt; font-weight: 600;
+}}
+QLabel#muted {{ color: #a7beb3; font-size: 9.5pt; }}
+QLabel#metrics {{
+    color: #bed6c9; padding: 10px 12px; background: #121e1a;
+    border: 1px solid #263a31; border-radius: 10px;
+}}
+QLabel#output_state {{
+    background: #22362e; border: 1px solid #334c40; padding: 7px 11px;
+    border-radius: 9px; font-weight: 650;
+}}
+QLabel#output_state[state="sending"] {{
+    color: #c2f4d7; background: #214434; border-color: #3a6e54;
+}}
 QLabel#output_state[state="cover_pending"], QLabel#output_state[state="covering"],
-QLabel#output_state[state="opening"], QLabel#output_state[state="stopping"] {
-    color: #ffdd9e; background: #3d3425;
-}
-QLabel#output_state[state="error"] { color: #ffc4c8; background: #4a2c31; }
-QPushButton, QComboBox, QSpinBox {
-    background: #20302a; border: 1px solid #3b5145; border-radius: 6px;
-    padding: 6px 10px; min-height: 23px;
-}
-QPushButton:hover, QComboBox:hover, QSpinBox:hover { background: #2b4036; border-color: #7ab998; }
-QPushButton:focus, QComboBox:focus, QSpinBox:focus, QTabBar::tab:focus { border: 2px solid #9cd6ba; }
-QPushButton:disabled, QComboBox:disabled, QCheckBox:disabled { color: #879a90; }
-QPushButton#cover_button { background: #f2dbb3; border-color: #f2dbb3; color: #2e2719; font-weight: 650; padding: 7px 14px; }
-QPushButton#cover_button:checked { background: #543f29; color: #ffdfac; border-color: #ba9260; }
-QPushButton#publish_button { background: #a9dfc2; border-color: #a9dfc2; color: #11261b; font-weight: 650; }
-QPushButton#publish_button:checked { background: #243a30; color: #d7eee2; border-color: #527963; }
-QPushButton#publish_button:disabled { background: #36463e; color: #bac9c2; border-color: #4d6257; }
-QComboBox QAbstractItemView { background: #20302a; selection-background-color: #375a48; color: #edf5f1; }
-QTabWidget::pane { border: 1px solid #30423a; border-radius: 8px; background: #182522; }
-QTabBar::tab { padding: 8px 14px; border: 1px solid transparent; color: #b4c9be; }
-QTabBar::tab:selected { color: #d6f2e2; background: #253b30; border-color: #3d584a; }
-QScrollArea { background: transparent; }
-QScrollBar:vertical { width: 10px; background: #182522; }
-QScrollBar::handle:vertical { background: #4a685b; min-height: 24px; border-radius: 4px; }
-QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical { height: 0; }
-QStatusBar { color: #a9bfb4; background: #111b18; }
-QToolTip { background: #253b30; color: #f0f6f3; border: 1px solid #4f6f5b; padding: 4px; }
+QLabel#output_state[state="opening"], QLabel#output_state[state="stopping"] {{
+    color: #ffe0a6; background: #3b3223; border-color: #665336;
+}}
+QLabel#output_state[state="error"] {{
+    color: #ffc8cc; background: #482a2f; border-color: #75424a;
+}}
+QPushButton, QComboBox, QSpinBox {{
+    background: #1f312a; border: 1px solid #3c5649; border-radius: 9px;
+    padding: 6px 12px; min-height: 21px; font-weight: 500;
+}}
+QComboBox {{ padding-right: 30px; }}
+QComboBox::drop-down {{
+    subcontrol-origin: padding; subcontrol-position: top right; width: 28px;
+    border: none; background: transparent;
+    border-top-right-radius: 9px; border-bottom-right-radius: 9px;
+}}
+QComboBox::down-arrow {{
+    image: url({_CHEVRON_ICON}); width: 13px; height: 13px; margin-right: 6px;
+}}
+QSpinBox::up-button, QSpinBox::down-button {{
+    border: none; background: transparent; width: 18px;
+}}
+QPushButton:hover, QComboBox:hover, QSpinBox:hover {{
+    background: #294036; border-color: #7ab998;
+}}
+QPushButton:pressed {{ background: #1a2a24; }}
+QPushButton:focus, QComboBox:focus, QSpinBox:focus, QTabBar::tab:focus {{
+    border: 1px solid #7ab998;
+}}
+QPushButton:disabled, QComboBox:disabled, QCheckBox:disabled {{
+    color: #7d9187; background: #182520; border-color: #293a33;
+}}
+QPushButton#camera_button {{ min-width: 96px; font-weight: 600; }}
+QPushButton#cover_button {{
+    background: #f2dbb3; border-color: #f2dbb3; color: #2b2416;
+    font-weight: 650; padding: 6px 18px; min-width: 88px; border-radius: 9px;
+}}
+QPushButton#cover_button:hover {{ background: #f8e5c4; border-color: #f8e5c4; }}
+QPushButton#cover_button:checked {{
+    background: #543f29; color: #ffdfac; border-color: #ba9260;
+}}
+QPushButton#cover_button:disabled {{
+    background: #24332c; color: #82968c; border-color: #33463d;
+}}
+QPushButton#publish_button {{
+    background: #a4dec0; border-color: #a4dec0; color: #10251a;
+    font-weight: 650; padding: 6px 14px; border-radius: 9px;
+}}
+QPushButton#publish_button:hover {{ background: #b7e7ce; border-color: #b7e7ce; }}
+QPushButton#publish_button:checked {{
+    background: #233b30; color: #daf2e5; border-color: #56826a;
+}}
+QPushButton#publish_button:checked:hover {{
+    background: #2c483b; border-color: #74ab8d;
+}}
+QPushButton#publish_button:disabled {{
+    background: #314139; color: #a8bab1; border-color: #45594f;
+}}
+QComboBox QAbstractItemView {{
+    background: #1c2c26; border: 1px solid #436253; border-radius: 8px;
+    padding: 4px; selection-background-color: #2f4f40; color: #edf5f1; outline: 0;
+}}
+QTabWidget::pane {{
+    border: 1px solid #2e433a; border-radius: 14px; background: #172420; top: 2px;
+}}
+QTabBar::tab {{
+    background: #15211d; color: #a8bfb4; border: 1px solid #2a3d35;
+    border-radius: 9px; padding: 6px 18px; margin-right: 6px; margin-bottom: 4px;
+    font-weight: 600;
+}}
+QTabBar::tab:hover {{ background: #1e3029; color: #dcefe5; border-color: #466657; }}
+QTabBar::tab:selected {{
+    color: #e6faf0; background: #264135; border-color: #659f82;
+}}
+QCheckBox {{ spacing: 8px; padding: 1px 0px; }}
+QCheckBox::indicator {{
+    width: 16px; height: 16px; border-radius: 5px;
+    border: 1.5px solid #476657; background: #13201b;
+}}
+QCheckBox::indicator:hover {{ border-color: #84c7a4; background: #1b2d26; }}
+QCheckBox::indicator:checked {{
+    background: #84d6ab; border-color: #9be4be; image: url({_CHECK_ICON});
+}}
+QCheckBox::indicator:disabled {{
+    background: #17231e; border-color: #2b3c35;
+}}
+QSlider::groove:horizontal {{
+    height: 6px; background: #22352d; border-radius: 3px;
+}}
+QSlider::sub-page:horizontal {{
+    background: #78c99f; border-radius: 3px;
+}}
+QSlider::add-page:horizontal {{
+    background: #22352d; border-radius: 3px;
+}}
+QSlider::handle:horizontal {{
+    width: 16px; height: 16px; margin: -5px 0; border-radius: 8px;
+    background: #e9f8f0; border: 2px solid #295640;
+}}
+QSlider::handle:horizontal:hover {{
+    background: #ffffff; border-color: #8ad6af;
+}}
+QScrollBar:vertical {{
+    width: 8px; background: transparent; margin: 6px 2px 6px 0px;
+}}
+QScrollBar::handle:vertical {{
+    background: #446355; min-height: 28px; border-radius: 4px;
+}}
+QScrollBar::handle:vertical:hover {{ background: #5b8270; }}
+QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical {{ height: 0; }}
+QScrollBar::add-page:vertical, QScrollBar::sub-page:vertical {{ background: transparent; }}
+QStatusBar {{ color: #a2b8ad; background: #111b18; }}
+QToolTip {{
+    background: #22372d; color: #f0f6f3; border: 1px solid #4f705d;
+    border-radius: 6px; padding: 5px 8px;
+}}
 """

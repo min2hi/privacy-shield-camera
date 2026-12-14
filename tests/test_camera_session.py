@@ -19,6 +19,7 @@ class FakeConfig:
         "camera.fps": 30,
         "camera.max_read_failures": 2,
         "camera.read_retry_delay_ms": 1,
+        "camera.max_frame_age_ms": 200,
         "output.virtual_camera.enabled": False,
     }
 

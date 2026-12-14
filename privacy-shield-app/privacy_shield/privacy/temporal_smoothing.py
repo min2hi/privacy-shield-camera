@@ -69,6 +69,27 @@ def union_bbox(a, b):
     return min(a[0], b[0]), min(a[1], b[1]), max(a[2], b[2]), max(a[3], b[3])
 
 
+def _stabilize_bbox(
+    prev: Sequence[float | int],
+    current: Sequence[float | int],
+    iou: float,
+) -> tuple[int, int, int, int]:
+    nx1, ny1, nx2, ny2 = int(current[0]), int(current[1]), int(current[2]), int(current[3])
+    if iou < 0.85:
+        return (nx1, ny1, nx2, ny2)
+    px1, py1, px2, py2 = int(prev[0]), int(prev[1]), int(prev[2]), int(prev[3])
+    min_side = max(1, min(nx2 - nx1, ny2 - ny1))
+    jitter_limit = max(3, min(8, round(min_side * 0.04)))
+    if max(abs(nx1 - px1), abs(ny1 - py1), abs(nx2 - px2), abs(ny2 - py2)) > jitter_limit:
+        return (nx1, ny1, nx2, ny2)
+    return (
+        min(nx1, round(0.80 * px1 + 0.20 * nx1)),
+        min(ny1, round(0.80 * py1 + 0.20 * ny1)),
+        max(nx2, round(0.80 * px2 + 0.20 * nx2)),
+        max(ny2, round(0.80 * py2 + 0.20 * ny2)),
+    )
+
+
 def calculate_iou(box1: Sequence[float | int], box2: Sequence[float | int]) -> float:
     """
     Tính toán chỉ số Intersection over Union (IoU) giữa 2 bounding box.
@@ -166,8 +187,15 @@ class TemporalSmoothing:
 
             # Nếu tìm thấy so khớp tốt hơn ngưỡng
             if best_iou >= self.iou_threshold and best_idx != -1:
-                active_box["bbox"] = new_detections[best_idx]["bbox"]
-                active_box["observed_bbox"] = active_box["bbox"]
+                observed_prev = active_box["ttl"] == self.hold_frames - 1
+                next_bbox = new_detections[best_idx]["bbox"]
+                stabilized = (
+                    _stabilize_bbox(active_box["bbox"], next_bbox, best_iou)
+                    if observed_prev
+                    else next_bbox
+                )
+                active_box["bbox"] = stabilized
+                active_box["observed_bbox"] = stabilized
                 active_box["confidence"] = new_detections[best_idx]["confidence"]
                 active_box["ttl"] = self.hold_frames  # Reset TTL
                 active_box["mask_mode"] = new_detections[best_idx].get("mask_mode")  # Cập nhật mask_mode

@@ -131,10 +131,11 @@ def train(args, names, paths, audit):
     from ultralytics import YOLO
 
     model = YOLO(str(base))
+    cache_mode: bool | str = args.cache if args.cache in ("ram", "disk") else False
     model.train(
         data=str(spec), epochs=args.epochs, imgsz=args.image_size, device=args.device,
-        project=str(run), name="training", seed=args.seed, workers=0, plots=False,
-        amp=False, pretrained=True, batch=args.batch, cache=False,
+        project=str(run), name="training", seed=args.seed, workers=args.workers, plots=False,
+        amp=args.amp, pretrained=True, batch=args.batch, cache=cache_mode,
     )
     best = Path(model.trainer.best)
     candidate = run / "privacy-detector.pt"
@@ -161,7 +162,9 @@ def train(args, names, paths, audit):
         "manifest_path": manifest_path.as_posix(),
         "optimized_path": (run / "privacy-detector.onnx").as_posix(),
         "optimized_manifest_path": (run / "privacy-detector.onnx.manifest.json").as_posix(),
+        "learned_confidence": {},
     })
+    config["model"].pop("phone_reference", None)
     (run / "candidate.yaml").write_text(yaml.safe_dump(config, allow_unicode=True), encoding="utf-8")
     print(f"Candidate saved to {candidate}. Evaluate the held-out test split before release.")
 
@@ -177,6 +180,9 @@ def main():
     parser.add_argument("--batch", type=int, default=4, help="Image batch size; start small for a 6 GB GPU.")
     parser.add_argument("--device", default="cpu")
     parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--amp", action="store_true", help="Enable mixed-precision Tensor Core training on CUDA.")
+    parser.add_argument("--cache", choices=("false", "ram", "disk"), default="false", help="Cache training images.")
+    parser.add_argument("--workers", type=int, default=0, help="DataLoader worker processes.")
     args = parser.parse_args()
     if args.train and (args.output is None or args.epochs < 1 or args.image_size < 32 or args.batch < 1):
         parser.error("Training requires a new --output directory and positive parameters.")

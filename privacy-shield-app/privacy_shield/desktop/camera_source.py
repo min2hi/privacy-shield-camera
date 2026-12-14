@@ -19,10 +19,23 @@ _CLOCKWISE_ROTATIONS = {
     270: cv2.ROTATE_90_COUNTERCLOCKWISE,
 }
 _MIRRORED_CAMERA_INTERFACES = re.compile(rb"(?:^|[\\#])vid_13d3&pid_54b6&mi_00(?:[\\#]|$)", re.IGNORECASE)
+_VIRTUAL_CAMERA_PATTERNS = re.compile(
+    r"(?:virtual\s*camera|obs[\s\-_]*virtual|unity\s*video\s*capture|unitycapture|"
+    r"v4l2loopback|manycam|droidcam\s*virtual|iriun|snap\s*camera)",
+    re.IGNORECASE,
+)
 
 
 def camera_id(device) -> str:
     return hashlib.sha256(bytes(device.id())).hexdigest()
+
+
+def is_virtual_camera_device(device) -> bool:
+    if device is None:
+        return False
+    name = device.description() if hasattr(device, "description") else ""
+    raw_id = bytes(device.id()).decode("latin-1", errors="ignore") if hasattr(device, "id") else ""
+    return bool(_VIRTUAL_CAMERA_PATTERNS.search(name) or _VIRTUAL_CAMERA_PATTERNS.search(raw_id))
 
 
 def default_horizontal_flip(device) -> bool:

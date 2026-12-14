@@ -8,27 +8,19 @@ from pathlib import Path
 
 import cv2
 import numpy as np
-import onnxruntime as ort
+
+from privacy_shield.inference.onnx_session import create_onnx_session
 
 
 class OnnxYolo:
     def __init__(self, path: Path, image_size: int, threads: int, device: str = "cpu") -> None:
-        options = ort.SessionOptions()
-        options.intra_op_num_threads = threads
-        options.add_session_config_entry("session.intra_op.allow_spinning", "0")
-        if device not in ("cpu", "cuda"):
-            raise ValueError("ONNX device must be cpu or cuda")
-        provider = "CUDAExecutionProvider" if device == "cuda" else "CPUExecutionProvider"
-        if provider not in ort.get_available_providers():
-            raise RuntimeError(f"Requested ONNX provider {provider} is unavailable.")
-        if device == "cuda" and callable(getattr(ort, "preload_dlls", None)):
-            ort.preload_dlls()
-        providers = [provider, "CPUExecutionProvider"] if device == "cuda" else [provider]
-        self.session = ort.InferenceSession(str(path), options, providers=providers)
-        if self.session.get_providers()[0] != provider:
-            raise RuntimeError(f"Could not initialize requested ONNX provider {provider}.")
-        if device == "cuda":
-            self.session.disable_fallback()
+        self.session = create_onnx_session(
+            path,
+            threads=threads,
+            device=device,
+            strict_cuda=True,
+            disable_cpu_fallback=True,
+        )
         inputs = self.session.get_inputs()
         outputs = self.session.get_outputs()
         if len(inputs) != 1 or len(outputs) != 1 or inputs[0].type != "tensor(float)":
