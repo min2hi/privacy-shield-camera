@@ -940,6 +940,7 @@ def test_seven_product_ux_polish_invariants(tmp_path, qt_app):
         window.resize(1180, 760)
         window.show()
         qt_app.processEvents()
+        assert window.status_bar.currentMessage() == ""
 
         # 1 & 4. Tab renamed to "Tùy chỉnh", no English manifest dump, zero vertical scrollbar at 1180x760
         tabs = window.findChild(QTabWidget)

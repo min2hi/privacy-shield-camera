@@ -235,7 +235,6 @@ class MainWindow(QMainWindow):
         body.addWidget(sidebar, 3)
         self.status_bar = self.statusBar()
         self.status_bar.setSizeGripEnabled(False)
-        self.status_bar.showMessage("Sẵn sàng")
 
     def _build_rules(self):
         contents = QWidget()
