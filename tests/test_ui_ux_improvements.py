@@ -926,3 +926,72 @@ def test_noisy_dim_room_qr_scan_stays_fast_without_false_recovery():
     assert float(np.median(timings)) < 12.0, f"Noisy non-QR room took {np.median(timings):.2f} ms"
 
 
+def test_seven_product_ux_polish_invariants(tmp_path, qt_app):
+    from PySide6.QtWidgets import QDialogButtonBox, QLabel, QScrollArea, QTabWidget
+
+    config = ConfigLoader(APP_ROOT / "configs" / "default.yaml")
+    pipe = _StubPipeline(config)
+    pipe.detector.manifest = SimpleNamespace(
+        status="validated",
+        source="Local fine-tuning on a provenance-audited YOLO dataset (dynamic ONNX export)",
+    )
+    window = _make_window(tmp_path, pipeline=pipe, auto_start=False, demo=True)
+    try:
+        window.resize(1180, 760)
+        window.show()
+        qt_app.processEvents()
+
+        # 1 & 4. Tab renamed to "Tùy chỉnh", no English manifest dump, zero vertical scrollbar at 1180x760
+        tabs = window.findChild(QTabWidget)
+        assert tabs is not None
+        assert tabs.tabText(1) == "Tùy chỉnh"
+        tabs.setCurrentIndex(1)
+        qt_app.processEvents()
+        all_labels = [lbl.text() for lbl in window.findChildren(QLabel)]
+        assert "Hiệu năng trực tiếp" in all_labels
+        assert "Model đã đánh giá" not in all_labels
+        assert not any("provenance-audited" in txt for txt in all_labels)
+        tuning_scroll = tabs.currentWidget()
+        assert isinstance(tuning_scroll, QScrollArea)
+        assert tuning_scroll.verticalScrollBar().maximum() == 0
+
+        # 2. Unimplemented experimental placeholder "smartphone_screen" is hidden
+        assert "smartphone_screen" not in window.class_checkboxes
+
+        # 3. "Xóa mẫu" button is disabled when no face template exists, enabled once enrolled
+        assert not window.remove_face_button.isEnabled()
+        pipe.face_recognizer.registered_embeddings = [np.ones(512, dtype=np.float32)]
+        window.update_face_status_label()
+        assert window.remove_face_button.isEnabled()
+
+        # 5. "Vẽ vùng che" toggles dynamically to "Hủy vẽ" when active
+        assert window.draw_button.text() == "Vẽ vùng che"
+        window.draw_button.setChecked(True)
+        assert window.draw_button.text() == "Hủy vẽ"
+        window.draw_button.setChecked(False)
+        assert window.draw_button.text() == "Vẽ vùng che"
+
+        # 6 & 7. SpinBox arrows, primary CTA styling on dialogs, transparent disabled checkbox, and zone status feedback
+        style = window.styleSheet()
+        assert "QSpinBox::up-arrow" in style and "QSpinBox::down-arrow" in style
+        assert "QPushButton#primary_action" in style
+        assert "QCheckBox:disabled" in style and "background: transparent" in style
+        zdlg = window._create_zone_dialog()
+        try:
+            bbox = zdlg.findChild(QDialogButtonBox)
+            assert bbox is not None
+            save_btn = bbox.button(QDialogButtonBox.StandardButton.Save)
+            assert save_btn.objectName() == "primary_action"
+        finally:
+            zdlg.close()
+
+        window._set_zone((0.2, 0.2, 0.8, 0.8))
+        assert window.status_bar.currentMessage() == "Đã lưu vùng che cố định"
+        window._set_zone(None)
+        assert window.status_bar.currentMessage() == "Đã xóa vùng che cố định"
+    finally:
+        window.close()
+        qt_app.processEvents()
+
+
+

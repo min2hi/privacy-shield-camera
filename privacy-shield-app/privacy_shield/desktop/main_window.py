@@ -230,7 +230,7 @@ class MainWindow(QMainWindow):
 
         tabs = QTabWidget()
         tabs.addTab(self._build_rules(), "Quy tắc")
-        tabs.addTab(self._build_diagnostics(), "Chẩn đoán")
+        tabs.addTab(self._build_diagnostics(), "Tùy chỉnh")
         right.addWidget(tabs, 1)
         body.addWidget(sidebar, 3)
         self.status_bar = self.statusBar()
@@ -260,7 +260,6 @@ class MainWindow(QMainWindow):
         layout.addWidget(self.face_combo)
         self.face_status_lbl = label("", "muted", wrap=True)
         layout.addWidget(self.face_status_lbl)
-        self.update_face_status_label()
         face_buttons = QHBoxLayout()
         face_buttons.setSpacing(8)
         self.enroll_button = QPushButton("Đăng ký mẫu")
@@ -269,11 +268,11 @@ class MainWindow(QMainWindow):
         self.enroll_button.setVisible(self._verification_enabled)
         self.enroll_button.clicked.connect(self.on_enroll_clicked)
         face_buttons.addWidget(self.enroll_button, 1)
-        remove = QPushButton("Xóa mẫu")
-        remove.clicked.connect(self.on_reset_face_clicked)
-        remove.setEnabled(hasattr(self.pipeline.face_recognizer, "delete_registered_faces"))
-        face_buttons.addWidget(remove, 1)
+        self.remove_face_button = QPushButton("Xóa mẫu")
+        self.remove_face_button.clicked.connect(self.on_reset_face_clicked)
+        face_buttons.addWidget(self.remove_face_button, 1)
         layout.addLayout(face_buttons)
+        self.update_face_status_label()
 
         layout.addSpacing(4)
         layout.addWidget(label("Đối tượng nhạy cảm", "section_title"))
@@ -282,6 +281,8 @@ class MainWindow(QMainWindow):
         self.class_checkboxes = {}
         for name, title in CLASS_NAMES.items():
             if name not in self.config.get("model.class_mask_presets", {}):
+                continue
+            if name == "smartphone_screen" and name not in supported:
                 continue
             suffix = " · Chưa khả dụng" if name not in supported else " · Thử nghiệm" if name in experimental else ""
             box = QCheckBox(title + suffix)
@@ -308,7 +309,7 @@ class MainWindow(QMainWindow):
         self.draw_button.setToolTip("Kéo trên hình xem trước để đặt vùng che cho camera đang chọn.")
         self.draw_button.setCheckable(True)
         self.draw_button.setEnabled(False)
-        self.draw_button.toggled.connect(self.video_label.set_drawing)
+        self.draw_button.toggled.connect(self._on_draw_toggled)
         zone_buttons.addWidget(self.draw_button, 3)
         coordinates = QPushButton("Tọa độ…")
         coordinates.clicked.connect(self._edit_zone)
@@ -325,21 +326,17 @@ class MainWindow(QMainWindow):
         contents = QWidget()
         contents.setObjectName("tab_contents")
         layout = QVBoxLayout(contents)
-        layout.setContentsMargins(14, 11, 14, 11)
-        layout.setSpacing(8)
+        layout.setContentsMargins(13, 9, 13, 9)
+        layout.setSpacing(6)
+        layout.addWidget(label("Hiệu năng trực tiếp", "section_title"))
         self.metrics_label = label("Đang chờ khung hình", "metrics", wrap=True)
-        self.metrics_label.setMinimumHeight(124)
+        self.metrics_label.setMinimumHeight(118)
         self.metrics_label.setAlignment(Qt.AlignmentFlag.AlignTop | Qt.AlignmentFlag.AlignLeft)
         layout.addWidget(self.metrics_label)
         self.flip_checkbox = QCheckBox("Sửa ảnh bị lật trái–phải")
         self.flip_checkbox.setToolTip("Áp dụng cho ảnh xem trước và camera ảo. Dùng chữ in để kiểm tra chiều ảnh.")
         self.flip_checkbox.toggled.connect(self._on_flip_changed)
         layout.addWidget(self.flip_checkbox)
-        manifest = getattr(self.pipeline.detector, "manifest", None)
-        if manifest is not None:
-            bundle = "Model đã đánh giá" if manifest.status == "validated" else "Model phát triển"
-            layout.addWidget(label(bundle, "section_title"))
-            layout.addWidget(label(manifest.source, "muted", wrap=True))
         layout.addWidget(label("Độ mở rộng mặt nạ", "section_title"))
         self.preset_combo = QComboBox()
         self.preset_combo.setAccessibleName("Độ mở rộng mặt nạ")
@@ -829,13 +826,26 @@ class MainWindow(QMainWindow):
         elif not self._has_registered_face and self.face_combo.currentData() in {(True, False), (False, True)}:
             message = "Chưa có mẫu. Đang dùng quy tắc che mọi khuôn mặt."
         self.face_status_lbl.setText(message)
+        if hasattr(self, "remove_face_button"):
+            can_delete = (
+                hasattr(self.pipeline.face_recognizer, "delete_registered_faces")
+                and self._has_registered_face
+            )
+            self.remove_face_button.setEnabled(can_delete)
+            self.remove_face_button.setToolTip(
+                "Xóa mẫu khuôn mặt đã mã hóa khỏi máy này."
+                if self._has_registered_face
+                else "Chưa có mẫu khuôn mặt được lưu trên máy."
+            )
 
     def _confirm_action(self, title: str, text: str, confirm_label: str = "Đồng ý") -> bool:
         box = QMessageBox(self)
         box.setIcon(QMessageBox.Icon.Question)
         box.setWindowTitle(title)
         box.setText(text)
-        accept_btn = box.addButton(confirm_label, QMessageBox.ButtonRole.AcceptRole)
+        accept_btn = QPushButton(confirm_label)
+        accept_btn.setObjectName("primary_action")
+        box.addButton(accept_btn, QMessageBox.ButtonRole.AcceptRole)
         cancel_btn = box.addButton("Hủy", QMessageBox.ButtonRole.RejectRole)
         box.setDefaultButton(accept_btn)
         box.setEscapeButton(cancel_btn)
@@ -945,7 +955,12 @@ class MainWindow(QMainWindow):
         self.zone_status.setText(status)
         self.clear_zone_button.setEnabled(current is not None)
 
+    def _on_draw_toggled(self, drawing: bool):
+        self.draw_button.setText("Hủy vẽ" if drawing else "Vẽ vùng che")
+        self.video_label.set_drawing(drawing)
+
     def _set_zone(self, box, *, preview_orientation=None):
+        was_set = self._source_zone is not None
         self.draw_button.setChecked(False)
         rotation, flipped = preview_orientation or (self._source_rotation, self._source_flipped)
         if box is not None:
@@ -955,6 +970,11 @@ class MainWindow(QMainWindow):
         self._update_zone_label()
         if self.worker and self.worker.device_index == self.camera_combo.currentData():
             self._apply_live_rules(fixed_zones=[self._source_zone] if self._source_zone else [])
+        if hasattr(self, "status_bar"):
+            if box is not None:
+                self.status_bar.showMessage("Đã lưu vùng che cố định", 4000)
+            elif was_set:
+                self.status_bar.showMessage("Đã xóa vùng che cố định", 4000)
 
     def _create_zone_dialog(self):
         device = self.camera_combo.currentData()
@@ -976,7 +996,9 @@ class MainWindow(QMainWindow):
         message = label("", "muted", wrap=True)
         form.addRow(message)
         buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Save | QDialogButtonBox.StandardButton.Cancel)
-        buttons.button(QDialogButtonBox.StandardButton.Save).setText("Lưu")
+        save_btn = buttons.button(QDialogButtonBox.StandardButton.Save)
+        save_btn.setText("Lưu")
+        save_btn.setObjectName("primary_action")
         buttons.button(QDialogButtonBox.StandardButton.Cancel).setText("Hủy")
         form.addRow(buttons)
 

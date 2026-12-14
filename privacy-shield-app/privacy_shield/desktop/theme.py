@@ -9,11 +9,12 @@ import cv2
 import numpy as np
 
 
-def _ensure_ui_icons() -> tuple[str, str]:
+def _ensure_ui_icons() -> tuple[str, str, str]:
     icon_dir = Path(tempfile.gettempdir()) / "privacy_shield_ui_icons"
     icon_dir.mkdir(parents=True, exist_ok=True)
     check_path = icon_dir / "check_v2.png"
     chevron_path = icon_dir / "chevron_v2.png"
+    chevron_up_path = icon_dir / "chevron_up_v2.png"
 
     if not check_path.is_file():
         canvas = np.zeros((32, 32, 4), dtype=np.uint8)
@@ -27,10 +28,16 @@ def _ensure_ui_icons() -> tuple[str, str]:
         cv2.polylines(canvas, [pts], isClosed=False, color=(198, 224, 210, 240), thickness=3, lineType=cv2.LINE_AA)
         cv2.imwrite(str(chevron_path), canvas)
 
-    return check_path.as_posix(), chevron_path.as_posix()
+    if not chevron_up_path.is_file():
+        canvas = np.zeros((28, 28, 4), dtype=np.uint8)
+        pts = np.array([[7, 17], [14, 10], [21, 17]], dtype=np.int32)
+        cv2.polylines(canvas, [pts], isClosed=False, color=(198, 224, 210, 240), thickness=3, lineType=cv2.LINE_AA)
+        cv2.imwrite(str(chevron_up_path), canvas)
+
+    return check_path.as_posix(), chevron_path.as_posix(), chevron_up_path.as_posix()
 
 
-_CHECK_ICON, _CHEVRON_ICON = _ensure_ui_icons()
+_CHECK_ICON, _CHEVRON_ICON, _CHEVRON_UP_ICON = _ensure_ui_icons()
 
 APP_STYLE = f"""
 QWidget {{ color: #e9f2ee; font-family: "Segoe UI"; font-size: 10pt; }}
@@ -79,18 +86,39 @@ QComboBox::drop-down {{
 QComboBox::down-arrow {{
     image: url({_CHEVRON_ICON}); width: 13px; height: 13px; margin-right: 6px;
 }}
-QSpinBox::up-button, QSpinBox::down-button {{
-    border: none; background: transparent; width: 18px;
+QSpinBox {{ padding-right: 28px; }}
+QSpinBox::up-button {{
+    subcontrol-origin: border; subcontrol-position: top right; width: 24px;
+    border: none; background: transparent; margin-top: 2px;
 }}
+QSpinBox::down-button {{
+    subcontrol-origin: border; subcontrol-position: bottom right; width: 24px;
+    border: none; background: transparent; margin-bottom: 2px;
+}}
+QSpinBox::up-arrow {{ image: url({_CHEVRON_UP_ICON}); width: 11px; height: 11px; }}
+QSpinBox::down-arrow {{ image: url({_CHEVRON_ICON}); width: 11px; height: 11px; }}
 QPushButton:hover, QComboBox:hover, QSpinBox:hover {{
     background: #294036; border-color: #7ab998;
 }}
 QPushButton:pressed {{ background: #1a2a24; }}
+QPushButton:checked {{
+    background: #254236; color: #e2faf0; border-color: #7ab998; font-weight: 600;
+}}
+QPushButton#primary_action {{
+    background: #a4dec0; border-color: #a4dec0; color: #10251a;
+    font-weight: 650; padding: 6px 16px; border-radius: 9px;
+}}
+QPushButton#primary_action:hover {{ background: #b7e7ce; border-color: #b7e7ce; }}
+QPushButton#primary_action:pressed {{ background: #8ecfae; border-color: #8ecfae; }}
+QPushButton#primary_action:focus {{ border: 1.5px solid #e6faf0; }}
 QPushButton:focus, QComboBox:focus, QSpinBox:focus, QTabBar::tab:focus {{
     border: 1px solid #7ab998;
 }}
-QPushButton:disabled, QComboBox:disabled, QCheckBox:disabled {{
+QPushButton:disabled, QComboBox:disabled, QSpinBox:disabled {{
     color: #7d9187; background: #182520; border-color: #293a33;
+}}
+QCheckBox:disabled {{
+    color: #7d9187; background: transparent;
 }}
 QPushButton#camera_button {{ min-width: 96px; font-weight: 600; }}
 QPushButton#cover_button {{
@@ -171,7 +199,10 @@ QScrollBar::handle:vertical {{
 QScrollBar::handle:vertical:hover {{ background: #5b8270; }}
 QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical {{ height: 0; }}
 QScrollBar::add-page:vertical, QScrollBar::sub-page:vertical {{ background: transparent; }}
-QStatusBar {{ color: #a2b8ad; background: #111b18; }}
+QStatusBar {{
+    color: #9cb3a8; background: #111b18; font-size: 9pt;
+    margin-left: 14px; padding-bottom: 3px; border: none;
+}}
 QToolTip {{
     background: #22372d; color: #f0f6f3; border: 1px solid #4f705d;
     border-radius: 6px; padding: 5px 8px;
