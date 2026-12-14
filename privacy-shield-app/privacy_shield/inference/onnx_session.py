@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import sys
 from pathlib import Path
 
 import onnxruntime as ort
@@ -18,8 +19,12 @@ def register_nvidia_dll_directories() -> list[str]:
     """Expose bundled NVIDIA CUDA/cuDNN sub-engine DLL folders (e.g. cudnn_engines_*) to Windows loader."""
     if os.name != "nt":
         return []
-    nvidia_root = Path(ort.__file__).resolve().parents[1] / "nvidia"
-    if not nvidia_root.is_dir():
+    meipass = getattr(sys, "_MEIPASS", None)
+    roots = [Path(ort.__file__).resolve().parents[1] / "nvidia"]
+    if meipass:
+        roots.append(Path(meipass) / "nvidia")
+    nvidia_root = next((candidate for candidate in roots if candidate.is_dir()), None)
+    if nvidia_root is None:
         return []
     added: list[str] = []
     current_path = os.environ.get("PATH", "")

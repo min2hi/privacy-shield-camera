@@ -1,11 +1,12 @@
 from __future__ import annotations
 
+import sys
 from pathlib import Path
 from typing import Any
 
 import yaml
 
-APP_ROOT: Path = Path(__file__).resolve().parents[2]
+APP_ROOT: Path = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parents[2])).resolve()
 ALLOWED_MASK_MODES: set[str] = {"solid_mask", "mosaic", "gaussian_blur"}
 
 

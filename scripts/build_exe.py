@@ -20,7 +20,7 @@ from privacy_shield.inference.model_bundle import ModelManifest, sha256_file  # 
 from privacy_shield.storage.config import ConfigLoader  # noqa: E402
 
 
-def stage_bundle(config: ConfigLoader, build_dir: Path, *, without_face_verification: bool):
+def stage_bundle(config: ConfigLoader, build_dir: Path, *, without_face_verification: bool, gpu: bool = False):
     assets = []
 
     def add(source: Path, relative: str) -> str:
@@ -46,6 +46,7 @@ def stage_bundle(config: ConfigLoader, build_dir: Path, *, without_face_verifica
 
     settings = deepcopy(config.config)
     models = settings["model"]
+    models["device"] = "cuda" if gpu else "cpu"
     models["path"], models["manifest_path"] = add_model(model, manifest, "detector")
     models.pop("optimized_path", None)
     models.pop("optimized_manifest_path", None)
@@ -98,6 +99,9 @@ def main():
     parser.add_argument(
         "--without-face-verification", action="store_true", help="Keep YuNet face masking and omit MobileFaceNet",
     )
+    parser.add_argument(
+        "--gpu", action="store_true", help="Bundle CUDA ONNX Runtime and cuDNN DLLs from artifacts/gpu-runtime",
+    )
     args = parser.parse_args()
     if os.name != "nt":
         parser.error("This build targets Windows. Run the build on Windows.")
@@ -106,13 +110,19 @@ def main():
     if (destination / name).exists():
         parser.error("The target already exists. Choose a new --dist-dir for this build.")
 
+    gpu_runtime = ROOT / "artifacts" / "gpu-runtime"
+    if args.gpu and not (gpu_runtime / "onnxruntime").is_dir():
+        parser.error(f"Missing GPU runtime at {gpu_runtime}. Run scripts/setup_gpu_runtime.ps1 first.")
+
     config = ConfigLoader(args.config)
-    if config.get("model.device", "cpu") != "cpu":
-        parser.error("The standalone Windows build bundles the CPU ONNX Runtime")
+    if not args.gpu and config.get("model.device", "cpu") != "cpu":
+        parser.error("The standalone CPU Windows build requires model.device=cpu (or pass --gpu)")
     work = ROOT / "build" / "privacy-shield-camera"
     work.mkdir(parents=True, exist_ok=True)
     build_dir = Path(mkdtemp(prefix="onnx-", dir=work))
-    bundled_config, assets = stage_bundle(config, build_dir, without_face_verification=args.without_face_verification)
+    bundled_config, assets = stage_bundle(
+        config, build_dir, without_face_verification=args.without_face_verification, gpu=args.gpu,
+    )
 
     icon_ico = APP / "assets" / "app_icon.ico"
     icon_svg = APP / "assets" / "app_icon.svg"
@@ -134,15 +144,28 @@ def main():
         "--add-data", f"{ROOT / 'LICENSE'};.",
         "--add-data", f"{ROOT / 'THIRD_PARTY_NOTICES.txt'};.",
     ]
+    if args.gpu:
+        command.extend(["--paths", str(gpu_runtime), "--exclude-module", "nvidia"])
     for module in ("torch", "torchvision", "ultralytics", "onnx", "tkinter", "matplotlib", "pandas", "pytest"):
         command.extend(["--exclude-module", module])
     command.extend(assets)
 
     # Restrict the build's DLL lookup to Windows and this Python environment.
     windows = Path(os.environ["SystemRoot"])
-    binary_paths = (Path(sys.executable).parent, Path(sys.base_prefix), windows / "System32", windows)
+    binary_paths = [Path(sys.executable).parent, Path(sys.base_prefix), windows / "System32", windows]
     env = {**os.environ, "PATH": os.pathsep.join(str(path) for path in binary_paths)}
+    if args.gpu:
+        existing_py_path = env.get("PYTHONPATH", "")
+        env["PYTHONPATH"] = str(gpu_runtime) + (os.pathsep + existing_py_path if existing_py_path else "")
     subprocess.run(command, cwd=ROOT, check=True, env=env)
+    if args.gpu:
+        internal_dir = destination / name / "_internal"
+        nvidia_src = gpu_runtime / "nvidia"
+        if nvidia_src.is_dir():
+            shutil.copytree(nvidia_src, internal_dir / "nvidia", dirs_exist_ok=True)
+        ort_capi_src = gpu_runtime / "onnxruntime" / "capi"
+        if ort_capi_src.is_dir():
+            shutil.copytree(ort_capi_src, internal_dir / "onnxruntime" / "capi", dirs_exist_ok=True)
     print(destination / name / f"{name}.exe")
 
 
