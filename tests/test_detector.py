@@ -3,39 +3,29 @@ import numpy as np
 import pytest
 
 
-class FakeYOLOBox:
-    """Mock YOLO box result."""
-    def __init__(self, cls_id, conf, xyxy):
-        import torch
-        self.cls = torch.tensor([cls_id]).unsqueeze(0)
-        self.conf = torch.tensor([conf]).unsqueeze(0)
-        self.xyxy = torch.tensor([xyxy]).unsqueeze(0)
-
-
-class FakeYOLOResult:
-    def __init__(self, boxes):
-        self.boxes = boxes
+def fake_box(cls_id, conf, xyxy, names):
+    return {"class_name": names[cls_id], "confidence": conf, "bbox": tuple(xyxy), "class_id": cls_id}
 
 
 class FakeYOLOModel:
-    """Mock YOLO model for deterministic testing."""
+    """Deterministic backend honouring the OnnxYolo ``detect`` contract."""
     def __init__(self):
         self.names = {0: "cell phone", 1: "person", 2: "id_card"}
-    
-    def predict(self, source=None, conf=0.25, iou=0.45, device="cpu", verbose=False, imgsz=640):
-        # Return a fake detection: cell phone at (100,100,200,200) with conf 0.85
-        boxes = [
-            FakeYOLOBox(0, 0.85, [100, 100, 200, 200]),
-            FakeYOLOBox(1, 0.70, [300, 300, 400, 400]),
+        self.boxes = [(0, 0.85, [100, 100, 200, 200]), (1, 0.70, [300, 300, 400, 400])]
+
+    def detect(self, frame, classes, confidence, iou):
+        return [
+            fake_box(cls_id, conf, xyxy, self.names)
+            for cls_id, conf, xyxy in self.boxes
+            if classes is None or cls_id in classes
         ]
-        return [FakeYOLOResult(boxes)]
 
 
 def make_detector_with_fake_model():
     """Create a Detector with injected fake YOLO model."""
     from privacy_shield.inference.object_detector import Detector
     det = object.__new__(Detector)
-    det.model_path = "fake.pt"
+    det.model_path = "fake.onnx"
     det.confidence = 0.25
     det.iou = 0.45
     det.device = "cpu"
@@ -72,19 +62,20 @@ def test_phone_reference_adds_detections_only_when_requested(monkeypatch):
     primary_calls = []
     phone_calls = []
 
-    def predict(**kwargs):
-        primary_calls.append(set(kwargs["classes"]))
+    def predict(frame, classes, confidence, iou):
+        primary_calls.append(set(classes))
+        names = detector.model.names
         available = [
-            (2, FakeYOLOBox(2, 0.90, [30, 40, 80, 70])),
-            (0, FakeYOLOBox(0, 0.83, [95, 109, 145, 172])),
+            fake_box(2, 0.90, [30, 40, 80, 70], names),
+            fake_box(0, 0.83, [95, 109, 145, 172], names),
         ]
-        return [FakeYOLOResult([box for index, box in available if index in kwargs["classes"]])]
+        return [box for box in available if box["class_id"] in classes]
 
     def detect_phone(frame, classes, confidence, iou):
         phone_calls.append((classes, confidence, iou))
         return [{"class_name": "cell phone", "confidence": 0.80, "bbox": (100, 110, 140, 170)}]
 
-    monkeypatch.setattr(detector.model, "predict", predict)
+    monkeypatch.setattr(detector.model, "detect", predict)
     detector.phone_model = SimpleNamespace(detect=detect_phone)
     frame = np.zeros((240, 320, 3), dtype=np.uint8)
 
@@ -107,9 +98,7 @@ def test_calibrated_confidence_applies_only_to_the_primary_model(monkeypatch):
     monkeypatch.setattr(detector, "_detect_qr_and_cards", lambda frame, selected, **_kw: [
         {"class_name": "credit_card", "bbox": (1, 2, 20, 25), "confidence": 0.40}
     ])
-    monkeypatch.setattr(detector.model, "predict", lambda **kwargs: [
-        FakeYOLOResult([FakeYOLOBox(1, 0.49, [0, 0, 320, 120]), FakeYOLOBox(1, 0.40, [40, 60, 90, 90])])
-    ])
+    detector.model.boxes = [(1, 0.49, [0, 0, 320, 120]), (1, 0.40, [40, 60, 90, 90])]
 
     result = detector.detect(np.zeros((240, 320, 3), dtype=np.uint8))
     assert [item["bbox"] for item in result] == [(40, 60, 90, 90), (1, 2, 20, 25)]
@@ -502,3 +491,41 @@ def test_rotated_phone_ui_without_qr_is_not_detected_as_qr_code():
 
 
 
+
+
+def test_runtime_rejects_training_checkpoints(tmp_path):
+    """The runtime must never fall back to a training framework (license and size)."""
+    from privacy_shield.inference.object_detector import Detector
+
+    checkpoint = tmp_path / "candidate.pt"
+    checkpoint.write_bytes(b"not a model")
+    with pytest.raises(ValueError, match="ONNX"):
+        Detector(model_path=checkpoint)
+
+
+def test_detector_assets_requires_matching_onnx_export(tmp_path):
+    from types import SimpleNamespace
+
+    from privacy_shield.bootstrap import detector_assets
+
+    checkpoint = tmp_path / "candidate.pt"
+    checkpoint.write_bytes(b"weights")
+    paths = {"model.path": checkpoint, "model.optimized_path": tmp_path / "missing.onnx",
+             "model.optimized_manifest_path": tmp_path / "missing.json"}
+    config = SimpleNamespace(resolve_path=lambda key, default=None: paths.get(key))
+    with pytest.raises(FileNotFoundError, match="export_onnx_model"):
+        detector_assets(config)
+
+
+def test_runtime_package_does_not_import_ultralytics():
+    import subprocess
+    import sys
+    from pathlib import Path
+
+    app_root = Path(__file__).resolve().parents[1] / "privacy-shield-app"
+    code = (
+        "import sys; import privacy_shield.bootstrap, privacy_shield.camera.session; "
+        "sys.exit(1 if any(m.split('.')[0] in {'ultralytics', 'torch'} for m in sys.modules) else 0)"
+    )
+    result = subprocess.run([sys.executable, "-c", code], cwd=app_root, capture_output=True, text=True)
+    assert result.returncode == 0, result.stderr

@@ -5,7 +5,7 @@ from privacy_shield.privacy.pipeline import PrivacyPipeline
 
 
 def detector(names=()):
-    return SimpleNamespace(supported_class_names=set(names), detect=lambda frame, selected_classes: [])
+    return SimpleNamespace(supported_class_names=set(names), detect=lambda frame, selected_classes, **_kw: [])
 
 
 def recognizer(matches=None):
@@ -53,7 +53,7 @@ def test_privacy_screen_none_frame():
 
 def test_changing_class_policy_drops_temporal_masks():
     objects = detector(["cell phone", "laptop"])
-    objects.detect = lambda frame, selected_classes: [
+    objects.detect = lambda frame, selected_classes, **_kw: [
         {"class_name": "cell phone", "bbox": (2, 2, 12, 12), "confidence": 0.9}
     ] if "cell phone" in selected_classes else []
     pipeline = pipeline_for(objects)
@@ -90,7 +90,7 @@ def test_face_mask_off_filters_a_face_shaped_document_but_keeps_a_card_near_the_
 def test_matching_face_clears_a_held_false_object_mask():
     objects = detector(["document"])
     artifact = {"class_name": "document", "bbox": (28, 22, 92, 97), "confidence": 0.8, "source": "heuristic"}
-    objects.detect = lambda frame, selected_classes: [artifact] if frame[0, 0, 0] == 1 else []
+    objects.detect = lambda frame, selected_classes, **_kw: [artifact] if frame[0, 0, 0] == 1 else []
     faces = SimpleNamespace(detect_faces=lambda frame: [visible_face()] if frame[0, 0, 0] == 2 else [])
     pipeline = pipeline_for(objects, faces)
     frames = [np.full((120, 160, 3), number, dtype=np.uint8) for number in (1, 2, 3)]

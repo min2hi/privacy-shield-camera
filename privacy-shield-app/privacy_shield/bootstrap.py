@@ -17,21 +17,37 @@ from privacy_shield.storage.config import ConfigLoader
 
 
 def detector_assets(config: ConfigLoader) -> tuple[Path, Path | None]:
-    chosen = config.resolve_path("model.path", "models/yolov8n.pt")
+    """Resolve the ONNX detector bundle used at runtime.
+
+    A ``.pt`` checkpoint is only the training source of truth. The runtime never
+    imports a training framework, so the checkpoint must have a matching ONNX
+    export whose manifest records the checkpoint's SHA-256.
+    """
+    chosen = config.resolve_path("model.path", "models/optimized/yolov8n.onnx")
     manifest = config.resolve_path("model.manifest_path")
     if chosen is None:
         raise ValueError("model.path is required")
+    if chosen.suffix.lower() != ".pt":
+        return chosen, manifest
     optimized = config.resolve_path("model.optimized_path")
     optimized_manifest = config.resolve_path("model.optimized_manifest_path")
-    if chosen.suffix.lower() == ".pt" and optimized is not None and optimized_manifest is not None:
-        if optimized.is_file() and optimized_manifest.is_file():
-            bundle = ModelManifest.load(optimized_manifest)
-            base_digest = sha256_file(chosen)
-            if bundle.source_model_sha256 == base_digest:
-                if manifest is not None:
-                    ModelManifest.load(manifest).validate_asset(chosen)
-                return optimized, optimized_manifest
-    return chosen, manifest
+    if optimized is None or optimized_manifest is None:
+        raise ValueError(
+            f"{chosen.name} cần model.optimized_path và model.optimized_manifest_path trỏ tới bản ONNX"
+        )
+    if not optimized.is_file() or not optimized_manifest.is_file():
+        raise FileNotFoundError(
+            f"Chưa có bản ONNX cho {chosen.name}. Chạy scripts/export_onnx_model.py trước."
+        )
+    bundle = ModelManifest.load(optimized_manifest)
+    if bundle.source_model_sha256 != sha256_file(chosen):
+        raise ValueError(
+            f"Bản ONNX {optimized.name} không khớp checkpoint {chosen.name}. "
+            "Chạy lại scripts/export_onnx_model.py."
+        )
+    if manifest is not None:
+        ModelManifest.load(manifest).validate_asset(chosen)
+    return optimized, optimized_manifest
 
 
 def build_pipeline(config: ConfigLoader) -> PrivacyPipeline:

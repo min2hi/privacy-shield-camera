@@ -8,7 +8,7 @@ class StubDetector:
         self._detections = detections or []
         self.supported_class_names = {"cell phone", "id_card"}
     
-    def detect(self, frame, selected_classes=None):
+    def detect(self, frame, selected_classes=None, *, excluded_zones=()):
         if selected_classes:
             return [d for d in self._detections if d["class_name"] in selected_classes]
         return list(self._detections)
@@ -75,9 +75,9 @@ def test_detector_runs_on_each_input_frame():
     received = []
     real_detect = pipeline.detector.detect
 
-    def detect(current, selected_classes):
+    def detect(current, selected_classes, **kwargs):
         received.append(int(current[0, 0, 0]))
-        return real_detect(current, selected_classes)
+        return real_detect(current, selected_classes, **kwargs)
 
     pipeline.detector.detect = detect
     for marker in (101, 102, 103):

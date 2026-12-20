@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from typing import Any
 
 import cv2
@@ -152,7 +152,7 @@ class Masker:
         self.expand_ratio = expand_ratio
         self.override_mask_mode = None
 
-    def apply_masks(self, frame: np.ndarray, detections: Sequence[dict[str, Any]]) -> np.ndarray:
+    def apply_masks(self, frame: np.ndarray, detections: Sequence[Mapping[str, Any]]) -> np.ndarray:
         """
         Đọc các bbox và áp dụng mặt nạ che tương ứng lên frame.
         """

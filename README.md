@@ -16,7 +16,7 @@ py -3.12 -m venv .venv
 
 Chạy không có `--demo` để mở camera cấu hình mặc định. Cảnh kiểm thử dùng dữ liệu giả lập và có thể chạy khi không có webcam. Các mô hình phát triển đã nằm trong `privacy-shield-app/models/`. App dùng file local và kiểm tra SHA-256 theo manifest của detector và checksum của hai model khuôn mặt.
 
-Sau khi cài môi trường, có thể mở trực tiếp `PrivacyShieldCamera.cmd` từ thư mục repo. Bản chạy từ mã nguồn dùng checkpoint `.pt` khi chưa xuất bản ONNX tương ứng.
+Sau khi cài môi trường, có thể mở trực tiếp `PrivacyShieldCamera.cmd` từ thư mục repo. Runtime chỉ chạy ONNX và không import Ultralytics/PyTorch. Checkpoint `.pt` là nguồn huấn luyện; chạy `scripts/export_onnx_model.py` để tạo bản ONNX có manifest khớp SHA-256 của checkpoint. Phụ thuộc huấn luyện nằm trong `requirements-training.txt`.
 
 ## Sử dụng
 

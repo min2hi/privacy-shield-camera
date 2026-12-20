@@ -2,14 +2,14 @@
 
 from __future__ import annotations
 
-import os
 from collections.abc import Collection, Mapping, Sequence
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 import cv2
 import numpy as np
 
+from privacy_shield.contracts import BBox, Detection
 from privacy_shield.inference.model_bundle import ModelManifest
 from privacy_shield.inference.onnx_text_detector import (
     OnnxTextDetector,
@@ -55,7 +55,7 @@ class Detector:
 
     def __init__(
         self,
-        model_path: str | Path = "models/yolov8n.pt",
+        model_path: str | Path = "models/optimized/yolov8n.onnx",
         confidence: float = 0.25,
         iou: float = 0.45,
         device: str = "cpu",
@@ -75,7 +75,7 @@ class Detector:
         self.image_size = image_size
         self.cpu_threads = cpu_threads
         self.qr_backend = qr_backend
-        self.engine = "ultralytics"
+        self.engine = "onnxruntime"
         self.manifest = ModelManifest.load(manifest_path) if manifest_path else None
         self.model = None
         self._qr_detector = cv2.QRCodeDetector()
@@ -115,21 +115,18 @@ class Detector:
     def load_model(self) -> None:
         """Load a local model asset. Downloads belong to setup, outside live capture."""
         model_path = Path(self.model_path)
-        if not model_path.is_file() or model_path.suffix.lower() not in {".pt", ".onnx"}:
-            raise FileNotFoundError(f"Cần mô hình .pt hoặc .onnx có sẵn trên máy: {model_path}")
+        if model_path.suffix.lower() == ".pt":
+            raise ValueError(
+                f"Runtime chỉ chạy ONNX. Xuất checkpoint {model_path.name} bằng "
+                "scripts/export_onnx_model.py rồi trỏ model.optimized_path tới bản .onnx."
+            )
+        if not model_path.is_file() or model_path.suffix.lower() != ".onnx":
+            raise FileNotFoundError(f"Cần mô hình .onnx có sẵn trên máy: {model_path}")
 
-        logger.info("Detector: loading YOLO model from %s", self.model_path)
+        logger.info("Detector: loading ONNX model from %s", self.model_path)
         if self.manifest is not None:
             self.manifest.validate_asset(model_path)
-        if model_path.suffix.lower() == ".onnx":
-            self.model = OnnxYolo(model_path, self.image_size, self.cpu_threads, self.device)
-            self.engine = "onnxruntime"
-        else:
-            os.environ["YOLO_OFFLINE"] = "true"
-            os.environ["YOLO_AUTOINSTALL"] = "false"
-            from ultralytics import YOLO
-
-            self.model = YOLO(self.model_path)
+        self.model = OnnxYolo(model_path, self.image_size, self.cpu_threads, self.device)
         names = self.model.names
         if isinstance(names, dict):
             self._name_to_id: dict[str, int] = {str(v): int(k) for k, v in names.items()}
@@ -213,13 +210,13 @@ class Detector:
         selected_classes: Collection[str] | None = None,
         *,
         use_heuristics: bool = True,
-        excluded_zones: Sequence[tuple[int, int, int, int]] | None = None,
-    ) -> list[dict[str, Any]]:
+        excluded_zones: Sequence[BBox] | None = None,
+    ) -> list[Detection]:
         """Detect sensitive objects via Semantic YOLOv8 + DBNet Text Fusion + ZXing QR."""
         if self.model is None or frame is None or getattr(frame, "size", 0) == 0:
             return []
         if excluded_zones is None:
-            excluded_zones = getattr(self, "_active_excluded_zones", ())
+            excluded_zones = ()
 
         name_to_id = getattr(self, "_name_to_id", None)
         learned_conf = getattr(self, "learned_confidence", None) or {}
@@ -242,35 +239,9 @@ class Detector:
         raw_detections: list[dict[str, Any]] = []
         if run_yolo and isinstance(self.model, OnnxYolo):
             raw_detections = self.model.detect(frame, all_non_phone_ids, query_conf, self.iou)
-        elif run_yolo and hasattr(self.model, "detect"):
-            raw_detections = self.model.detect(frame, yolo_classes, query_conf, self.iou)
         elif run_yolo:
-            predict_kwargs: dict[str, Any] = {
-                "source": frame,
-                "conf": query_conf,
-                "iou": self.iou,
-                "device": self.device,
-                "verbose": False,
-                "imgsz": self.image_size,
-            }
-            if yolo_classes:
-                predict_kwargs["classes"] = yolo_classes
-
-            results = self.model.predict(**predict_kwargs)
-            if len(results) > 0:
-                for box in results[0].boxes:
-                    cls_id = int(box.cls[0].item())
-                    class_name = str(self.model.names[cls_id])
-                    if selected_classes is not None and class_name not in selected_classes:
-                        continue
-                    confidence = float(box.conf[0].item())
-                    xyxy = box.xyxy[0].cpu().numpy().reshape(-1)
-                    x1, y1, x2, y2 = map(int, xyxy[:4])
-                    raw_detections.append({
-                        "class_name": class_name,
-                        "confidence": confidence,
-                        "bbox": (x1, y1, x2, y2),
-                    })
+            # Any injected backend must honour the OnnxYolo contract.
+            raw_detections = self.model.detect(frame, yolo_classes, query_conf, self.iou)
 
         height, width = frame.shape[:2]
         frame_area = float(max(1, height * width))
@@ -311,7 +282,7 @@ class Detector:
                 qr_det.setdefault("source", "heuristic")
                 detections.append(qr_det)
 
-        return detections
+        return cast(list[Detection], detections)
 
     def _detect_qr_and_cards(
         self,

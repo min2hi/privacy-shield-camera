@@ -1,0 +1,5 @@
+# Training, evaluation and ONNX export only. Never shipped with the desktop runtime.
+# Ultralytics is AGPL-3.0: see THIRD_PARTY_NOTICES.txt before distributing weights.
+-r privacy-shield-app/requirements.txt
+ultralytics>=8.0.200
+onnx>=1.16,<2

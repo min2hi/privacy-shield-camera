@@ -5,6 +5,24 @@ Privacy Shield Camera incorporates local third-party machine learning models
 and open-source components listed below.
 
 ------------------------------------------------------------------------------
+IMPORTANT - Ultralytics YOLOv8 (AGPL-3.0)
+   Files: privacy_yolov8n.pt / privacy_yolov8n.onnx (fine-tuned from yolov8n.pt)
+          yolov8n.pt / yolov8n.onnx (phone reference detector)
+   Training/export tool: ultralytics Python package (requirements-training.txt)
+   Source: https://github.com/ultralytics/ultralytics
+   Copyright (c) Ultralytics Inc.
+   Licensed under the GNU Affero General Public License v3.0 (AGPL-3.0).
+   Commercial use without AGPL obligations requires an Ultralytics Enterprise
+   License: https://www.ultralytics.com/license
+
+   The desktop runtime does not import the ultralytics package; it executes the
+   exported ONNX graphs with ONNX Runtime. The exported weights remain derived
+   works of the AGPL-3.0 YOLOv8 weights. Until the licensing decision is
+   recorded (Enterprise License, AGPL distribution, or replacement with an
+   Apache-2.0 detector), do NOT distribute builds containing these models
+   outside internal testing.
+
+------------------------------------------------------------------------------
 1. PP-OCRv3 DBNet Scene Text Detection Model (text_detection_db.onnx)
    Source: OpenCV Zoo / PaddleOCR (https://github.com/opencv/opencv_zoo)
    Copyright (c) 2020 PaddlePaddle Authors and OpenCV Zoo Contributors.

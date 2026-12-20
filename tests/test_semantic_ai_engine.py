@@ -371,8 +371,8 @@ def test_fail_closed_owner_liveness_side_profile_and_phone_blindspot_guards():
     class SpyDetector:
         supported_class_names = {"document", "cell phone"}
 
-        def detect(self, _f, selected_classes=None):
-            seen_zones.append(getattr(self, "_active_excluded_zones", ()))
+        def detect(self, _f, selected_classes=None, *, excluded_zones=()):
+            seen_zones.append(excluded_zones)
             return []
 
     vis_face = {"bbox": [100, 40, 80, 90], "face_object": np.append(np.zeros(14, np.float32), np.float32(0.95))}
