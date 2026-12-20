@@ -22,17 +22,9 @@ class FakeYOLOModel:
 
 
 def make_detector_with_fake_model():
-    """Create a Detector with injected fake YOLO model."""
+    """Create a Detector around an injected fake YOLO backend."""
     from privacy_shield.inference.object_detector import Detector
-    det = object.__new__(Detector)
-    det.model_path = "fake.onnx"
-    det.confidence = 0.25
-    det.iou = 0.45
-    det.device = "cpu"
-    det.image_size = 640
-    det.manifest = None
-    det.model = FakeYOLOModel()
-    return det
+    return Detector.from_backend(FakeYOLOModel(), image_size=640)
 
 
 def test_detect_returns_all_classes():
@@ -310,15 +302,15 @@ def test_two_readable_qr_codes_receive_separate_opaque_masks():
 
 @pytest.mark.parametrize("classes", [("qr_code",), ("qr_code", "document")])
 def test_zxing_does_not_reactivate_geometry_only_qr_detection(classes, monkeypatch):
-    from privacy_shield.inference import object_detector
+    from privacy_shield.inference import qr_regions
 
     class InvalidQRGeometry:
         def detectMulti(self, _frame):
             pytest.fail("The selected ZXing scanner has already examined the frame")
 
     detector = make_detector_with_fake_model()
-    detector._qr_detector = InvalidQRGeometry()
-    monkeypatch.setattr(object_detector, "find_qr_regions", lambda _: [])
+    detector.qr_stage.opencv_detector = InvalidQRGeometry()
+    monkeypatch.setattr(qr_regions, "find_qr_regions", lambda _: [])
     frame = np.full((480, 640, 3), 80, dtype=np.uint8)
 
     assert detector._detect_qr_and_cards(frame, classes) == []

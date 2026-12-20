@@ -8,9 +8,7 @@ from privacy_shield.privacy.face_policy import face_masks
 def test_detector_satisfies_object_detector_protocol():
     from privacy_shield.inference.object_detector import Detector
 
-    detector = object.__new__(Detector)
-    detector.model = None
-    detector.manifest = None
+    detector = Detector.from_backend(None)
     assert isinstance(detector, ObjectDetector)
 
 

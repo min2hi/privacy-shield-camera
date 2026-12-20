@@ -165,24 +165,15 @@ def test_detector_dual_gate_semantic_fusion_and_non_experimental_classes():
             ]
             return [item for cid, item in proposals if classes is None or cid in classes]
 
-    det = Detector.__new__(Detector)
-    det.model_path = "stub.onnx"
-    det.confidence = 0.25
-    det.iou = 0.45
-    det.device = "cpu"
-    det.image_size = 320
-    det.manifest = SimpleNamespace(
-        status="validated",
-        supported_privacy_classes=("cell phone", "id_card", "credit_card", "receipt", "document", "qr_code"),
+    det = Detector.from_backend(
+        StubOnnxYolo(),
+        manifest=SimpleNamespace(
+            status="validated",
+            supported_privacy_classes=("cell phone", "id_card", "credit_card", "receipt", "document", "qr_code"),
+        ),
+        image_size=320,
+        text_detector=text_det,
     )
-    det.model = StubOnnxYolo()
-    det._name_to_id = {v: k for k, v in StubOnnxYolo.names.items()}
-    det.phone_model = None
-    det.text_detector = text_det
-    det.qr_backend = "zxing"
-    det._qr_detector = None
-    det.learned_confidence = {}
-    det.learned_confidence_min_box_fraction = 0.0
 
     results = det.detect(frame, selected_classes=["id_card", "credit_card"])
     assert [r["class_name"] for r in results] == ["id_card"]
@@ -358,11 +349,11 @@ def test_fail_closed_owner_liveness_side_profile_and_phone_blindspot_guards():
 
     # 3. C3: Detector with learned_confidence={"cell phone": 1.0} and phone_model=None
     #    excludes "cell phone" from supported_class_names so pipeline fails closed!
-    det = Detector.__new__(Detector)
-    det.model = SimpleNamespace(names={0: "id_card", 1: "cell phone"})
-    det.manifest = SimpleNamespace(supported_privacy_classes=("id_card", "cell phone", "qr_code"))
-    det.phone_model = None
-    det.learned_confidence = {"cell phone": 1.0}
+    det = Detector.from_backend(
+        SimpleNamespace(names={0: "id_card", 1: "cell phone"}),
+        manifest=SimpleNamespace(supported_privacy_classes=("id_card", "cell phone", "qr_code")),
+        learned_confidence={"cell phone": 1.0},
+    )
     assert "cell phone" not in det.supported_class_names
 
     # 4. I1: PrivacyPipeline with face masking OFF still passes torso_zones into detector when document rules are active!

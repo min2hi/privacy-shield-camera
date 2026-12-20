@@ -1,0 +1,10681 @@
+{
+ "all/clean-1": [
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     281,
+     106,
+     453,
+     217
+    ],
+    "confidence": 0.8978,
+    "source": "model"
+   },
+   {
+    "class_name": "document",
+    "bbox": [
+     363,
+     295,
+     527,
+     493
+    ],
+    "confidence": 0.9655,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     50,
+     114,
+     234,
+     234
+    ],
+    "confidence": 0.9537,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     560,
+     111,
+     661,
+     212
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     772,
+     161,
+     866,
+     325
+    ],
+    "confidence": 0.9534,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     281,
+     103,
+     457,
+     217
+    ],
+    "confidence": 0.9107,
+    "source": "model"
+   },
+   {
+    "class_name": "document",
+    "bbox": [
+     363,
+     290,
+     528,
+     493
+    ],
+    "confidence": 0.9645,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     50,
+     114,
+     238,
+     235
+    ],
+    "confidence": 0.9566,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     560,
+     108,
+     664,
+     212
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     772,
+     158,
+     866,
+     325
+    ],
+    "confidence": 0.9696,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     281,
+     103,
+     460,
+     217
+    ],
+    "confidence": 0.9368,
+    "source": "model"
+   },
+   {
+    "class_name": "document",
+    "bbox": [
+     363,
+     289,
+     530,
+     493
+    ],
+    "confidence": 0.9596,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     50,
+     112,
+     238,
+     235
+    ],
+    "confidence": 0.9589,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     560,
+     106,
+     665,
+     212
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     772,
+     158,
+     866,
+     320
+    ],
+    "confidence": 0.9603,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     282,
+     103,
+     461,
+     216
+    ],
+    "confidence": 0.9339,
+    "source": "model"
+   },
+   {
+    "class_name": "document",
+    "bbox": [
+     363,
+     288,
+     531,
+     492
+    ],
+    "confidence": 0.966,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     51,
+     108,
+     240,
+     235
+    ],
+    "confidence": 0.9609,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     560,
+     103,
+     667,
+     211
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     773,
+     153,
+     866,
+     319
+    ],
+    "confidence": 0.9588,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     283,
+     101,
+     462,
+     215
+    ],
+    "confidence": 0.9479,
+    "source": "model"
+   },
+   {
+    "class_name": "document",
+    "bbox": [
+     365,
+     282,
+     532,
+     484
+    ],
+    "confidence": 0.97,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     55,
+     107,
+     242,
+     228
+    ],
+    "confidence": 0.9582,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     563,
+     100,
+     668,
+     206
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     773,
+     150,
+     868,
+     318
+    ],
+    "confidence": 0.9602,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     286,
+     97,
+     463,
+     209
+    ],
+    "confidence": 0.9616,
+    "source": "model"
+   },
+   {
+    "class_name": "document",
+    "bbox": [
+     365,
+     279,
+     532,
+     483
+    ],
+    "confidence": 0.9778,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     55,
+     103,
+     243,
+     228
+    ],
+    "confidence": 0.9547,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     563,
+     97,
+     669,
+     205
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     771,
+     147,
+     868,
+     311
+    ],
+    "confidence": 0.9078,
+    "source": "model"
+   }
+  ]
+ ],
+ "all/clean-2": [
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     298,
+     103,
+     487,
+     222
+    ],
+    "confidence": 0.9077,
+    "source": "model"
+   },
+   {
+    "class_name": "document",
+    "bbox": [
+     387,
+     286,
+     562,
+     505
+    ],
+    "confidence": 0.9847,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     67,
+     109,
+     266,
+     235
+    ],
+    "confidence": 0.9522,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     581,
+     106,
+     692,
+     217
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     794,
+     152,
+     892,
+     328
+    ],
+    "confidence": 0.9179,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     298,
+     101,
+     490,
+     222
+    ],
+    "confidence": 0.9242,
+    "source": "model"
+   },
+   {
+    "class_name": "document",
+    "bbox": [
+     387,
+     286,
+     562,
+     505
+    ],
+    "confidence": 0.9826,
+    "source": "model"
+   },
+   {
+    "class_name": "document",
+    "bbox": [
+     795,
+     157,
+     893,
+     328
+    ],
+    "confidence": 0.4211,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     67,
+     109,
+     269,
+     235
+    ],
+    "confidence": 0.9478,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     581,
+     105,
+     694,
+     217
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     794,
+     152,
+     893,
+     328
+    ],
+    "confidence": 0.6461,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     299,
+     100,
+     492,
+     222
+    ],
+    "confidence": 0.9516,
+    "source": "model"
+   },
+   {
+    "class_name": "document",
+    "bbox": [
+     387,
+     281,
+     563,
+     504
+    ],
+    "confidence": 0.983,
+    "source": "model"
+   },
+   {
+    "class_name": "document",
+    "bbox": [
+     795,
+     157,
+     893,
+     328
+    ],
+    "confidence": 0.4211,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     68,
+     106,
+     272,
+     235
+    ],
+    "confidence": 0.9371,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     582,
+     102,
+     696,
+     216
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     795,
+     147,
+     895,
+     325
+    ],
+    "confidence": 0.9315,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     304,
+     94,
+     495,
+     219
+    ],
+    "confidence": 0.9465,
+    "source": "model"
+   },
+   {
+    "class_name": "document",
+    "bbox": [
+     387,
+     279,
+     564,
+     494
+    ],
+    "confidence": 0.9816,
+    "source": "model"
+   },
+   {
+    "class_name": "document",
+    "bbox": [
+     795,
+     147,
+     897,
+     323
+    ],
+    "confidence": 0.6055,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     69,
+     103,
+     276,
+     235
+    ],
+    "confidence": 0.9425,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     583,
+     99,
+     697,
+     215
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     795,
+     147,
+     895,
+     325
+    ],
+    "confidence": 0.9315,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     304,
+     91,
+     497,
+     219
+    ],
+    "confidence": 0.9539,
+    "source": "model"
+   },
+   {
+    "class_name": "document",
+    "bbox": [
+     386,
+     276,
+     564,
+     493
+    ],
+    "confidence": 0.9691,
+    "source": "model"
+   },
+   {
+    "class_name": "document",
+    "bbox": [
+     795,
+     147,
+     897,
+     323
+    ],
+    "confidence": 0.6055,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     70,
+     102,
+     276,
+     234
+    ],
+    "confidence": 0.9543,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     585,
+     96,
+     698,
+     209
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     795,
+     144,
+     897,
+     319
+    ],
+    "confidence": 0.9544,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     304,
+     91,
+     497,
+     218
+    ],
+    "confidence": 0.9445,
+    "source": "model"
+   },
+   {
+    "class_name": "document",
+    "bbox": [
+     385,
+     271,
+     564,
+     493
+    ],
+    "confidence": 0.9756,
+    "source": "model"
+   },
+   {
+    "class_name": "document",
+    "bbox": [
+     795,
+     140,
+     899,
+     316
+    ],
+    "confidence": 0.3556,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     71,
+     102,
+     276,
+     235
+    ],
+    "confidence": 0.9593,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     585,
+     94,
+     698,
+     208
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     795,
+     140,
+     898,
+     319
+    ],
+    "confidence": 0.6234,
+    "source": "model"
+   }
+  ]
+ ],
+ "all/oblique-1": [
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     271,
+     86,
+     464,
+     240
+    ],
+    "confidence": 0.9324,
+    "source": "model"
+   },
+   {
+    "class_name": "document",
+    "bbox": [
+     336,
+     278,
+     553,
+     517
+    ],
+    "confidence": 0.9649,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     38,
+     88,
+     246,
+     258
+    ],
+    "confidence": 0.9413,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     546,
+     97,
+     675,
+     226
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     750,
+     153,
+     885,
+     337
+    ],
+    "confidence": 0.9594,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     271,
+     85,
+     466,
+     240
+    ],
+    "confidence": 0.941,
+    "source": "model"
+   },
+   {
+    "class_name": "document",
+    "bbox": [
+     335,
+     275,
+     556,
+     516
+    ],
+    "confidence": 0.968,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     38,
+     86,
+     247,
+     259
+    ],
+    "confidence": 0.937,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     546,
+     96,
+     677,
+     226
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     750,
+     150,
+     886,
+     337
+    ],
+    "confidence": 0.9558,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     272,
+     81,
+     470,
+     240
+    ],
+    "confidence": 0.9548,
+    "source": "model"
+   },
+   {
+    "class_name": "document",
+    "bbox": [
+     335,
+     272,
+     556,
+     515
+    ],
+    "confidence": 0.9657,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     37,
+     85,
+     250,
+     259
+    ],
+    "confidence": 0.9287,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     547,
+     93,
+     679,
+     225
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     750,
+     149,
+     887,
+     336
+    ],
+    "confidence": 0.9468,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     272,
+     77,
+     470,
+     239
+    ],
+    "confidence": 0.9572,
+    "source": "model"
+   },
+   {
+    "class_name": "document",
+    "bbox": [
+     335,
+     271,
+     556,
+     514
+    ],
+    "confidence": 0.9655,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     37,
+     84,
+     252,
+     258
+    ],
+    "confidence": 0.9324,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     548,
+     89,
+     680,
+     224
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     750,
+     143,
+     888,
+     335
+    ],
+    "confidence": 0.9454,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     273,
+     75,
+     471,
+     238
+    ],
+    "confidence": 0.9631,
+    "source": "model"
+   },
+   {
+    "class_name": "document",
+    "bbox": [
+     335,
+     266,
+     557,
+     512
+    ],
+    "confidence": 0.9559,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     37,
+     84,
+     253,
+     257
+    ],
+    "confidence": 0.9275,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     548,
+     87,
+     682,
+     223
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     749,
+     139,
+     892,
+     327
+    ],
+    "confidence": 0.9247,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     273,
+     70,
+     472,
+     237
+    ],
+    "confidence": 0.9666,
+    "source": "model"
+   },
+   {
+    "class_name": "document",
+    "bbox": [
+     333,
+     261,
+     556,
+     503
+    ],
+    "confidence": 0.9507,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     38,
+     82,
+     255,
+     257
+    ],
+    "confidence": 0.9215,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     549,
+     84,
+     682,
+     217
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     748,
+     138,
+     891,
+     319
+    ],
+    "confidence": 0.8896,
+    "source": "model"
+   }
+  ]
+ ],
+ "all/oblique-2": [
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     288,
+     77,
+     499,
+     246
+    ],
+    "confidence": 0.9381,
+    "source": "model"
+   },
+   {
+    "class_name": "document",
+    "bbox": [
+     358,
+     270,
+     588,
+     526
+    ],
+    "confidence": 0.9758,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     52,
+     83,
+     280,
+     263
+    ],
+    "confidence": 0.9547,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     567,
+     92,
+     706,
+     231
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     767,
+     144,
+     916,
+     344
+    ],
+    "confidence": 0.946,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     288,
+     75,
+     500,
+     246
+    ],
+    "confidence": 0.9336,
+    "source": "model"
+   },
+   {
+    "class_name": "document",
+    "bbox": [
+     358,
+     265,
+     589,
+     526
+    ],
+    "confidence": 0.9734,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     52,
+     82,
+     282,
+     265
+    ],
+    "confidence": 0.9499,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     567,
+     90,
+     708,
+     231
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     767,
+     141,
+     918,
+     343
+    ],
+    "confidence": 0.9359,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     289,
+     74,
+     502,
+     246
+    ],
+    "confidence": 0.9349,
+    "source": "model"
+   },
+   {
+    "class_name": "document",
+    "bbox": [
+     358,
+     260,
+     592,
+     525
+    ],
+    "confidence": 0.9677,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     53,
+     80,
+     284,
+     266
+    ],
+    "confidence": 0.939,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     567,
+     88,
+     709,
+     231
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     767,
+     139,
+     919,
+     342
+    ],
+    "confidence": 0.9274,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     290,
+     70,
+     503,
+     245
+    ],
+    "confidence": 0.9371,
+    "source": "model"
+   },
+   {
+    "class_name": "document",
+    "bbox": [
+     358,
+     258,
+     593,
+     524
+    ],
+    "confidence": 0.9632,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     54,
+     78,
+     285,
+     266
+    ],
+    "confidence": 0.9346,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     568,
+     85,
+     712,
+     230
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     768,
+     137,
+     920,
+     341
+    ],
+    "confidence": 0.9265,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     290,
+     65,
+     505,
+     244
+    ],
+    "confidence": 0.9513,
+    "source": "model"
+   },
+   {
+    "class_name": "document",
+    "bbox": [
+     354,
+     252,
+     593,
+     522
+    ],
+    "confidence": 0.9622,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     55,
+     75,
+     287,
+     265
+    ],
+    "confidence": 0.924,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     568,
+     82,
+     713,
+     229
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     768,
+     134,
+     922,
+     340
+    ],
+    "confidence": 0.9411,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     290,
+     64,
+     506,
+     243
+    ],
+    "confidence": 0.9583,
+    "source": "model"
+   },
+   {
+    "class_name": "document",
+    "bbox": [
+     351,
+     249,
+     592,
+     513
+    ],
+    "confidence": 0.962,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     56,
+     75,
+     288,
+     264
+    ],
+    "confidence": 0.9145,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     571,
+     79,
+     713,
+     221
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     769,
+     130,
+     921,
+     332
+    ],
+    "confidence": 0.9526,
+    "source": "model"
+   }
+  ]
+ ],
+ "all/low_light-1": [
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     281,
+     106,
+     454,
+     216
+    ],
+    "confidence": 0.9309,
+    "source": "model"
+   },
+   {
+    "class_name": "document",
+    "bbox": [
+     364,
+     295,
+     527,
+     493
+    ],
+    "confidence": 0.964,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     50,
+     115,
+     232,
+     233
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     560,
+     111,
+     661,
+     212
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     771,
+     162,
+     865,
+     326
+    ],
+    "confidence": 0.9175,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     281,
+     103,
+     458,
+     216
+    ],
+    "confidence": 0.9295,
+    "source": "model"
+   },
+   {
+    "class_name": "document",
+    "bbox": [
+     363,
+     291,
+     529,
+     493
+    ],
+    "confidence": 0.9697,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     51,
+     114,
+     238,
+     234
+    ],
+    "confidence": 0.963,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     560,
+     108,
+     664,
+     212
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     771,
+     159,
+     866,
+     326
+    ],
+    "confidence": 0.9586,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     282,
+     103,
+     460,
+     216
+    ],
+    "confidence": 0.9485,
+    "source": "model"
+   },
+   {
+    "class_name": "document",
+    "bbox": [
+     364,
+     289,
+     530,
+     492
+    ],
+    "confidence": 0.9631,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     52,
+     112,
+     240,
+     233
+    ],
+    "confidence": 0.9588,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     560,
+     106,
+     666,
+     212
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     771,
+     157,
+     867,
+     320
+    ],
+    "confidence": 0.8738,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     282,
+     103,
+     462,
+     215
+    ],
+    "confidence": 0.9484,
+    "source": "model"
+   },
+   {
+    "class_name": "document",
+    "bbox": [
+     364,
+     287,
+     531,
+     491
+    ],
+    "confidence": 0.9599,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     53,
+     111,
+     241,
+     232
+    ],
+    "confidence": 0.9606,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     560,
+     103,
+     667,
+     211
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     770,
+     154,
+     867,
+     320
+    ],
+    "confidence": 0.7728,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     283,
+     100,
+     463,
+     214
+    ],
+    "confidence": 0.9628,
+    "source": "model"
+   },
+   {
+    "class_name": "document",
+    "bbox": [
+     364,
+     283,
+     532,
+     490
+    ],
+    "confidence": 0.97,
+    "source": "model"
+   },
+   {
+    "class_name": "document",
+    "bbox": [
+     772,
+     152,
+     868,
+     314
+    ],
+    "confidence": 0.4281,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     53,
+     107,
+     242,
+     231
+    ],
+    "confidence": 0.9638,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     563,
+     100,
+     668,
+     206
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     771,
+     151,
+     869,
+     314
+    ],
+    "confidence": 0.6175,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     286,
+     98,
+     464,
+     208
+    ],
+    "confidence": 0.9686,
+    "source": "model"
+   },
+   {
+    "class_name": "document",
+    "bbox": [
+     365,
+     279,
+     532,
+     480
+    ],
+    "confidence": 0.9727,
+    "source": "model"
+   },
+   {
+    "class_name": "document",
+    "bbox": [
+     771,
+     147,
+     869,
+     310
+    ],
+    "confidence": 0.7432,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     56,
+     103,
+     242,
+     225
+    ],
+    "confidence": 0.9597,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     563,
+     97,
+     669,
+     205
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     771,
+     151,
+     869,
+     314
+    ],
+    "confidence": 0.6175,
+    "source": "model"
+   }
+  ]
+ ],
+ "all/low_light-2": [
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     299,
+     103,
+     489,
+     222
+    ],
+    "confidence": 0.917,
+    "source": "model"
+   },
+   {
+    "class_name": "document",
+    "bbox": [
+     387,
+     287,
+     562,
+     503
+    ],
+    "confidence": 0.9814,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     66,
+     110,
+     266,
+     235
+    ],
+    "confidence": 0.9429,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     581,
+     107,
+     692,
+     217
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     795,
+     152,
+     892,
+     328
+    ],
+    "confidence": 0.9331,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     299,
+     102,
+     490,
+     223
+    ],
+    "confidence": 0.9249,
+    "source": "model"
+   },
+   {
+    "class_name": "document",
+    "bbox": [
+     387,
+     286,
+     562,
+     503
+    ],
+    "confidence": 0.9798,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     66,
+     109,
+     268,
+     235
+    ],
+    "confidence": 0.9405,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     581,
+     105,
+     693,
+     217
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     795,
+     152,
+     893,
+     328
+    ],
+    "confidence": 0.9057,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     300,
+     99,
+     493,
+     222
+    ],
+    "confidence": 0.9402,
+    "source": "model"
+   },
+   {
+    "class_name": "document",
+    "bbox": [
+     387,
+     282,
+     563,
+     502
+    ],
+    "confidence": 0.981,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     67,
+     107,
+     270,
+     235
+    ],
+    "confidence": 0.9298,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     582,
+     102,
+     695,
+     216
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     795,
+     148,
+     895,
+     327
+    ],
+    "confidence": 0.9467,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     301,
+     95,
+     495,
+     221
+    ],
+    "confidence": 0.9392,
+    "source": "model"
+   },
+   {
+    "class_name": "document",
+    "bbox": [
+     387,
+     279,
+     564,
+     491
+    ],
+    "confidence": 0.9816,
+    "source": "model"
+   },
+   {
+    "class_name": "document",
+    "bbox": [
+     796,
+     148,
+     897,
+     324
+    ],
+    "confidence": 0.6972,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     68,
+     103,
+     275,
+     234
+    ],
+    "confidence": 0.9564,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     582,
+     99,
+     697,
+     215
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     795,
+     148,
+     895,
+     327
+    ],
+    "confidence": 0.9467,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     302,
+     92,
+     497,
+     220
+    ],
+    "confidence": 0.9514,
+    "source": "model"
+   },
+   {
+    "class_name": "document",
+    "bbox": [
+     387,
+     276,
+     565,
+     491
+    ],
+    "confidence": 0.9677,
+    "source": "model"
+   },
+   {
+    "class_name": "document",
+    "bbox": [
+     796,
+     148,
+     897,
+     324
+    ],
+    "confidence": 0.6972,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     69,
+     102,
+     276,
+     234
+    ],
+    "confidence": 0.9574,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     585,
+     96,
+     698,
+     209
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     796,
+     144,
+     897,
+     320
+    ],
+    "confidence": 0.9559,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     306,
+     91,
+     497,
+     212
+    ],
+    "confidence": 0.9395,
+    "source": "model"
+   },
+   {
+    "class_name": "document",
+    "bbox": [
+     386,
+     272,
+     565,
+     491
+    ],
+    "confidence": 0.9729,
+    "source": "model"
+   },
+   {
+    "class_name": "document",
+    "bbox": [
+     795,
+     140,
+     898,
+     317
+    ],
+    "confidence": 0.7091,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     75,
+     102,
+     275,
+     234
+    ],
+    "confidence": 0.9602,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     585,
+     94,
+     698,
+     209
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     796,
+     144,
+     897,
+     320
+    ],
+    "confidence": 0.9559,
+    "source": "model"
+   }
+  ]
+ ],
+ "all/glare-1": [
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     281,
+     109,
+     451,
+     217
+    ],
+    "confidence": 0.7297,
+    "source": "model"
+   },
+   {
+    "class_name": "document",
+    "bbox": [
+     363,
+     295,
+     527,
+     493
+    ],
+    "confidence": 0.9634,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     50,
+     114,
+     234,
+     234
+    ],
+    "confidence": 0.9511,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     560,
+     111,
+     661,
+     212
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     771,
+     162,
+     865,
+     325
+    ],
+    "confidence": 0.9532,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     282,
+     103,
+     456,
+     216
+    ],
+    "confidence": 0.8222,
+    "source": "model"
+   },
+   {
+    "class_name": "document",
+    "bbox": [
+     363,
+     290,
+     528,
+     493
+    ],
+    "confidence": 0.9635,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     50,
+     114,
+     238,
+     235
+    ],
+    "confidence": 0.9551,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     560,
+     108,
+     664,
+     212
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     771,
+     158,
+     866,
+     325
+    ],
+    "confidence": 0.9692,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     282,
+     103,
+     459,
+     216
+    ],
+    "confidence": 0.9242,
+    "source": "model"
+   },
+   {
+    "class_name": "document",
+    "bbox": [
+     363,
+     289,
+     530,
+     493
+    ],
+    "confidence": 0.958,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     50,
+     112,
+     238,
+     235
+    ],
+    "confidence": 0.9592,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     560,
+     106,
+     665,
+     212
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     772,
+     158,
+     866,
+     320
+    ],
+    "confidence": 0.9597,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     283,
+     103,
+     462,
+     216
+    ],
+    "confidence": 0.9148,
+    "source": "model"
+   },
+   {
+    "class_name": "document",
+    "bbox": [
+     363,
+     288,
+     531,
+     492
+    ],
+    "confidence": 0.9657,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     51,
+     108,
+     240,
+     235
+    ],
+    "confidence": 0.9597,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     560,
+     103,
+     667,
+     211
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     773,
+     153,
+     866,
+     319
+    ],
+    "confidence": 0.9582,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     283,
+     98,
+     463,
+     215
+    ],
+    "confidence": 0.9376,
+    "source": "model"
+   },
+   {
+    "class_name": "document",
+    "bbox": [
+     365,
+     281,
+     532,
+     484
+    ],
+    "confidence": 0.9704,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     55,
+     107,
+     242,
+     228
+    ],
+    "confidence": 0.9583,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     563,
+     100,
+     668,
+     206
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     773,
+     150,
+     868,
+     318
+    ],
+    "confidence": 0.9597,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     286,
+     94,
+     463,
+     209
+    ],
+    "confidence": 0.9496,
+    "source": "model"
+   },
+   {
+    "class_name": "document",
+    "bbox": [
+     365,
+     279,
+     532,
+     483
+    ],
+    "confidence": 0.978,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     55,
+     103,
+     243,
+     228
+    ],
+    "confidence": 0.9542,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     563,
+     97,
+     669,
+     205
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     771,
+     147,
+     868,
+     311
+    ],
+    "confidence": 0.9091,
+    "source": "model"
+   }
+  ]
+ ],
+ "all/glare-2": [
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     299,
+     102,
+     487,
+     223
+    ],
+    "confidence": 0.6472,
+    "source": "model"
+   },
+   {
+    "class_name": "document",
+    "bbox": [
+     387,
+     286,
+     562,
+     505
+    ],
+    "confidence": 0.9836,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     67,
+     109,
+     265,
+     235
+    ],
+    "confidence": 0.9466,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     581,
+     106,
+     692,
+     217
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     794,
+     151,
+     892,
+     328
+    ],
+    "confidence": 0.92,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     298,
+     101,
+     489,
+     223
+    ],
+    "confidence": 0.7455,
+    "source": "model"
+   },
+   {
+    "class_name": "document",
+    "bbox": [
+     387,
+     286,
+     562,
+     505
+    ],
+    "confidence": 0.9812,
+    "source": "model"
+   },
+   {
+    "class_name": "document",
+    "bbox": [
+     795,
+     157,
+     893,
+     328
+    ],
+    "confidence": 0.4052,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     67,
+     109,
+     268,
+     235
+    ],
+    "confidence": 0.9431,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     581,
+     105,
+     694,
+     217
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     794,
+     151,
+     893,
+     328
+    ],
+    "confidence": 0.6585,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     299,
+     100,
+     492,
+     222
+    ],
+    "confidence": 0.6908,
+    "source": "model"
+   },
+   {
+    "class_name": "document",
+    "bbox": [
+     387,
+     281,
+     563,
+     504
+    ],
+    "confidence": 0.9813,
+    "source": "model"
+   },
+   {
+    "class_name": "document",
+    "bbox": [
+     795,
+     157,
+     893,
+     328
+    ],
+    "confidence": 0.4052,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     68,
+     106,
+     271,
+     235
+    ],
+    "confidence": 0.9225,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     582,
+     102,
+     696,
+     216
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     794,
+     147,
+     895,
+     327
+    ],
+    "confidence": 0.933,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     304,
+     94,
+     495,
+     218
+    ],
+    "confidence": 0.6892,
+    "source": "model"
+   },
+   {
+    "class_name": "document",
+    "bbox": [
+     387,
+     279,
+     564,
+     494
+    ],
+    "confidence": 0.98,
+    "source": "model"
+   },
+   {
+    "class_name": "document",
+    "bbox": [
+     795,
+     147,
+     897,
+     323
+    ],
+    "confidence": 0.5715,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     69,
+     103,
+     276,
+     235
+    ],
+    "confidence": 0.9403,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     583,
+     99,
+     697,
+     215
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     794,
+     147,
+     895,
+     327
+    ],
+    "confidence": 0.933,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     304,
+     92,
+     497,
+     218
+    ],
+    "confidence": 0.4885,
+    "source": "model"
+   },
+   {
+    "class_name": "document",
+    "bbox": [
+     386,
+     275,
+     564,
+     494
+    ],
+    "confidence": 0.9698,
+    "source": "model"
+   },
+   {
+    "class_name": "document",
+    "bbox": [
+     795,
+     147,
+     897,
+     323
+    ],
+    "confidence": 0.5715,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     70,
+     103,
+     276,
+     235
+    ],
+    "confidence": 0.9536,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     305,
+     91,
+     497,
+     217
+    ],
+    "confidence": 0.4374,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     585,
+     96,
+     698,
+     209
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     795,
+     144,
+     897,
+     319
+    ],
+    "confidence": 0.9553,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     304,
+     91,
+     497,
+     217
+    ],
+    "confidence": 0.768,
+    "source": "model"
+   },
+   {
+    "class_name": "document",
+    "bbox": [
+     385,
+     272,
+     564,
+     494
+    ],
+    "confidence": 0.9761,
+    "source": "model"
+   },
+   {
+    "class_name": "document",
+    "bbox": [
+     795,
+     147,
+     897,
+     323
+    ],
+    "confidence": 0.5715,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     71,
+     102,
+     276,
+     235
+    ],
+    "confidence": 0.9611,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     305,
+     91,
+     497,
+     217
+    ],
+    "confidence": 0.4374,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     585,
+     94,
+     698,
+     208
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     795,
+     140,
+     898,
+     319
+    ],
+    "confidence": 0.65,
+    "source": "model"
+   }
+  ]
+ ],
+ "all/motion-1": [
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     280,
+     106,
+     454,
+     217
+    ],
+    "confidence": 0.8639,
+    "source": "model"
+   },
+   {
+    "class_name": "document",
+    "bbox": [
+     363,
+     295,
+     528,
+     492
+    ],
+    "confidence": 0.9743,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     48,
+     115,
+     235,
+     233
+    ],
+    "confidence": 0.9433,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     560,
+     110,
+     661,
+     214
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     771,
+     162,
+     864,
+     325
+    ],
+    "confidence": 0.9642,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     280,
+     104,
+     457,
+     217
+    ],
+    "confidence": 0.8818,
+    "source": "model"
+   },
+   {
+    "class_name": "document",
+    "bbox": [
+     363,
+     291,
+     529,
+     492
+    ],
+    "confidence": 0.964,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     48,
+     114,
+     237,
+     233
+    ],
+    "confidence": 0.9534,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     560,
+     108,
+     663,
+     214
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     771,
+     160,
+     866,
+     325
+    ],
+    "confidence": 0.9701,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     281,
+     103,
+     460,
+     217
+    ],
+    "confidence": 0.9206,
+    "source": "model"
+   },
+   {
+    "class_name": "document",
+    "bbox": [
+     363,
+     290,
+     532,
+     492
+    ],
+    "confidence": 0.957,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     49,
+     114,
+     240,
+     233
+    ],
+    "confidence": 0.9606,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     560,
+     106,
+     666,
+     213
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     772,
+     157,
+     867,
+     319
+    ],
+    "confidence": 0.9707,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     282,
+     102,
+     462,
+     216
+    ],
+    "confidence": 0.9338,
+    "source": "model"
+   },
+   {
+    "class_name": "document",
+    "bbox": [
+     363,
+     287,
+     532,
+     491
+    ],
+    "confidence": 0.9609,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     50,
+     112,
+     240,
+     233
+    ],
+    "confidence": 0.9611,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     563,
+     103,
+     668,
+     208
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     771,
+     151,
+     868,
+     318
+    ],
+    "confidence": 0.9724,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     286,
+     96,
+     462,
+     213
+    ],
+    "confidence": 0.9504,
+    "source": "model"
+   },
+   {
+    "class_name": "document",
+    "bbox": [
+     363,
+     280,
+     533,
+     490
+    ],
+    "confidence": 0.9714,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     51,
+     107,
+     242,
+     232
+    ],
+    "confidence": 0.965,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     563,
+     100,
+     668,
+     208
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     771,
+     149,
+     869,
+     317
+    ],
+    "confidence": 0.9739,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     286,
+     96,
+     463,
+     212
+    ],
+    "confidence": 0.9455,
+    "source": "model"
+   },
+   {
+    "class_name": "document",
+    "bbox": [
+     364,
+     279,
+     533,
+     481
+    ],
+    "confidence": 0.9717,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     52,
+     102,
+     243,
+     231
+    ],
+    "confidence": 0.9606,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     563,
+     97,
+     669,
+     207
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     771,
+     147,
+     869,
+     316
+    ],
+    "confidence": 0.9602,
+    "source": "model"
+   }
+  ]
+ ],
+ "all/motion-2": [
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     298,
+     102,
+     487,
+     222
+    ],
+    "confidence": 0.8351,
+    "source": "model"
+   },
+   {
+    "class_name": "document",
+    "bbox": [
+     385,
+     287,
+     561,
+     506
+    ],
+    "confidence": 0.9833,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     68,
+     111,
+     265,
+     234
+    ],
+    "confidence": 0.8926,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     582,
+     106,
+     692,
+     217
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     791,
+     153,
+     894,
+     333
+    ],
+    "confidence": 0.945,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     298,
+     101,
+     488,
+     223
+    ],
+    "confidence": 0.9072,
+    "source": "model"
+   },
+   {
+    "class_name": "document",
+    "bbox": [
+     385,
+     285,
+     562,
+     506
+    ],
+    "confidence": 0.9834,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     67,
+     109,
+     270,
+     236
+    ],
+    "confidence": 0.92,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     582,
+     105,
+     694,
+     217
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     791,
+     152,
+     895,
+     332
+    ],
+    "confidence": 0.9393,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     299,
+     96,
+     491,
+     223
+    ],
+    "confidence": 0.9426,
+    "source": "model"
+   },
+   {
+    "class_name": "document",
+    "bbox": [
+     384,
+     281,
+     563,
+     505
+    ],
+    "confidence": 0.9796,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     68,
+     108,
+     272,
+     237
+    ],
+    "confidence": 0.9413,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     582,
+     102,
+     696,
+     216
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     792,
+     148,
+     896,
+     327
+    ],
+    "confidence": 0.9451,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     305,
+     93,
+     494,
+     218
+    ],
+    "confidence": 0.9271,
+    "source": "model"
+   },
+   {
+    "class_name": "document",
+    "bbox": [
+     384,
+     280,
+     564,
+     494
+    ],
+    "confidence": 0.9793,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     71,
+     102,
+     275,
+     234
+    ],
+    "confidence": 0.9399,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     583,
+     100,
+     698,
+     215
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     792,
+     147,
+     898,
+     327
+    ],
+    "confidence": 0.95,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     305,
+     92,
+     495,
+     218
+    ],
+    "confidence": 0.9316,
+    "source": "model"
+   },
+   {
+    "class_name": "document",
+    "bbox": [
+     383,
+     276,
+     565,
+     494
+    ],
+    "confidence": 0.9742,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     71,
+     102,
+     276,
+     236
+    ],
+    "confidence": 0.945,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     585,
+     97,
+     698,
+     209
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     792,
+     143,
+     899,
+     326
+    ],
+    "confidence": 0.9634,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     305,
+     91,
+     497,
+     217
+    ],
+    "confidence": 0.9411,
+    "source": "model"
+   },
+   {
+    "class_name": "document",
+    "bbox": [
+     383,
+     271,
+     565,
+     494
+    ],
+    "confidence": 0.9834,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     71,
+     101,
+     277,
+     235
+    ],
+    "confidence": 0.9479,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     585,
+     94,
+     698,
+     209
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     793,
+     140,
+     899,
+     320
+    ],
+    "confidence": 0.9555,
+    "source": "model"
+   }
+  ]
+ ],
+ "all/small-1": [
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     324,
+     132,
+     414,
+     190
+    ],
+    "confidence": 0.8375,
+    "source": "model"
+   },
+   {
+    "class_name": "document",
+    "bbox": [
+     405,
+     345,
+     488,
+     447
+    ],
+    "confidence": 0.8074,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     94,
+     142,
+     190,
+     205
+    ],
+    "confidence": 0.4255,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     585,
+     136,
+     637,
+     188
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     794,
+     203,
+     841,
+     286
+    ],
+    "confidence": 0.592,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     325,
+     132,
+     415,
+     190
+    ],
+    "confidence": 0.8947,
+    "source": "model"
+   },
+   {
+    "class_name": "document",
+    "bbox": [
+     405,
+     338,
+     490,
+     446
+    ],
+    "confidence": 0.7265,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     94,
+     141,
+     191,
+     205
+    ],
+    "confidence": 0.3543,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     585,
+     134,
+     638,
+     188
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     793,
+     199,
+     844,
+     282
+    ],
+    "confidence": 0.9602,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     326,
+     131,
+     416,
+     190
+    ],
+    "confidence": 0.8357,
+    "source": "model"
+   },
+   {
+    "class_name": "document",
+    "bbox": [
+     405,
+     334,
+     490,
+     439
+    ],
+    "confidence": 0.8757,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     94,
+     144,
+     192,
+     200
+    ],
+    "confidence": 0.5408,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     587,
+     132,
+     640,
+     185
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     793,
+     197,
+     844,
+     282
+    ],
+    "confidence": 0.783,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     330,
+     129,
+     417,
+     188
+    ],
+    "confidence": 0.922,
+    "source": "model"
+   },
+   {
+    "class_name": "document",
+    "bbox": [
+     405,
+     332,
+     490,
+     439
+    ],
+    "confidence": 0.789,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     102,
+     140,
+     195,
+     202
+    ],
+    "confidence": 0.388,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     587,
+     129,
+     641,
+     184
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     793,
+     196,
+     846,
+     278
+    ],
+    "confidence": 0.8357,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     328,
+     126,
+     420,
+     181
+    ],
+    "confidence": 0.8454,
+    "source": "model"
+   },
+   {
+    "class_name": "document",
+    "bbox": [
+     405,
+     330,
+     492,
+     438
+    ],
+    "confidence": 0.8616,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     101,
+     138,
+     197,
+     202
+    ],
+    "confidence": 0.7132,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     589,
+     126,
+     642,
+     180
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     793,
+     191,
+     845,
+     273
+    ],
+    "confidence": 0.8174,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     328,
+     124,
+     420,
+     181
+    ],
+    "confidence": 0.8422,
+    "source": "model"
+   },
+   {
+    "class_name": "document",
+    "bbox": [
+     405,
+     328,
+     491,
+     432
+    ],
+    "confidence": 0.878,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     102,
+     135,
+     196,
+     198
+    ],
+    "confidence": 0.9622,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     589,
+     123,
+     643,
+     179
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     793,
+     188,
+     846,
+     272
+    ],
+    "confidence": 0.8586,
+    "source": "model"
+   }
+  ]
+ ],
+ "all/small-2": [
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     351,
+     131,
+     440,
+     192
+    ],
+    "confidence": 0.8493,
+    "source": "model"
+   },
+   {
+    "class_name": "document",
+    "bbox": [
+     430,
+     347,
+     515,
+     447
+    ],
+    "confidence": 0.8886,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     123,
+     144,
+     215,
+     206
+    ],
+    "confidence": 0.787,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     611,
+     136,
+     663,
+     188
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     821,
+     203,
+     867,
+     284
+    ],
+    "confidence": 0.9455,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     350,
+     131,
+     442,
+     192
+    ],
+    "confidence": 0.8743,
+    "source": "model"
+   },
+   {
+    "class_name": "document",
+    "bbox": [
+     429,
+     340,
+     518,
+     446
+    ],
+    "confidence": 0.912,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     123,
+     142,
+     217,
+     206
+    ],
+    "confidence": 0.8806,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     611,
+     134,
+     664,
+     188
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     820,
+     199,
+     872,
+     282
+    ],
+    "confidence": 0.9578,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     350,
+     131,
+     444,
+     191
+    ],
+    "confidence": 0.8454,
+    "source": "model"
+   },
+   {
+    "class_name": "document",
+    "bbox": [
+     431,
+     335,
+     517,
+     439
+    ],
+    "confidence": 0.9216,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     125,
+     141,
+     218,
+     202
+    ],
+    "confidence": 0.9477,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     613,
+     132,
+     666,
+     185
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     824,
+     198,
+     874,
+     280
+    ],
+    "confidence": 0.805,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     350,
+     130,
+     444,
+     190
+    ],
+    "confidence": 0.8751,
+    "source": "model"
+   },
+   {
+    "class_name": "document",
+    "bbox": [
+     431,
+     332,
+     518,
+     439
+    ],
+    "confidence": 0.9314,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     125,
+     141,
+     221,
+     203
+    ],
+    "confidence": 0.928,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     613,
+     129,
+     667,
+     184
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     823,
+     197,
+     874,
+     280
+    ],
+    "confidence": 0.9365,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     355,
+     127,
+     446,
+     181
+    ],
+    "confidence": 0.8892,
+    "source": "model"
+   },
+   {
+    "class_name": "document",
+    "bbox": [
+     431,
+     330,
+     518,
+     438
+    ],
+    "confidence": 0.9361,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     126,
+     138,
+     224,
+     202
+    ],
+    "confidence": 0.8147,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     615,
+     126,
+     668,
+     180
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     822,
+     191,
+     873,
+     274
+    ],
+    "confidence": 0.8744,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     355,
+     125,
+     446,
+     181
+    ],
+    "confidence": 0.8823,
+    "source": "model"
+   },
+   {
+    "class_name": "document",
+    "bbox": [
+     432,
+     331,
+     520,
+     430
+    ],
+    "confidence": 0.9394,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     129,
+     136,
+     226,
+     198
+    ],
+    "confidence": 0.9444,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     615,
+     123,
+     669,
+     179
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     822,
+     187,
+     874,
+     271
+    ],
+    "confidence": 0.9318,
+    "source": "model"
+   }
+  ]
+ ],
+ "all/mixed_qr-1": [
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     281,
+     106,
+     454,
+     217
+    ],
+    "confidence": 0.8982,
+    "source": "model"
+   },
+   {
+    "class_name": "document",
+    "bbox": [
+     363,
+     295,
+     527,
+     493
+    ],
+    "confidence": 0.9628,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     51,
+     114,
+     234,
+     234
+    ],
+    "confidence": 0.9544,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     193,
+     390,
+     258,
+     455
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     560,
+     111,
+     661,
+     212
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     772,
+     161,
+     866,
+     325
+    ],
+    "confidence": 0.9534,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     281,
+     103,
+     457,
+     217
+    ],
+    "confidence": 0.9116,
+    "source": "model"
+   },
+   {
+    "class_name": "document",
+    "bbox": [
+     363,
+     290,
+     528,
+     493
+    ],
+    "confidence": 0.9613,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     50,
+     114,
+     238,
+     235
+    ],
+    "confidence": 0.9592,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     193,
+     389,
+     259,
+     455
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     560,
+     108,
+     664,
+     212
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     772,
+     158,
+     866,
+     325
+    ],
+    "confidence": 0.9696,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     281,
+     103,
+     460,
+     217
+    ],
+    "confidence": 0.9357,
+    "source": "model"
+   },
+   {
+    "class_name": "document",
+    "bbox": [
+     363,
+     289,
+     530,
+     493
+    ],
+    "confidence": 0.9574,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     50,
+     112,
+     238,
+     235
+    ],
+    "confidence": 0.9592,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     193,
+     388,
+     260,
+     455
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     560,
+     106,
+     665,
+     212
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     772,
+     158,
+     866,
+     320
+    ],
+    "confidence": 0.9601,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     282,
+     103,
+     462,
+     216
+    ],
+    "confidence": 0.9355,
+    "source": "model"
+   },
+   {
+    "class_name": "document",
+    "bbox": [
+     363,
+     288,
+     531,
+     492
+    ],
+    "confidence": 0.9634,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     51,
+     108,
+     240,
+     235
+    ],
+    "confidence": 0.9576,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     194,
+     387,
+     261,
+     454
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     560,
+     103,
+     667,
+     211
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     773,
+     153,
+     866,
+     319
+    ],
+    "confidence": 0.959,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     283,
+     101,
+     462,
+     215
+    ],
+    "confidence": 0.9491,
+    "source": "model"
+   },
+   {
+    "class_name": "document",
+    "bbox": [
+     365,
+     282,
+     532,
+     484
+    ],
+    "confidence": 0.9699,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     55,
+     107,
+     242,
+     228
+    ],
+    "confidence": 0.9582,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     195,
+     386,
+     262,
+     453
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     563,
+     100,
+     668,
+     206
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     773,
+     150,
+     868,
+     318
+    ],
+    "confidence": 0.9601,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     286,
+     97,
+     463,
+     209
+    ],
+    "confidence": 0.9621,
+    "source": "model"
+   },
+   {
+    "class_name": "document",
+    "bbox": [
+     365,
+     279,
+     532,
+     484
+    ],
+    "confidence": 0.9789,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     55,
+     103,
+     243,
+     228
+    ],
+    "confidence": 0.9508,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     196,
+     385,
+     263,
+     452
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     563,
+     97,
+     669,
+     205
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     771,
+     147,
+     868,
+     311
+    ],
+    "confidence": 0.9076,
+    "source": "model"
+   }
+  ]
+ ],
+ "all/mixed_qr-2": [
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     298,
+     103,
+     487,
+     222
+    ],
+    "confidence": 0.9137,
+    "source": "model"
+   },
+   {
+    "class_name": "document",
+    "bbox": [
+     387,
+     286,
+     562,
+     505
+    ],
+    "confidence": 0.9845,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     67,
+     109,
+     266,
+     235
+    ],
+    "confidence": 0.9459,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     195,
+     392,
+     281,
+     478
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     581,
+     106,
+     692,
+     217
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     794,
+     152,
+     892,
+     328
+    ],
+    "confidence": 0.9179,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     298,
+     101,
+     490,
+     222
+    ],
+    "confidence": 0.9241,
+    "source": "model"
+   },
+   {
+    "class_name": "document",
+    "bbox": [
+     387,
+     286,
+     562,
+     505
+    ],
+    "confidence": 0.9828,
+    "source": "model"
+   },
+   {
+    "class_name": "document",
+    "bbox": [
+     795,
+     157,
+     893,
+     328
+    ],
+    "confidence": 0.4259,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     66,
+     109,
+     269,
+     235
+    ],
+    "confidence": 0.9377,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     195,
+     391,
+     282,
+     478
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     581,
+     105,
+     694,
+     217
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     794,
+     152,
+     893,
+     328
+    ],
+    "confidence": 0.6416,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     299,
+     100,
+     492,
+     222
+    ],
+    "confidence": 0.9507,
+    "source": "model"
+   },
+   {
+    "class_name": "document",
+    "bbox": [
+     387,
+     281,
+     563,
+     504
+    ],
+    "confidence": 0.9831,
+    "source": "model"
+   },
+   {
+    "class_name": "document",
+    "bbox": [
+     795,
+     157,
+     893,
+     328
+    ],
+    "confidence": 0.4259,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     67,
+     106,
+     272,
+     235
+    ],
+    "confidence": 0.9283,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     195,
+     390,
+     283,
+     478
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     582,
+     102,
+     696,
+     216
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     795,
+     147,
+     895,
+     325
+    ],
+    "confidence": 0.932,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     304,
+     94,
+     495,
+     219
+    ],
+    "confidence": 0.9459,
+    "source": "model"
+   },
+   {
+    "class_name": "document",
+    "bbox": [
+     387,
+     279,
+     564,
+     494
+    ],
+    "confidence": 0.9823,
+    "source": "model"
+   },
+   {
+    "class_name": "document",
+    "bbox": [
+     795,
+     147,
+     897,
+     323
+    ],
+    "confidence": 0.6141,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     73,
+     104,
+     275,
+     237
+    ],
+    "confidence": 0.9363,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     196,
+     389,
+     284,
+     477
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     583,
+     99,
+     697,
+     215
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     795,
+     147,
+     895,
+     325
+    ],
+    "confidence": 0.932,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     304,
+     91,
+     497,
+     219
+    ],
+    "confidence": 0.9534,
+    "source": "model"
+   },
+   {
+    "class_name": "document",
+    "bbox": [
+     386,
+     275,
+     564,
+     494
+    ],
+    "confidence": 0.969,
+    "source": "model"
+   },
+   {
+    "class_name": "document",
+    "bbox": [
+     795,
+     147,
+     897,
+     323
+    ],
+    "confidence": 0.6141,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     73,
+     103,
+     275,
+     237
+    ],
+    "confidence": 0.9532,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     197,
+     388,
+     285,
+     476
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     585,
+     96,
+     698,
+     209
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     795,
+     144,
+     897,
+     319
+    ],
+    "confidence": 0.9548,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     304,
+     91,
+     497,
+     218
+    ],
+    "confidence": 0.9435,
+    "source": "model"
+   },
+   {
+    "class_name": "document",
+    "bbox": [
+     385,
+     271,
+     564,
+     494
+    ],
+    "confidence": 0.9745,
+    "source": "model"
+   },
+   {
+    "class_name": "document",
+    "bbox": [
+     795,
+     140,
+     899,
+     316
+    ],
+    "confidence": 0.3558,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     73,
+     102,
+     275,
+     237
+    ],
+    "confidence": 0.9593,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     198,
+     387,
+     286,
+     475
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     585,
+     94,
+     698,
+     208
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     795,
+     140,
+     898,
+     319
+    ],
+    "confidence": 0.6213,
+    "source": "model"
+   }
+  ]
+ ],
+ "all/negative-1": [
+  [],
+  [],
+  [],
+  [],
+  [],
+  []
+ ],
+ "all/negative-2": [
+  [],
+  [],
+  [],
+  [],
+  [],
+  []
+ ],
+ "cards/clean-1": [
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     281,
+     106,
+     453,
+     217
+    ],
+    "confidence": 0.8978,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     50,
+     114,
+     234,
+     234
+    ],
+    "confidence": 0.9537,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     281,
+     103,
+     457,
+     217
+    ],
+    "confidence": 0.9107,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     50,
+     114,
+     238,
+     235
+    ],
+    "confidence": 0.9566,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     281,
+     103,
+     460,
+     217
+    ],
+    "confidence": 0.9368,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     50,
+     112,
+     238,
+     235
+    ],
+    "confidence": 0.9589,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     282,
+     103,
+     461,
+     216
+    ],
+    "confidence": 0.9339,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     51,
+     108,
+     240,
+     235
+    ],
+    "confidence": 0.9609,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     283,
+     101,
+     462,
+     215
+    ],
+    "confidence": 0.9479,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     55,
+     107,
+     242,
+     228
+    ],
+    "confidence": 0.9582,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     286,
+     97,
+     463,
+     209
+    ],
+    "confidence": 0.9616,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     55,
+     103,
+     243,
+     228
+    ],
+    "confidence": 0.9547,
+    "source": "model"
+   }
+  ]
+ ],
+ "cards/clean-2": [
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     298,
+     103,
+     487,
+     222
+    ],
+    "confidence": 0.9077,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     67,
+     109,
+     266,
+     235
+    ],
+    "confidence": 0.9522,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     298,
+     101,
+     490,
+     222
+    ],
+    "confidence": 0.9242,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     67,
+     109,
+     269,
+     235
+    ],
+    "confidence": 0.9478,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     299,
+     100,
+     492,
+     222
+    ],
+    "confidence": 0.9516,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     68,
+     106,
+     272,
+     235
+    ],
+    "confidence": 0.9371,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     304,
+     94,
+     495,
+     219
+    ],
+    "confidence": 0.9465,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     69,
+     103,
+     276,
+     235
+    ],
+    "confidence": 0.9425,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     304,
+     91,
+     497,
+     219
+    ],
+    "confidence": 0.9539,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     70,
+     102,
+     276,
+     234
+    ],
+    "confidence": 0.9543,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     304,
+     91,
+     497,
+     218
+    ],
+    "confidence": 0.9445,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     71,
+     102,
+     276,
+     235
+    ],
+    "confidence": 0.9593,
+    "source": "model"
+   }
+  ]
+ ],
+ "cards/oblique-1": [
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     271,
+     86,
+     464,
+     240
+    ],
+    "confidence": 0.9324,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     38,
+     88,
+     246,
+     258
+    ],
+    "confidence": 0.9413,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     271,
+     85,
+     466,
+     240
+    ],
+    "confidence": 0.941,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     38,
+     86,
+     247,
+     259
+    ],
+    "confidence": 0.937,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     272,
+     81,
+     470,
+     240
+    ],
+    "confidence": 0.9548,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     37,
+     85,
+     250,
+     259
+    ],
+    "confidence": 0.9287,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     272,
+     77,
+     470,
+     239
+    ],
+    "confidence": 0.9572,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     37,
+     84,
+     252,
+     258
+    ],
+    "confidence": 0.9324,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     273,
+     75,
+     471,
+     238
+    ],
+    "confidence": 0.9631,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     37,
+     84,
+     253,
+     257
+    ],
+    "confidence": 0.9275,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     273,
+     70,
+     472,
+     237
+    ],
+    "confidence": 0.9666,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     38,
+     82,
+     255,
+     257
+    ],
+    "confidence": 0.9215,
+    "source": "model"
+   }
+  ]
+ ],
+ "cards/oblique-2": [
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     288,
+     77,
+     499,
+     246
+    ],
+    "confidence": 0.9381,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     52,
+     83,
+     280,
+     263
+    ],
+    "confidence": 0.9547,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     288,
+     75,
+     500,
+     246
+    ],
+    "confidence": 0.9336,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     52,
+     82,
+     282,
+     265
+    ],
+    "confidence": 0.9499,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     289,
+     74,
+     502,
+     246
+    ],
+    "confidence": 0.9349,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     53,
+     80,
+     284,
+     266
+    ],
+    "confidence": 0.939,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     290,
+     70,
+     503,
+     245
+    ],
+    "confidence": 0.9371,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     54,
+     78,
+     285,
+     266
+    ],
+    "confidence": 0.9346,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     290,
+     65,
+     505,
+     244
+    ],
+    "confidence": 0.9513,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     55,
+     75,
+     287,
+     265
+    ],
+    "confidence": 0.924,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     290,
+     64,
+     506,
+     243
+    ],
+    "confidence": 0.9583,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     56,
+     75,
+     288,
+     264
+    ],
+    "confidence": 0.9145,
+    "source": "model"
+   }
+  ]
+ ],
+ "cards/low_light-1": [
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     281,
+     106,
+     454,
+     216
+    ],
+    "confidence": 0.9309,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     50,
+     115,
+     232,
+     233
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     281,
+     103,
+     458,
+     216
+    ],
+    "confidence": 0.9295,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     51,
+     114,
+     238,
+     234
+    ],
+    "confidence": 0.963,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     282,
+     103,
+     460,
+     216
+    ],
+    "confidence": 0.9485,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     52,
+     112,
+     240,
+     233
+    ],
+    "confidence": 0.9588,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     282,
+     103,
+     462,
+     215
+    ],
+    "confidence": 0.9484,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     53,
+     111,
+     241,
+     232
+    ],
+    "confidence": 0.9606,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     283,
+     100,
+     463,
+     214
+    ],
+    "confidence": 0.9628,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     53,
+     107,
+     242,
+     231
+    ],
+    "confidence": 0.9638,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     764,
+     148,
+     880,
+     317
+    ],
+    "confidence": 0.3544,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     286,
+     98,
+     464,
+     208
+    ],
+    "confidence": 0.9686,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     56,
+     103,
+     242,
+     225
+    ],
+    "confidence": 0.9597,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     764,
+     148,
+     880,
+     317
+    ],
+    "confidence": 0.3544,
+    "source": "model"
+   }
+  ]
+ ],
+ "cards/low_light-2": [
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     299,
+     103,
+     489,
+     222
+    ],
+    "confidence": 0.917,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     66,
+     110,
+     266,
+     235
+    ],
+    "confidence": 0.9429,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     299,
+     102,
+     490,
+     223
+    ],
+    "confidence": 0.9249,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     66,
+     109,
+     268,
+     235
+    ],
+    "confidence": 0.9405,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     300,
+     99,
+     493,
+     222
+    ],
+    "confidence": 0.9402,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     67,
+     107,
+     270,
+     235
+    ],
+    "confidence": 0.9298,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     301,
+     95,
+     495,
+     221
+    ],
+    "confidence": 0.9392,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     68,
+     103,
+     275,
+     234
+    ],
+    "confidence": 0.9564,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     716,
+     105,
+     960,
+     369
+    ],
+    "confidence": 0.5673,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     302,
+     92,
+     497,
+     220
+    ],
+    "confidence": 0.9514,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     69,
+     102,
+     276,
+     234
+    ],
+    "confidence": 0.9574,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     716,
+     105,
+     960,
+     369
+    ],
+    "confidence": 0.5673,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     306,
+     91,
+     497,
+     212
+    ],
+    "confidence": 0.9395,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     75,
+     102,
+     275,
+     234
+    ],
+    "confidence": 0.9602,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     742,
+     112,
+     948,
+     349
+    ],
+    "confidence": 0.8512,
+    "source": "model"
+   }
+  ]
+ ],
+ "cards/glare-1": [
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     281,
+     109,
+     451,
+     217
+    ],
+    "confidence": 0.7297,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     50,
+     114,
+     234,
+     234
+    ],
+    "confidence": 0.9511,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     282,
+     103,
+     456,
+     216
+    ],
+    "confidence": 0.8222,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     50,
+     114,
+     238,
+     235
+    ],
+    "confidence": 0.9551,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     282,
+     103,
+     459,
+     216
+    ],
+    "confidence": 0.9242,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     50,
+     112,
+     238,
+     235
+    ],
+    "confidence": 0.9592,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     283,
+     103,
+     462,
+     216
+    ],
+    "confidence": 0.9148,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     51,
+     108,
+     240,
+     235
+    ],
+    "confidence": 0.9597,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     283,
+     98,
+     463,
+     215
+    ],
+    "confidence": 0.9376,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     55,
+     107,
+     242,
+     228
+    ],
+    "confidence": 0.9583,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     286,
+     94,
+     463,
+     209
+    ],
+    "confidence": 0.9496,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     55,
+     103,
+     243,
+     228
+    ],
+    "confidence": 0.9542,
+    "source": "model"
+   }
+  ]
+ ],
+ "cards/glare-2": [
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     299,
+     102,
+     487,
+     223
+    ],
+    "confidence": 0.6472,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     67,
+     109,
+     265,
+     235
+    ],
+    "confidence": 0.9466,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     298,
+     101,
+     489,
+     223
+    ],
+    "confidence": 0.7455,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     67,
+     109,
+     268,
+     235
+    ],
+    "confidence": 0.9431,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     299,
+     100,
+     492,
+     222
+    ],
+    "confidence": 0.6908,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     68,
+     106,
+     271,
+     235
+    ],
+    "confidence": 0.9225,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     304,
+     94,
+     495,
+     218
+    ],
+    "confidence": 0.6892,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     69,
+     103,
+     276,
+     235
+    ],
+    "confidence": 0.9403,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     304,
+     92,
+     497,
+     218
+    ],
+    "confidence": 0.4885,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     70,
+     103,
+     276,
+     235
+    ],
+    "confidence": 0.9536,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     305,
+     91,
+     497,
+     217
+    ],
+    "confidence": 0.4374,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     304,
+     91,
+     497,
+     217
+    ],
+    "confidence": 0.768,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     71,
+     102,
+     276,
+     235
+    ],
+    "confidence": 0.9611,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     305,
+     91,
+     497,
+     217
+    ],
+    "confidence": 0.4374,
+    "source": "model"
+   }
+  ]
+ ],
+ "cards/motion-1": [
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     280,
+     106,
+     454,
+     217
+    ],
+    "confidence": 0.8639,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     48,
+     115,
+     235,
+     233
+    ],
+    "confidence": 0.9433,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     280,
+     104,
+     457,
+     217
+    ],
+    "confidence": 0.8818,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     48,
+     114,
+     237,
+     233
+    ],
+    "confidence": 0.9534,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     281,
+     103,
+     460,
+     217
+    ],
+    "confidence": 0.9206,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     49,
+     114,
+     240,
+     233
+    ],
+    "confidence": 0.9606,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     282,
+     102,
+     462,
+     216
+    ],
+    "confidence": 0.9338,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     50,
+     112,
+     240,
+     233
+    ],
+    "confidence": 0.9611,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     286,
+     96,
+     462,
+     213
+    ],
+    "confidence": 0.9504,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     51,
+     107,
+     242,
+     232
+    ],
+    "confidence": 0.965,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     286,
+     96,
+     463,
+     212
+    ],
+    "confidence": 0.9455,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     52,
+     102,
+     243,
+     231
+    ],
+    "confidence": 0.9606,
+    "source": "model"
+   }
+  ]
+ ],
+ "cards/motion-2": [
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     298,
+     102,
+     487,
+     222
+    ],
+    "confidence": 0.8351,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     68,
+     111,
+     265,
+     234
+    ],
+    "confidence": 0.8926,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     298,
+     101,
+     488,
+     223
+    ],
+    "confidence": 0.9072,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     67,
+     109,
+     270,
+     236
+    ],
+    "confidence": 0.92,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     299,
+     96,
+     491,
+     223
+    ],
+    "confidence": 0.9426,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     68,
+     108,
+     272,
+     237
+    ],
+    "confidence": 0.9413,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     305,
+     93,
+     494,
+     218
+    ],
+    "confidence": 0.9271,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     71,
+     102,
+     275,
+     234
+    ],
+    "confidence": 0.9399,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     305,
+     92,
+     495,
+     218
+    ],
+    "confidence": 0.9316,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     71,
+     102,
+     276,
+     236
+    ],
+    "confidence": 0.945,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     305,
+     91,
+     497,
+     217
+    ],
+    "confidence": 0.9411,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     71,
+     101,
+     277,
+     235
+    ],
+    "confidence": 0.9479,
+    "source": "model"
+   }
+  ]
+ ],
+ "cards/small-1": [
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     324,
+     132,
+     414,
+     190
+    ],
+    "confidence": 0.8375,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     94,
+     142,
+     190,
+     205
+    ],
+    "confidence": 0.4255,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     325,
+     132,
+     415,
+     190
+    ],
+    "confidence": 0.8947,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     94,
+     141,
+     191,
+     205
+    ],
+    "confidence": 0.3543,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     326,
+     131,
+     416,
+     190
+    ],
+    "confidence": 0.8357,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     94,
+     144,
+     192,
+     200
+    ],
+    "confidence": 0.5408,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     330,
+     129,
+     417,
+     188
+    ],
+    "confidence": 0.922,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     102,
+     140,
+     195,
+     202
+    ],
+    "confidence": 0.388,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     328,
+     126,
+     420,
+     181
+    ],
+    "confidence": 0.8454,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     101,
+     138,
+     197,
+     202
+    ],
+    "confidence": 0.7132,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     328,
+     124,
+     420,
+     181
+    ],
+    "confidence": 0.8422,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     102,
+     135,
+     196,
+     198
+    ],
+    "confidence": 0.9622,
+    "source": "model"
+   }
+  ]
+ ],
+ "cards/small-2": [
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     351,
+     131,
+     440,
+     192
+    ],
+    "confidence": 0.8493,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     123,
+     144,
+     215,
+     206
+    ],
+    "confidence": 0.787,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     350,
+     131,
+     442,
+     192
+    ],
+    "confidence": 0.8743,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     123,
+     142,
+     217,
+     206
+    ],
+    "confidence": 0.8806,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     350,
+     131,
+     444,
+     191
+    ],
+    "confidence": 0.8454,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     125,
+     141,
+     218,
+     202
+    ],
+    "confidence": 0.9477,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     350,
+     130,
+     444,
+     190
+    ],
+    "confidence": 0.8751,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     125,
+     141,
+     221,
+     203
+    ],
+    "confidence": 0.928,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     355,
+     127,
+     446,
+     181
+    ],
+    "confidence": 0.8892,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     126,
+     138,
+     224,
+     202
+    ],
+    "confidence": 0.8147,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     355,
+     125,
+     446,
+     181
+    ],
+    "confidence": 0.8823,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     129,
+     136,
+     226,
+     198
+    ],
+    "confidence": 0.9444,
+    "source": "model"
+   }
+  ]
+ ],
+ "cards/mixed_qr-1": [
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     281,
+     106,
+     454,
+     217
+    ],
+    "confidence": 0.8982,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     51,
+     114,
+     234,
+     234
+    ],
+    "confidence": 0.9544,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     281,
+     103,
+     457,
+     217
+    ],
+    "confidence": 0.9116,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     50,
+     114,
+     238,
+     235
+    ],
+    "confidence": 0.9592,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     281,
+     103,
+     460,
+     217
+    ],
+    "confidence": 0.9357,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     50,
+     112,
+     238,
+     235
+    ],
+    "confidence": 0.9592,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     282,
+     103,
+     462,
+     216
+    ],
+    "confidence": 0.9355,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     51,
+     108,
+     240,
+     235
+    ],
+    "confidence": 0.9576,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     283,
+     101,
+     462,
+     215
+    ],
+    "confidence": 0.9491,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     55,
+     107,
+     242,
+     228
+    ],
+    "confidence": 0.9582,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     286,
+     97,
+     463,
+     209
+    ],
+    "confidence": 0.9621,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     55,
+     103,
+     243,
+     228
+    ],
+    "confidence": 0.9508,
+    "source": "model"
+   }
+  ]
+ ],
+ "cards/mixed_qr-2": [
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     298,
+     103,
+     487,
+     222
+    ],
+    "confidence": 0.9137,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     67,
+     109,
+     266,
+     235
+    ],
+    "confidence": 0.9459,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     298,
+     101,
+     490,
+     222
+    ],
+    "confidence": 0.9241,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     66,
+     109,
+     269,
+     235
+    ],
+    "confidence": 0.9377,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     299,
+     100,
+     492,
+     222
+    ],
+    "confidence": 0.9507,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     67,
+     106,
+     272,
+     235
+    ],
+    "confidence": 0.9283,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     304,
+     94,
+     495,
+     219
+    ],
+    "confidence": 0.9459,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     73,
+     104,
+     275,
+     237
+    ],
+    "confidence": 0.9363,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     304,
+     91,
+     497,
+     219
+    ],
+    "confidence": 0.9534,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     73,
+     103,
+     275,
+     237
+    ],
+    "confidence": 0.9532,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "credit_card",
+    "bbox": [
+     304,
+     91,
+     497,
+     218
+    ],
+    "confidence": 0.9435,
+    "source": "model"
+   },
+   {
+    "class_name": "id_card",
+    "bbox": [
+     73,
+     102,
+     275,
+     237
+    ],
+    "confidence": 0.9593,
+    "source": "model"
+   }
+  ]
+ ],
+ "cards/negative-1": [
+  [],
+  [],
+  [],
+  [],
+  [],
+  []
+ ],
+ "cards/negative-2": [
+  [],
+  [],
+  [],
+  [],
+  [],
+  []
+ ],
+ "documents_qr/clean-1": [
+  [
+   {
+    "class_name": "document",
+    "bbox": [
+     363,
+     295,
+     527,
+     493
+    ],
+    "confidence": 0.9655,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     560,
+     111,
+     661,
+     212
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     772,
+     161,
+     866,
+     325
+    ],
+    "confidence": 0.9534,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "document",
+    "bbox": [
+     363,
+     290,
+     528,
+     493
+    ],
+    "confidence": 0.9645,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     560,
+     108,
+     664,
+     212
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     772,
+     158,
+     866,
+     325
+    ],
+    "confidence": 0.9696,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "document",
+    "bbox": [
+     363,
+     289,
+     530,
+     493
+    ],
+    "confidence": 0.9596,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     560,
+     106,
+     665,
+     212
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     772,
+     158,
+     866,
+     320
+    ],
+    "confidence": 0.9603,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "document",
+    "bbox": [
+     363,
+     288,
+     531,
+     492
+    ],
+    "confidence": 0.966,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     560,
+     103,
+     667,
+     211
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     773,
+     153,
+     866,
+     319
+    ],
+    "confidence": 0.9588,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "document",
+    "bbox": [
+     365,
+     282,
+     532,
+     484
+    ],
+    "confidence": 0.97,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     563,
+     100,
+     668,
+     206
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     773,
+     150,
+     868,
+     318
+    ],
+    "confidence": 0.9602,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "document",
+    "bbox": [
+     365,
+     279,
+     532,
+     483
+    ],
+    "confidence": 0.9778,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     563,
+     97,
+     669,
+     205
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     771,
+     147,
+     868,
+     311
+    ],
+    "confidence": 0.9078,
+    "source": "model"
+   }
+  ]
+ ],
+ "documents_qr/clean-2": [
+  [
+   {
+    "class_name": "document",
+    "bbox": [
+     387,
+     286,
+     562,
+     505
+    ],
+    "confidence": 0.9847,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     581,
+     106,
+     692,
+     217
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     794,
+     152,
+     892,
+     328
+    ],
+    "confidence": 0.9179,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "document",
+    "bbox": [
+     387,
+     286,
+     562,
+     505
+    ],
+    "confidence": 0.9826,
+    "source": "model"
+   },
+   {
+    "class_name": "document",
+    "bbox": [
+     795,
+     157,
+     893,
+     328
+    ],
+    "confidence": 0.4211,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     581,
+     105,
+     694,
+     217
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     794,
+     152,
+     893,
+     328
+    ],
+    "confidence": 0.6461,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "document",
+    "bbox": [
+     387,
+     281,
+     563,
+     504
+    ],
+    "confidence": 0.983,
+    "source": "model"
+   },
+   {
+    "class_name": "document",
+    "bbox": [
+     795,
+     157,
+     893,
+     328
+    ],
+    "confidence": 0.4211,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     582,
+     102,
+     696,
+     216
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     795,
+     147,
+     895,
+     325
+    ],
+    "confidence": 0.9315,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "document",
+    "bbox": [
+     387,
+     279,
+     564,
+     494
+    ],
+    "confidence": 0.9816,
+    "source": "model"
+   },
+   {
+    "class_name": "document",
+    "bbox": [
+     795,
+     147,
+     897,
+     323
+    ],
+    "confidence": 0.6055,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     583,
+     99,
+     697,
+     215
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     795,
+     147,
+     895,
+     325
+    ],
+    "confidence": 0.9315,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "document",
+    "bbox": [
+     386,
+     276,
+     564,
+     493
+    ],
+    "confidence": 0.9691,
+    "source": "model"
+   },
+   {
+    "class_name": "document",
+    "bbox": [
+     795,
+     147,
+     897,
+     323
+    ],
+    "confidence": 0.6055,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     585,
+     96,
+     698,
+     209
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     795,
+     144,
+     897,
+     319
+    ],
+    "confidence": 0.9544,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "document",
+    "bbox": [
+     385,
+     271,
+     564,
+     493
+    ],
+    "confidence": 0.9756,
+    "source": "model"
+   },
+   {
+    "class_name": "document",
+    "bbox": [
+     795,
+     140,
+     899,
+     316
+    ],
+    "confidence": 0.3556,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     585,
+     94,
+     698,
+     208
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     795,
+     140,
+     898,
+     319
+    ],
+    "confidence": 0.6234,
+    "source": "model"
+   }
+  ]
+ ],
+ "documents_qr/oblique-1": [
+  [
+   {
+    "class_name": "document",
+    "bbox": [
+     336,
+     278,
+     553,
+     517
+    ],
+    "confidence": 0.9649,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     546,
+     97,
+     675,
+     226
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     750,
+     153,
+     885,
+     337
+    ],
+    "confidence": 0.9594,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "document",
+    "bbox": [
+     335,
+     275,
+     556,
+     516
+    ],
+    "confidence": 0.968,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     546,
+     96,
+     677,
+     226
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     750,
+     150,
+     886,
+     337
+    ],
+    "confidence": 0.9558,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "document",
+    "bbox": [
+     335,
+     272,
+     556,
+     515
+    ],
+    "confidence": 0.9657,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     547,
+     93,
+     679,
+     225
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     750,
+     149,
+     887,
+     336
+    ],
+    "confidence": 0.9468,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "document",
+    "bbox": [
+     335,
+     271,
+     556,
+     514
+    ],
+    "confidence": 0.9655,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     548,
+     89,
+     680,
+     224
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     750,
+     143,
+     888,
+     335
+    ],
+    "confidence": 0.9454,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "document",
+    "bbox": [
+     335,
+     266,
+     557,
+     512
+    ],
+    "confidence": 0.9559,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     548,
+     87,
+     682,
+     223
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     749,
+     139,
+     892,
+     327
+    ],
+    "confidence": 0.9247,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "document",
+    "bbox": [
+     333,
+     261,
+     556,
+     503
+    ],
+    "confidence": 0.9507,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     549,
+     84,
+     682,
+     217
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     748,
+     138,
+     891,
+     319
+    ],
+    "confidence": 0.8896,
+    "source": "model"
+   }
+  ]
+ ],
+ "documents_qr/oblique-2": [
+  [
+   {
+    "class_name": "document",
+    "bbox": [
+     358,
+     270,
+     588,
+     526
+    ],
+    "confidence": 0.9758,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     567,
+     92,
+     706,
+     231
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     767,
+     144,
+     916,
+     344
+    ],
+    "confidence": 0.946,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "document",
+    "bbox": [
+     358,
+     265,
+     589,
+     526
+    ],
+    "confidence": 0.9734,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     567,
+     90,
+     708,
+     231
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     767,
+     141,
+     918,
+     343
+    ],
+    "confidence": 0.9359,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "document",
+    "bbox": [
+     358,
+     260,
+     592,
+     525
+    ],
+    "confidence": 0.9677,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     567,
+     88,
+     709,
+     231
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     767,
+     139,
+     919,
+     342
+    ],
+    "confidence": 0.9274,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "document",
+    "bbox": [
+     358,
+     258,
+     593,
+     524
+    ],
+    "confidence": 0.9632,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     568,
+     85,
+     712,
+     230
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     768,
+     137,
+     920,
+     341
+    ],
+    "confidence": 0.9265,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "document",
+    "bbox": [
+     354,
+     252,
+     593,
+     522
+    ],
+    "confidence": 0.9622,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     568,
+     82,
+     713,
+     229
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     768,
+     134,
+     922,
+     340
+    ],
+    "confidence": 0.9411,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "document",
+    "bbox": [
+     351,
+     249,
+     592,
+     513
+    ],
+    "confidence": 0.962,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     571,
+     79,
+     713,
+     221
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     769,
+     130,
+     921,
+     332
+    ],
+    "confidence": 0.9526,
+    "source": "model"
+   }
+  ]
+ ],
+ "documents_qr/low_light-1": [
+  [
+   {
+    "class_name": "document",
+    "bbox": [
+     364,
+     295,
+     527,
+     493
+    ],
+    "confidence": 0.964,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     560,
+     111,
+     661,
+     212
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     771,
+     162,
+     865,
+     326
+    ],
+    "confidence": 0.9175,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "document",
+    "bbox": [
+     363,
+     291,
+     529,
+     493
+    ],
+    "confidence": 0.9697,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     560,
+     108,
+     664,
+     212
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     771,
+     159,
+     866,
+     326
+    ],
+    "confidence": 0.9586,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "document",
+    "bbox": [
+     364,
+     289,
+     530,
+     492
+    ],
+    "confidence": 0.9631,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     560,
+     106,
+     666,
+     212
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     771,
+     157,
+     867,
+     320
+    ],
+    "confidence": 0.8738,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "document",
+    "bbox": [
+     364,
+     287,
+     531,
+     491
+    ],
+    "confidence": 0.9599,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     560,
+     103,
+     667,
+     211
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     770,
+     154,
+     867,
+     320
+    ],
+    "confidence": 0.7728,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "document",
+    "bbox": [
+     364,
+     283,
+     532,
+     490
+    ],
+    "confidence": 0.97,
+    "source": "model"
+   },
+   {
+    "class_name": "document",
+    "bbox": [
+     772,
+     152,
+     868,
+     314
+    ],
+    "confidence": 0.4281,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     563,
+     100,
+     668,
+     206
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     771,
+     151,
+     869,
+     314
+    ],
+    "confidence": 0.6175,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "document",
+    "bbox": [
+     365,
+     279,
+     532,
+     480
+    ],
+    "confidence": 0.9727,
+    "source": "model"
+   },
+   {
+    "class_name": "document",
+    "bbox": [
+     771,
+     147,
+     869,
+     310
+    ],
+    "confidence": 0.7432,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     563,
+     97,
+     669,
+     205
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     771,
+     151,
+     869,
+     314
+    ],
+    "confidence": 0.6175,
+    "source": "model"
+   }
+  ]
+ ],
+ "documents_qr/low_light-2": [
+  [
+   {
+    "class_name": "document",
+    "bbox": [
+     387,
+     287,
+     562,
+     503
+    ],
+    "confidence": 0.9814,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     581,
+     107,
+     692,
+     217
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     795,
+     152,
+     892,
+     328
+    ],
+    "confidence": 0.9331,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "document",
+    "bbox": [
+     387,
+     286,
+     562,
+     503
+    ],
+    "confidence": 0.9798,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     581,
+     105,
+     693,
+     217
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     795,
+     152,
+     893,
+     328
+    ],
+    "confidence": 0.9057,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "document",
+    "bbox": [
+     387,
+     282,
+     563,
+     502
+    ],
+    "confidence": 0.981,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     582,
+     102,
+     695,
+     216
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     795,
+     148,
+     895,
+     327
+    ],
+    "confidence": 0.9467,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "document",
+    "bbox": [
+     387,
+     279,
+     564,
+     491
+    ],
+    "confidence": 0.9816,
+    "source": "model"
+   },
+   {
+    "class_name": "document",
+    "bbox": [
+     796,
+     148,
+     897,
+     324
+    ],
+    "confidence": 0.6972,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     582,
+     99,
+     697,
+     215
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     795,
+     148,
+     895,
+     327
+    ],
+    "confidence": 0.9467,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "document",
+    "bbox": [
+     387,
+     276,
+     565,
+     491
+    ],
+    "confidence": 0.9677,
+    "source": "model"
+   },
+   {
+    "class_name": "document",
+    "bbox": [
+     796,
+     148,
+     897,
+     324
+    ],
+    "confidence": 0.6972,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     585,
+     96,
+     698,
+     209
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     796,
+     144,
+     897,
+     320
+    ],
+    "confidence": 0.9559,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "document",
+    "bbox": [
+     386,
+     272,
+     565,
+     491
+    ],
+    "confidence": 0.9729,
+    "source": "model"
+   },
+   {
+    "class_name": "document",
+    "bbox": [
+     795,
+     140,
+     898,
+     317
+    ],
+    "confidence": 0.7091,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     585,
+     94,
+     698,
+     209
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     796,
+     144,
+     897,
+     320
+    ],
+    "confidence": 0.9559,
+    "source": "model"
+   }
+  ]
+ ],
+ "documents_qr/glare-1": [
+  [
+   {
+    "class_name": "document",
+    "bbox": [
+     363,
+     295,
+     527,
+     493
+    ],
+    "confidence": 0.9634,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     560,
+     111,
+     661,
+     212
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     771,
+     162,
+     865,
+     325
+    ],
+    "confidence": 0.9532,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "document",
+    "bbox": [
+     363,
+     290,
+     528,
+     493
+    ],
+    "confidence": 0.9635,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     560,
+     108,
+     664,
+     212
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     771,
+     158,
+     866,
+     325
+    ],
+    "confidence": 0.9692,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "document",
+    "bbox": [
+     363,
+     289,
+     530,
+     493
+    ],
+    "confidence": 0.958,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     560,
+     106,
+     665,
+     212
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     772,
+     158,
+     866,
+     320
+    ],
+    "confidence": 0.9597,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "document",
+    "bbox": [
+     363,
+     288,
+     531,
+     492
+    ],
+    "confidence": 0.9657,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     560,
+     103,
+     667,
+     211
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     773,
+     153,
+     866,
+     319
+    ],
+    "confidence": 0.9582,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "document",
+    "bbox": [
+     365,
+     281,
+     532,
+     484
+    ],
+    "confidence": 0.9704,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     563,
+     100,
+     668,
+     206
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     773,
+     150,
+     868,
+     318
+    ],
+    "confidence": 0.9597,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "document",
+    "bbox": [
+     365,
+     279,
+     532,
+     483
+    ],
+    "confidence": 0.978,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     563,
+     97,
+     669,
+     205
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     771,
+     147,
+     868,
+     311
+    ],
+    "confidence": 0.9091,
+    "source": "model"
+   }
+  ]
+ ],
+ "documents_qr/glare-2": [
+  [
+   {
+    "class_name": "document",
+    "bbox": [
+     387,
+     286,
+     562,
+     505
+    ],
+    "confidence": 0.9836,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     581,
+     106,
+     692,
+     217
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     794,
+     151,
+     892,
+     328
+    ],
+    "confidence": 0.92,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "document",
+    "bbox": [
+     387,
+     286,
+     562,
+     505
+    ],
+    "confidence": 0.9812,
+    "source": "model"
+   },
+   {
+    "class_name": "document",
+    "bbox": [
+     795,
+     157,
+     893,
+     328
+    ],
+    "confidence": 0.4052,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     581,
+     105,
+     694,
+     217
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     794,
+     151,
+     893,
+     328
+    ],
+    "confidence": 0.6585,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "document",
+    "bbox": [
+     387,
+     281,
+     563,
+     504
+    ],
+    "confidence": 0.9813,
+    "source": "model"
+   },
+   {
+    "class_name": "document",
+    "bbox": [
+     795,
+     157,
+     893,
+     328
+    ],
+    "confidence": 0.4052,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     582,
+     102,
+     696,
+     216
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     794,
+     147,
+     895,
+     327
+    ],
+    "confidence": 0.933,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "document",
+    "bbox": [
+     387,
+     279,
+     564,
+     494
+    ],
+    "confidence": 0.98,
+    "source": "model"
+   },
+   {
+    "class_name": "document",
+    "bbox": [
+     795,
+     147,
+     897,
+     323
+    ],
+    "confidence": 0.5715,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     583,
+     99,
+     697,
+     215
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     794,
+     147,
+     895,
+     327
+    ],
+    "confidence": 0.933,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "document",
+    "bbox": [
+     386,
+     275,
+     564,
+     494
+    ],
+    "confidence": 0.9698,
+    "source": "model"
+   },
+   {
+    "class_name": "document",
+    "bbox": [
+     795,
+     147,
+     897,
+     323
+    ],
+    "confidence": 0.5715,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     585,
+     96,
+     698,
+     209
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     795,
+     144,
+     897,
+     319
+    ],
+    "confidence": 0.9553,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "document",
+    "bbox": [
+     385,
+     272,
+     564,
+     494
+    ],
+    "confidence": 0.9761,
+    "source": "model"
+   },
+   {
+    "class_name": "document",
+    "bbox": [
+     795,
+     147,
+     897,
+     323
+    ],
+    "confidence": 0.5715,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     585,
+     94,
+     698,
+     208
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     795,
+     140,
+     898,
+     319
+    ],
+    "confidence": 0.65,
+    "source": "model"
+   }
+  ]
+ ],
+ "documents_qr/motion-1": [
+  [
+   {
+    "class_name": "document",
+    "bbox": [
+     363,
+     295,
+     528,
+     492
+    ],
+    "confidence": 0.9743,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     560,
+     110,
+     661,
+     214
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     771,
+     162,
+     864,
+     325
+    ],
+    "confidence": 0.9642,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "document",
+    "bbox": [
+     363,
+     291,
+     529,
+     492
+    ],
+    "confidence": 0.964,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     560,
+     108,
+     663,
+     214
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     771,
+     160,
+     866,
+     325
+    ],
+    "confidence": 0.9701,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "document",
+    "bbox": [
+     363,
+     290,
+     532,
+     492
+    ],
+    "confidence": 0.957,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     560,
+     106,
+     666,
+     213
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     772,
+     157,
+     867,
+     319
+    ],
+    "confidence": 0.9707,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "document",
+    "bbox": [
+     363,
+     287,
+     532,
+     491
+    ],
+    "confidence": 0.9609,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     563,
+     103,
+     668,
+     208
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     771,
+     151,
+     868,
+     318
+    ],
+    "confidence": 0.9724,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "document",
+    "bbox": [
+     363,
+     280,
+     533,
+     490
+    ],
+    "confidence": 0.9714,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     563,
+     100,
+     668,
+     208
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     771,
+     149,
+     869,
+     317
+    ],
+    "confidence": 0.9739,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "document",
+    "bbox": [
+     364,
+     279,
+     533,
+     481
+    ],
+    "confidence": 0.9717,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     563,
+     97,
+     669,
+     207
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     771,
+     147,
+     869,
+     316
+    ],
+    "confidence": 0.9602,
+    "source": "model"
+   }
+  ]
+ ],
+ "documents_qr/motion-2": [
+  [
+   {
+    "class_name": "document",
+    "bbox": [
+     385,
+     287,
+     561,
+     506
+    ],
+    "confidence": 0.9833,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     582,
+     106,
+     692,
+     217
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     791,
+     153,
+     894,
+     333
+    ],
+    "confidence": 0.945,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "document",
+    "bbox": [
+     385,
+     285,
+     562,
+     506
+    ],
+    "confidence": 0.9834,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     582,
+     105,
+     694,
+     217
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     791,
+     152,
+     895,
+     332
+    ],
+    "confidence": 0.9393,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "document",
+    "bbox": [
+     384,
+     281,
+     563,
+     505
+    ],
+    "confidence": 0.9796,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     582,
+     102,
+     696,
+     216
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     792,
+     148,
+     896,
+     327
+    ],
+    "confidence": 0.9451,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "document",
+    "bbox": [
+     384,
+     280,
+     564,
+     494
+    ],
+    "confidence": 0.9793,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     583,
+     100,
+     698,
+     215
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     792,
+     147,
+     898,
+     327
+    ],
+    "confidence": 0.95,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "document",
+    "bbox": [
+     383,
+     276,
+     565,
+     494
+    ],
+    "confidence": 0.9742,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     585,
+     97,
+     698,
+     209
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     792,
+     143,
+     899,
+     326
+    ],
+    "confidence": 0.9634,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "document",
+    "bbox": [
+     383,
+     271,
+     565,
+     494
+    ],
+    "confidence": 0.9834,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     585,
+     94,
+     698,
+     209
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     793,
+     140,
+     899,
+     320
+    ],
+    "confidence": 0.9555,
+    "source": "model"
+   }
+  ]
+ ],
+ "documents_qr/small-1": [
+  [
+   {
+    "class_name": "document",
+    "bbox": [
+     405,
+     345,
+     488,
+     447
+    ],
+    "confidence": 0.8074,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     585,
+     136,
+     637,
+     188
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     794,
+     203,
+     841,
+     286
+    ],
+    "confidence": 0.592,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "document",
+    "bbox": [
+     405,
+     338,
+     490,
+     446
+    ],
+    "confidence": 0.7265,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     585,
+     134,
+     638,
+     188
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     793,
+     199,
+     844,
+     282
+    ],
+    "confidence": 0.9602,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "document",
+    "bbox": [
+     405,
+     334,
+     490,
+     439
+    ],
+    "confidence": 0.8757,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     587,
+     132,
+     640,
+     185
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     793,
+     197,
+     844,
+     282
+    ],
+    "confidence": 0.783,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "document",
+    "bbox": [
+     405,
+     332,
+     490,
+     439
+    ],
+    "confidence": 0.789,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     587,
+     129,
+     641,
+     184
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     793,
+     196,
+     846,
+     278
+    ],
+    "confidence": 0.8357,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "document",
+    "bbox": [
+     405,
+     330,
+     492,
+     438
+    ],
+    "confidence": 0.8616,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     589,
+     126,
+     642,
+     180
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     793,
+     191,
+     845,
+     273
+    ],
+    "confidence": 0.8174,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "document",
+    "bbox": [
+     405,
+     328,
+     491,
+     432
+    ],
+    "confidence": 0.878,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     589,
+     123,
+     643,
+     179
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     793,
+     188,
+     846,
+     272
+    ],
+    "confidence": 0.8586,
+    "source": "model"
+   }
+  ]
+ ],
+ "documents_qr/small-2": [
+  [
+   {
+    "class_name": "document",
+    "bbox": [
+     430,
+     347,
+     515,
+     447
+    ],
+    "confidence": 0.8886,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     611,
+     136,
+     663,
+     188
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     821,
+     203,
+     867,
+     284
+    ],
+    "confidence": 0.9455,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "document",
+    "bbox": [
+     429,
+     340,
+     518,
+     446
+    ],
+    "confidence": 0.912,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     611,
+     134,
+     664,
+     188
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     820,
+     199,
+     872,
+     282
+    ],
+    "confidence": 0.9578,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "document",
+    "bbox": [
+     431,
+     335,
+     517,
+     439
+    ],
+    "confidence": 0.9216,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     613,
+     132,
+     666,
+     185
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     824,
+     198,
+     874,
+     280
+    ],
+    "confidence": 0.805,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "document",
+    "bbox": [
+     431,
+     332,
+     518,
+     439
+    ],
+    "confidence": 0.9314,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     613,
+     129,
+     667,
+     184
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     823,
+     197,
+     874,
+     280
+    ],
+    "confidence": 0.9365,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "document",
+    "bbox": [
+     431,
+     330,
+     518,
+     438
+    ],
+    "confidence": 0.9361,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     615,
+     126,
+     668,
+     180
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     822,
+     191,
+     873,
+     274
+    ],
+    "confidence": 0.8744,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "document",
+    "bbox": [
+     432,
+     331,
+     520,
+     430
+    ],
+    "confidence": 0.9394,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     615,
+     123,
+     669,
+     179
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     822,
+     187,
+     874,
+     271
+    ],
+    "confidence": 0.9318,
+    "source": "model"
+   }
+  ]
+ ],
+ "documents_qr/mixed_qr-1": [
+  [
+   {
+    "class_name": "document",
+    "bbox": [
+     363,
+     295,
+     527,
+     493
+    ],
+    "confidence": 0.9628,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     193,
+     390,
+     258,
+     455
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     560,
+     111,
+     661,
+     212
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     772,
+     161,
+     866,
+     325
+    ],
+    "confidence": 0.9534,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "document",
+    "bbox": [
+     363,
+     290,
+     528,
+     493
+    ],
+    "confidence": 0.9613,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     193,
+     389,
+     259,
+     455
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     560,
+     108,
+     664,
+     212
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     772,
+     158,
+     866,
+     325
+    ],
+    "confidence": 0.9696,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "document",
+    "bbox": [
+     363,
+     289,
+     530,
+     493
+    ],
+    "confidence": 0.9574,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     193,
+     388,
+     260,
+     455
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     560,
+     106,
+     665,
+     212
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     772,
+     158,
+     866,
+     320
+    ],
+    "confidence": 0.9601,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "document",
+    "bbox": [
+     363,
+     288,
+     531,
+     492
+    ],
+    "confidence": 0.9634,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     194,
+     387,
+     261,
+     454
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     560,
+     103,
+     667,
+     211
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     773,
+     153,
+     866,
+     319
+    ],
+    "confidence": 0.959,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "document",
+    "bbox": [
+     365,
+     282,
+     532,
+     484
+    ],
+    "confidence": 0.9699,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     195,
+     386,
+     262,
+     453
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     563,
+     100,
+     668,
+     206
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     773,
+     150,
+     868,
+     318
+    ],
+    "confidence": 0.9601,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "document",
+    "bbox": [
+     365,
+     279,
+     532,
+     484
+    ],
+    "confidence": 0.9789,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     196,
+     385,
+     263,
+     452
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     563,
+     97,
+     669,
+     205
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     771,
+     147,
+     868,
+     311
+    ],
+    "confidence": 0.9076,
+    "source": "model"
+   }
+  ]
+ ],
+ "documents_qr/mixed_qr-2": [
+  [
+   {
+    "class_name": "document",
+    "bbox": [
+     387,
+     286,
+     562,
+     505
+    ],
+    "confidence": 0.9845,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     195,
+     392,
+     281,
+     478
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     581,
+     106,
+     692,
+     217
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     794,
+     152,
+     892,
+     328
+    ],
+    "confidence": 0.9179,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "document",
+    "bbox": [
+     387,
+     286,
+     562,
+     505
+    ],
+    "confidence": 0.9828,
+    "source": "model"
+   },
+   {
+    "class_name": "document",
+    "bbox": [
+     795,
+     157,
+     893,
+     328
+    ],
+    "confidence": 0.4259,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     195,
+     391,
+     282,
+     478
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     581,
+     105,
+     694,
+     217
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     794,
+     152,
+     893,
+     328
+    ],
+    "confidence": 0.6416,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "document",
+    "bbox": [
+     387,
+     281,
+     563,
+     504
+    ],
+    "confidence": 0.9831,
+    "source": "model"
+   },
+   {
+    "class_name": "document",
+    "bbox": [
+     795,
+     157,
+     893,
+     328
+    ],
+    "confidence": 0.4259,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     195,
+     390,
+     283,
+     478
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     582,
+     102,
+     696,
+     216
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     795,
+     147,
+     895,
+     325
+    ],
+    "confidence": 0.932,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "document",
+    "bbox": [
+     387,
+     279,
+     564,
+     494
+    ],
+    "confidence": 0.9823,
+    "source": "model"
+   },
+   {
+    "class_name": "document",
+    "bbox": [
+     795,
+     147,
+     897,
+     323
+    ],
+    "confidence": 0.6141,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     196,
+     389,
+     284,
+     477
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     583,
+     99,
+     697,
+     215
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     795,
+     147,
+     895,
+     325
+    ],
+    "confidence": 0.932,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "document",
+    "bbox": [
+     386,
+     275,
+     564,
+     494
+    ],
+    "confidence": 0.969,
+    "source": "model"
+   },
+   {
+    "class_name": "document",
+    "bbox": [
+     795,
+     147,
+     897,
+     323
+    ],
+    "confidence": 0.6141,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     197,
+     388,
+     285,
+     476
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     585,
+     96,
+     698,
+     209
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     795,
+     144,
+     897,
+     319
+    ],
+    "confidence": 0.9548,
+    "source": "model"
+   }
+  ],
+  [
+   {
+    "class_name": "document",
+    "bbox": [
+     385,
+     271,
+     564,
+     494
+    ],
+    "confidence": 0.9745,
+    "source": "model"
+   },
+   {
+    "class_name": "document",
+    "bbox": [
+     795,
+     140,
+     899,
+     316
+    ],
+    "confidence": 0.3558,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     198,
+     387,
+     286,
+     475
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "qr_code",
+    "bbox": [
+     585,
+     94,
+     698,
+     208
+    ],
+    "confidence": 0.96,
+    "source": "model"
+   },
+   {
+    "class_name": "receipt",
+    "bbox": [
+     795,
+     140,
+     898,
+     319
+    ],
+    "confidence": 0.6213,
+    "source": "model"
+   }
+  ]
+ ],
+ "documents_qr/negative-1": [
+  [],
+  [],
+  [],
+  [],
+  [],
+  []
+ ],
+ "documents_qr/negative-2": [
+  [],
+  [],
+  [],
+  [],
+  [],
+  []
+ ]
+}

@@ -6,6 +6,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 
+from privacy_shield.inference.detection.tuning import DetectorTuning
 from privacy_shield.inference.face_recognizer import FaceRecognizer
 from privacy_shield.inference.model_bundle import ModelManifest, sha256_file
 from privacy_shield.inference.object_detector import Detector
@@ -90,6 +91,7 @@ def build_pipeline(config: ConfigLoader) -> PrivacyPipeline:
         learned_confidence=config.get("model.learned_confidence"),
         learned_confidence_min_box_fraction=config.get("model.learned_confidence_min_box_fraction", 0.0),
         qr_backend=config.get("model.qr_backend", "zxing"),
+        tuning=DetectorTuning.from_mapping(config.get("model.tuning")),
     )
     face_model_dir = config.resolve_path("face_recognition.model_dir", "models")
     legacy_location = "configs/registered_face.npy"
