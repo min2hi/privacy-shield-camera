@@ -10,7 +10,7 @@ from collections.abc import Sequence
 from contextlib import nullcontext
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, cast
 
 import cv2
 import numpy as np
@@ -44,6 +44,11 @@ class FaceRecognizer:
     input_name: str
     embedding_dimension: int
     registered_embeddings: list[np.ndarray | None]
+    _last_input_size: tuple[int, int] | None = None
+    _aligned_pose_embeddings: dict[int, np.ndarray]
+    _enrollment_backup: tuple[list[np.ndarray | None], dict[int, np.ndarray]] | None = None
+    _gallery_cache_key: tuple[int, ...] | None = None
+    _gallery_cache: list[np.ndarray]
 
     def __init__(
         self,
@@ -207,7 +212,7 @@ class FaceRecognizer:
             self.detector.setInputSize((iw, ih))
             self._last_input_size = (iw, ih)
         _, detected = self.detector.detect(image)
-        return detected
+        return cast("np.ndarray | None", detected)
 
     @staticmethod
     def _unrotate_yunet_faces(
@@ -501,7 +506,7 @@ class FaceRecognizer:
             all_to_save = list(valid_embeddings) + [e for e in extra_crops if e is not None]
 
             payload = np.asarray(all_to_save, dtype=np.float32)
-            if payload.ndim != 2 or payload.shape[1] != self.embedding_dimension:
+            if payload.ndim != 2 or payload.shape[-1] != self.embedding_dimension:
                 return False
             if not np.isfinite(payload).all():
                 return False
@@ -513,7 +518,7 @@ class FaceRecognizer:
                 "model_sha256": sha256_file(self.model_path),
                 "created_at": datetime.now(UTC).isoformat(),
             }
-            committed_embeddings = [row.copy() for row in payload]
+            committed_embeddings: list[np.ndarray | None] = [np.asarray(row).copy() for row in payload]
             self.registered_face_path.parent.mkdir(parents=True, exist_ok=True)
             if not save_encrypted_array(payload, self.registered_face_path, metadata=metadata):
                 return False
@@ -530,8 +535,8 @@ class FaceRecognizer:
             return []
         with self._get_lock():
             self._gallery_cache_key = None
-            path = self.registered_face_path
-            if not path.is_file():
+            path: Path | None = self.registered_face_path
+            if not self.registered_face_path.is_file():
                 path = getattr(self, "legacy_template_path", None)
             if path is not None and path.is_file():
                 try:

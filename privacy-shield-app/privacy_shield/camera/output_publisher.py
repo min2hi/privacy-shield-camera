@@ -19,14 +19,14 @@ class OutputPublisher:
         self._interval = 1 / fps
         self._max_age = max_age
         self._condition = threading.Condition()
-        self._thread = None
+        self._thread: threading.Thread | None = None
         self._enabled = False
         self._shutdown = False
         self._revision = 0
         # Only the publisher writes this aligned shared value, under _condition.
         # The child reads it without a lock that could be held when it is killed.
         self._generation = multiprocessing.get_context("spawn").RawValue("Q", 0)
-        self._latest = None
+        self._latest: tuple[np.ndarray, float] | None = None
         self._cover_required = False
         self._urgent = False
         self._status = ("stopped", "")

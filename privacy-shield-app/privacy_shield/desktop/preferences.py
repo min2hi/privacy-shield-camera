@@ -21,7 +21,7 @@ class DesktopPreferences:
 
     def _number(self, key: str, default: int, maximum: int, minimum: int = 0) -> int:
         try:
-            value = int(self.settings.value(key, default))
+            value = int(self.settings.value(key, default))  # type: ignore[call-overload]
         except (TypeError, ValueError):
             return default
         return value if minimum <= value <= maximum else default
@@ -55,7 +55,7 @@ class DesktopPreferences:
 
     def load_horizontal_flip(self, identifier: str | int | None, default: bool = False) -> bool:
         if isinstance(identifier, str):
-            return self.settings.value(f"camera/flip_horizontal/{identifier}", default, type=bool)
+            return bool(self.settings.value(f"camera/flip_horizontal/{identifier}", default, type=bool))
         return False
 
     def save_horizontal_flip(self, identifier: str, enabled: bool):
@@ -82,7 +82,7 @@ class DesktopPreferences:
         if key is None:
             return None
         try:
-            value = json.loads(self.settings.value(key, "null", type=str))
+            value = json.loads(str(self.settings.value(key, "null", type=str)))
             if not isinstance(value, list):
                 return None
             left, top, right, bottom = map(float, value)

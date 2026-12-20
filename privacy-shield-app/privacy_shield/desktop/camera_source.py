@@ -133,5 +133,5 @@ class QtCameraSource(QObject):
             return
         self._stopped = True
         self.inbox.release()
-        self.session.setVideoSink(None)
+        self.session.setVideoSink(None)  # type: ignore[arg-type]  # Qt accepts nullptr to detach
         self.camera.stop()

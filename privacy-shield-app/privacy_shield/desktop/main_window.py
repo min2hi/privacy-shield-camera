@@ -385,7 +385,7 @@ class MainWindow(QMainWindow):
         return scroll_panel(contents)
 
     def _refresh_cameras(self, *, initial=False, demo=False):
-        raw_devices = [device for device in QMediaDevices.videoInputs() if bytes(device.id())]
+        raw_devices = [device for device in QMediaDevices.videoInputs() if bytes(device.id())]  # type: ignore[call-overload]
         ordered = sorted(raw_devices, key=is_virtual_camera_device)
         self._camera_devices = {camera_id(device): device for device in ordered}
         selected = self.camera_combo.currentData()

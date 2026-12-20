@@ -34,16 +34,16 @@ def estimate_motion_box(previous, current, bbox, frame_shape):
                                      qualityLevel=0.01, minDistance=3)
     if points is None or len(points) < 4:
         return None
-    points += np.float32([x1, y1])
+    points += np.array([x1, y1], dtype=np.float32)
     options = {"winSize": (21, 21), "maxLevel": 2}
-    shifted, forward, _ = cv2.calcOpticalFlowPyrLK(previous, current, points, None, **options)
+    shifted, forward, _ = cv2.calcOpticalFlowPyrLK(previous, current, points, None, **options)  # type: ignore[call-overload]
     if shifted is None or forward is None:
         return None
     valid = forward.reshape(-1).astype(bool) & np.isfinite(shifted.reshape(-1, 2)).all(axis=1)
     points, shifted = points[valid], shifted[valid]
     if len(points) < 4:
         return None
-    returned, backward, _ = cv2.calcOpticalFlowPyrLK(current, previous, shifted, None, **options)
+    returned, backward, _ = cv2.calcOpticalFlowPyrLK(current, previous, shifted, None, **options)  # type: ignore[call-overload]
     if returned is None or backward is None:
         return None
     error = np.linalg.norm((points - returned).reshape(-1, 2), axis=1)
@@ -57,8 +57,8 @@ def estimate_motion_box(previous, current, bbox, frame_shape):
         return None
     if not np.isfinite(transform).all() or not 0.5 <= np.linalg.norm(transform[:, 0]) <= 2.0:
         return None
-    corners = np.float32([[[left * sx, top * sy], [right * sx, top * sy],
-                           [right * sx, bottom * sy], [left * sx, bottom * sy]]])
+    corners = np.array([[[left * sx, top * sy], [right * sx, top * sy],
+                         [right * sx, bottom * sy], [left * sx, bottom * sy]]], dtype=np.float32)
     mapped = cv2.transform(corners, transform)[0]
     x1, y1 = max(0, floor(float(mapped[:, 0].min()) / sx)), max(0, floor(float(mapped[:, 1].min()) / sy))
     x2, y2 = min(width, ceil(float(mapped[:, 0].max()) / sx)), min(height, ceil(float(mapped[:, 1].max()) / sy))
@@ -134,8 +134,8 @@ class TemporalSmoothing:
         # Mỗi active_box là một dict: { 'class_name': ..., 'bbox': (x1, y1, x2, y2), 'ttl': ..., 'confidence': ... }
         self.active_boxes = []
         self.motion_tracking = motion_tracking
-        self._previous_gray = None
-        self._previous_shape = None
+        self._previous_gray: np.ndarray | None = None
+        self._previous_shape: tuple[int, ...] | None = None
 
     def reset(self) -> None:
         """Drop all tracks at session boundaries."""
@@ -202,7 +202,8 @@ class TemporalSmoothing:
                 active_box["source"] = new_detections[best_idx].get("source")
                 matched_new_indices.add(best_idx)
             elif (active_box["ttl"] > 0 and active_box["class_name"] in MOTION_CLASSES
-                  and previous_gray is not None and current_gray is not None and same_geometry):
+                  and previous_gray is not None and current_gray is not None and frame is not None
+                  and same_geometry):
                 predicted = estimate_motion_box(previous_gray, current_gray, active_box["bbox"], frame.shape)
                 if predicted is not None:
                     active_box["bbox"] = predicted

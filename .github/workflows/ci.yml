@@ -25,6 +25,9 @@ jobs:
       
       - name: Lint with ruff
         run: ruff check privacy-shield-app/ scripts/ tests/ --output-format=github
+
+      - name: Type-check the runtime package
+        run: python -m mypy privacy-shield-app/privacy_shield
       
       - name: Run tests with coverage
         env:
