@@ -7,14 +7,17 @@ AI project/
 ├── README.md
 ├── pyproject.toml                 # Thiết lập pytest, Ruff và mypy
 ├── requirements-win-x64-py312.lock # Phụ thuộc Windows đã khóa và có SHA-256
+├── requirements-training.txt      # Ultralytics/ONNX chỉ cho train và export (AGPL, không ship)
 ├── privacy-shield-app/
 │   ├── main.py                    # CLI và vòng đời QApplication
 │   ├── privacy_shield/
 │   │   ├── bootstrap.py           # Dựng pipeline với model cục bộ
+│   │   ├── contracts.py           # Kiểu dữ liệu chung: Detection, FrameMetrics, Protocol detector
 │   │   ├── logging_config.py
 │   │   ├── camera/                # Cảnh demo, phiên xử lý, luồng phát và tiến trình driver
-│   │   ├── desktop/               # Qt Multimedia, giao diện, preview, hồ sơ và enrollment
-│   │   ├── inference/             # Detector, định vị QR, face recognizer và manifest
+│   │   ├── desktop/               # Controller MainWindow, panels, presenter (không Qt), preview, enrollment
+│   │   ├── inference/             # Façade Detector, face recognizer, ONNX session và manifest
+│   │   │   └── detection/         # Stage: scene, semantic verifier, QR, document recovery + tuning
 │   │   ├── privacy/               # Pipeline, policy khuôn mặt, mask và smoothing
 │   │   └── storage/               # Config YAML và mã hóa mẫu sinh trắc học
 │   ├── configs/default.yaml
@@ -27,6 +30,7 @@ AI project/
 │   ├── benchmark_session.py       # Đo khung mới và màn che tại đầu nhận
 │   ├── evaluate_privacy_video.py   # Đánh giá độ che trên video có nhãn
 │   ├── export_onnx_model.py        # Xuất và xác minh bundle từ checkpoint đi kèm
+│   ├── record_golden_detections.py # Ghi/so golden output của pipeline (an toàn khi refactor)
 │   ├── train_privacy_detector.py  # Kiểm tra dataset và fine-tune offline
 │   ├── build_exe.py               # Tạo gói Windows ứng viên
 │   └── release_inventory.py       # Liệt kê file và SHA-256 của gói

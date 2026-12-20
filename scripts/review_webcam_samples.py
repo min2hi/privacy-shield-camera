@@ -35,8 +35,8 @@ def measure(manifest_path, config_path, modes, continuous=False):
             raw_boxes = []
             detect = pipeline.detector.detect
 
-            def observe(frame, selected_classes, detect=detect, raw_boxes=raw_boxes):
-                detections = detect(frame, selected_classes=selected_classes)
+            def observe(frame, selected_classes=None, detect=detect, raw_boxes=raw_boxes, **kwargs):
+                detections = detect(frame, selected_classes=selected_classes, **kwargs)
                 raw_boxes.extend((item["class_name"], item["bbox"]) for item in detections)
                 return detections
 

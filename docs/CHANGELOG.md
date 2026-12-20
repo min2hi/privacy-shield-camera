@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-20 - Hoàn thiện kiến trúc (branch `refactor/architecture-hardening`)
+
+- **Runtime chỉ dùng ONNX.** Ứng dụng không còn import Ultralytics/PyTorch; bản ONNX lệch checkpoint sẽ báo lỗi thay vì âm thầm nạp `.pt`. Phụ thuộc train tách sang `requirements-training.txt`. `THIRD_PARTY_NOTICES.txt` ghi rõ trọng số YOLOv8 thuộc AGPL-3.0 và chặn phân phối ngoài kiểm thử nội bộ cho tới khi có quyết định giấy phép.
+- **Detector tách thành stage** (`inference/detection/`): `SceneChangeMonitor`, `SemanticVerifier`, `QRStage`, `DocumentRecoveryStage`. Ngưỡng chuyển vào `DetectorTuning` có kiểm tra kiểu, ghi đè được qua `model.tuning`. Output giữ nguyên, xác nhận bằng golden fixture 48 kịch bản / 913 detection.
+- **Contract có kiểu** (`contracts.py`) cho `Detection`, `FrameMetrics`, `ObjectDetector`, `FaceDetector`. Pipeline truyền `excluded_zones` qua tham số thay vì sửa thuộc tính riêng của detector.
+- **Desktop**: `MainWindow` giữ vai trò controller; widget chuyển sang `panels.py`, logic hiển thị sang `presenter.py` (không phụ thuộc Qt, có unit test), hộp thoại tọa độ sang `zone_dialog.py`.
+- **CI**: mypy toàn package runtime (0 lỗi, trước đó 37), privacy quality gate chạy trên mọi push/PR thay vì chỉ khi gắn tag. Sửa công cụ đánh giá bọc `Detector.detect` không nhận tham số mới – lỗi khiến cổng trượt toàn bộ khung và nay được test `slow` canh giữ.
+
 ## 2026-11-25 - Bản thử nghiệm nội bộ 2.0.11
 
 - Nhận diện giấy tờ theo cạnh của hình chữ nhật xoay và chi tiết in bên trong. Với hóa đơn nhỏ, lấy mẫu từ khung gốc để giữ nét chữ. Quy tắc giấy tờ có hướng dẫn dùng vùng che cố định khi góc quay hoặc ánh sáng bất lợi.

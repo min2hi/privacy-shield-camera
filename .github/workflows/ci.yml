@@ -47,9 +47,8 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python privacy-shield-app/main.py --verify-demo
 
-      - name: Verify QR, card, paper and printed-field coverage for release
+      - name: Verify QR, card, paper and printed-field coverage (privacy quality gate)
         id: privacy_release
-        if: github.ref_type == 'tag' || github.event_name == 'workflow_dispatch'
         run: |
           python scripts/evaluate_privacy_video.py --generate datasets/ci-privacy --fixture-frames 16
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
