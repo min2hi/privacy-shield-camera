@@ -50,7 +50,6 @@ def test_phone_reference_adds_detections_only_when_requested(monkeypatch):
 
     detector = make_detector_with_fake_model()
     detector._name_to_id = {"cell phone": 0, "person": 1, "id_card": 2}
-    detector._phone_class_id = 67
     primary_calls = []
     phone_calls = []
 
@@ -68,7 +67,7 @@ def test_phone_reference_adds_detections_only_when_requested(monkeypatch):
         return [{"class_name": "cell phone", "confidence": 0.80, "bbox": (100, 110, 140, 170)}]
 
     monkeypatch.setattr(detector.model, "detect", predict)
-    detector.phone_model = SimpleNamespace(detect=detect_phone)
+    detector.phone_model = SimpleNamespace(names={67: "cell phone"}, detect=detect_phone)
     frame = np.zeros((240, 320, 3), dtype=np.uint8)
 
     result = detector.detect(frame, {"id_card", "cell phone"}, use_heuristics=False)

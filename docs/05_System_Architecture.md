@@ -35,7 +35,7 @@ Khi đăng ký mặt, UI gửi lệnh bắt đầu, chụp góc, lưu hoặc h�
 
 Benchmark trên cảnh tổng hợp dùng cùng factory và pipeline với desktop. Desktop dùng model có sẵn để suy luận tại máy.
 
-Bản Windows đóng gói chạy YOLOv8n trực tiếp qua ONNX Runtime trên CPU. Bootstrap đặt OpenCV dùng một luồng trước khi mở camera và ONNX Runtime dùng hai luồng theo mặc định. Khi chạy từ mã nguồn, bootstrap chỉ tự chọn bản xuất ONNX nếu manifest liên kết đúng SHA-256 của checkpoint đang cấu hình. Khi nạp model, runtime kiểm tra SHA-256 của file thực tế và xác minh các lớp khai báo. [ONNX Runtime threading](https://onnxruntime.ai/docs/performance/tune-performance/threading.html)
+Bản Windows đóng gói chạy YOLOv8n trực tiếp qua ONNX Runtime trên CPU. Bootstrap đặt OpenCV dùng một luồng trước khi mở camera và ONNX Runtime dùng hai luồng theo mặc định. Runtime chỉ chạy ONNX: khi `model.path` là checkpoint `.pt`, bootstrap dùng bản xuất ONNX có manifest ghi đúng SHA-256 của checkpoint, nếu thiếu hoặc lệch thì dừng và yêu cầu chạy `scripts/export_onnx_model.py`. Khi nạp model, runtime kiểm tra SHA-256 của file thực tế và xác minh các lớp khai báo. [ONNX Runtime threading](https://onnxruntime.ai/docs/performance/tune-performance/threading.html)
 
 ## Kiến trúc detector
 
@@ -47,6 +47,9 @@ flowchart LR
     Frame --> Scene["SceneChangeMonitor"]
     Scene --> QR["QRStage: ZXing-C++"]
     Scene --> Docs["DocumentRecoveryStage: cụm DBNet + dò lại khi xoay"]
+    Verify -- "hộp đã kiểm chứng" --> Docs
+    Calib -- "detection đã biết" --> Docs
+    QR -- "QR đã tìm" --> Docs
     Calib --> Merge["Danh sách Detection"]
     QR --> Merge
     Docs --> Merge

@@ -14,6 +14,13 @@ from collections.abc import Mapping
 from dataclasses import dataclass, field, fields, replace
 from typing import Any
 
+# Field-name conventions drive validation so new knobs are checked automatically:
+#   *_area, *_confidence, *_ratio, *_iou  -> fraction in [0, 1]
+#   *_interval, *_side, *_rows            -> integer >= 1
+#   everything else                       -> finite number >= 0
+_FRACTION_SUFFIXES = ("_area", "_confidence", "_ratio", "_iou")
+_POSITIVE_INT_SUFFIXES = ("_interval", "_side", "_rows")
+
 
 @dataclass(frozen=True, slots=True)
 class SceneChangeTuning:
@@ -51,7 +58,7 @@ class SemanticFilterTuning:
     menu_board_max_median: float = 80.0
     # Invariant B: tall slabs must carry text across the whole card body.
     slab_min_area: float = 0.10
-    slab_min_height_ratio: float = 1.05
+    slab_min_height_factor: float = 1.05
     # Documents/receipts are paper: reject saturated surfaces.
     document_max_saturation: float = 75.0
     # Unselected proposals above this score still suppress heuristic duplicates.
@@ -97,7 +104,7 @@ class DetectorTuning:
 
     @classmethod
     def from_mapping(cls, raw: Mapping[str, Any] | None) -> DetectorTuning:
-        """Build from ``model.tuning``; unknown keys or wrong types raise ``ValueError``."""
+        """Build from ``model.tuning``; unknown keys, wrong types or out-of-range values raise ``ValueError``."""
         if raw is None:
             return cls()
         if not isinstance(raw, Mapping):
@@ -114,18 +121,27 @@ class DetectorTuning:
 def _section(default: Any, raw: Any, name: str) -> Any:
     if not isinstance(raw, Mapping):
         raise ValueError(f"model.tuning.{name} phải là mapping")
-    known = {f.name: f for f in fields(default)}
-    unknown = set(raw) - set(known)
+    known = {f.name for f in fields(default)}
+    unknown = set(raw) - known
     if unknown:
         raise ValueError(f"model.tuning.{name} có khóa không hỗ trợ: {sorted(unknown)}")
-    values: dict[str, Any] = {}
-    for key, value in raw.items():
-        expected = type(getattr(default, key))
-        if isinstance(value, bool) or not isinstance(value, (int, float)):
-            raise ValueError(f"model.tuning.{name}.{key} phải là số")
-        if expected is int and not isinstance(value, int):
-            raise ValueError(f"model.tuning.{name}.{key} phải là số nguyên")
-        if value < 0:
-            raise ValueError(f"model.tuning.{name}.{key} phải >= 0")
-        values[key] = expected(value)
+    values = {key: _validated(f"model.tuning.{name}.{key}", key, getattr(default, key), value)
+              for key, value in raw.items()}
     return replace(default, **values)
+
+
+def _validated(path: str, key: str, default: Any, value: Any) -> Any:
+    if isinstance(value, bool) or not isinstance(value, (int, float)) or value != value or value in (
+        float("inf"), float("-inf"),
+    ):
+        raise ValueError(f"{path} phải là số hữu hạn")
+    if isinstance(default, int):
+        if not isinstance(value, int):
+            raise ValueError(f"{path} phải là số nguyên")
+        if key.endswith(_POSITIVE_INT_SUFFIXES) and value < 1:
+            raise ValueError(f"{path} phải >= 1")
+    if value < 0:
+        raise ValueError(f"{path} phải >= 0")
+    if (key.endswith(_FRACTION_SUFFIXES) or key == "confidence") and value > 1:
+        raise ValueError(f"{path} phải nằm trong [0, 1]")
+    return type(default)(value)

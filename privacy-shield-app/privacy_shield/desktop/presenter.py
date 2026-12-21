@@ -39,7 +39,14 @@ PREVIEW_LABELS: dict[str, tuple[str, str]] = {
 PRESETS: tuple[str, ...] = ("low", "medium", "high")
 PRESET_TITLES: tuple[str, ...] = ("Hẹp", "Tiêu chuẩn", "Rộng")
 MASK_MODE_TITLES: tuple[str, ...] = ("Theo cấu hình", "Phủ kín", "Làm mờ", "Mosaic")
-CANONICAL_FACE_POLICIES: tuple[tuple[bool, bool], ...] = ((True, True), (False, True), (True, False), (False, False))
+# (combo title, (mask_owner, mask_strangers), needs face verification) in persisted profile order.
+FACE_POLICY_ITEMS: tuple[tuple[str, tuple[bool, bool], bool], ...] = (
+    ("Che mọi khuôn mặt", (True, True), False),
+    ("Chỉ hiện người đã đăng ký", (False, True), True),
+    ("Che người đã đăng ký", (True, False), True),
+    ("Tắt che khuôn mặt", (False, False), False),
+)
+CANONICAL_FACE_POLICIES: tuple[tuple[bool, bool], ...] = tuple(policy for _, policy, _ in FACE_POLICY_ITEMS)
 _MASK_MODE_BY_INDEX = {1: "solid_mask", 2: "gaussian_blur", 3: "mosaic"}
 _PRESET_KEYS = (("mask_mode", "default_mask_mode"), ("expand_bbox_ratio", "expand_ratio"), ("hold_frames", "hold_frames"))
 

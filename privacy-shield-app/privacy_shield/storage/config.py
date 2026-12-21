@@ -128,6 +128,13 @@ class ConfigLoader:
             errors.append("privacy.motion_tracking phải là true hoặc false")
         if self.get("model.qr_backend", "zxing") not in ("zxing", "opencv"):
             errors.append("model.qr_backend phải là zxing hoặc opencv")
+        # Dependency-free dataclasses; imported lazily to keep storage independent of inference.
+        from privacy_shield.inference.detection.tuning import DetectorTuning
+
+        try:
+            DetectorTuning.from_mapping(self.get("model.tuning"))
+        except ValueError as exc:
+            errors.append(str(exc))
 
         if not isinstance(self.get("output.virtual_camera.enabled", False), bool):
             errors.append("output.virtual_camera.enabled phải là true hoặc false")

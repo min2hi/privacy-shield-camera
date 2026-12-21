@@ -105,8 +105,18 @@ class Detector:
         return detector
 
     def _configure(
-        self, *, confidence, iou, device, image_size, qr_backend, phone_model, text_detector,
-        learned_confidence, learned_confidence_min_box_fraction, tuning,
+        self,
+        *,
+        confidence: float,
+        iou: float,
+        device: str,
+        image_size: int,
+        qr_backend: str,
+        phone_model: Any,
+        text_detector: Any,
+        learned_confidence: Mapping[str, float] | None,
+        learned_confidence_min_box_fraction: float,
+        tuning: DetectorTuning | None,
     ) -> None:
         self.confidence = confidence
         self.iou = iou
@@ -115,7 +125,6 @@ class Detector:
         self.engine = "onnxruntime"
         self.model = None
         self._name_to_id: dict[str, int] = {}
-        self.phone_model = phone_model
         self.text_detector = text_detector
         self.learned_confidence: dict[str, float] = dict(learned_confidence or {})
         self.learned_confidence_min_box_fraction = learned_confidence_min_box_fraction
@@ -124,12 +133,24 @@ class Detector:
         self.verifier = SemanticVerifier(self.tuning.semantic)
         self.qr_stage = QRStage(qr_backend, self.tuning.qr)
         self.documents = DocumentRecoveryStage(self.tuning.documents, self.verifier)
-        self._phone_class_id = -1
-        if phone_model is not None:
-            phone_ids = [index for index, name in phone_model.names.items() if name == "cell phone"]
+        self.phone_model = phone_model
+
+    @property
+    def phone_model(self) -> Any:
+        return self._phone_model
+
+    @phone_model.setter
+    def phone_model(self, model: Any) -> None:
+        """Bind the phone reference and resolve its class id together, so they never drift."""
+        phone_class_id = -1
+        names = getattr(model, "names", None)
+        if model is not None and isinstance(names, Mapping):
+            phone_ids = [index for index, name in names.items() if name == "cell phone"]
             if len(phone_ids) != 1:
                 raise ValueError("The reference model must contain exactly one cell phone class")
-            self._phone_class_id = phone_ids[0]
+            phone_class_id = phone_ids[0]
+        self._phone_model = model
+        self._phone_class_id = phone_class_id
 
     @property
     def qr_backend(self) -> str:
@@ -211,7 +232,7 @@ class Detector:
     ) -> list[Detection]:
         if self.model is None or frame is None or getattr(frame, "size", 0) == 0:
             return []
-        excluded = tuple(excluded_zones or ())
+        excluded = tuple(excluded_zones) if excluded_zones is not None else ()
         learned_conf = self.learned_confidence
         has_dedicated_phone = self.phone_model is not None and learned_conf.get("cell phone", 0) >= 1.0
 

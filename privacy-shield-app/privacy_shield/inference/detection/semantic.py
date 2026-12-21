@@ -114,7 +114,7 @@ class SemanticVerifier:
                             continue
                     if (
                         box_area > frame_area * t.slab_min_area
-                        and bh > bw * t.slab_min_height_ratio
+                        and bh > bw * t.slab_min_height_factor
                         and not layout.spans_card_body
                     ):
                         continue

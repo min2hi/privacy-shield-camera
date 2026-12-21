@@ -13,6 +13,7 @@ from PySide6.QtWidgets import QCheckBox, QComboBox, QHBoxLayout, QPushButton, QS
 
 from privacy_shield.desktop.presenter import (
     CLASS_NAMES,
+    FACE_POLICY_ITEMS,
     MASK_MODE_TITLES,
     PRESET_TITLES,
     PRESETS,
@@ -20,12 +21,6 @@ from privacy_shield.desktop.presenter import (
 )
 from privacy_shield.desktop.widgets import label, panel, scroll_panel, tab_contents
 
-FACE_POLICY_ITEMS: tuple[tuple[str, tuple[bool, bool], bool], ...] = (
-    ("Che mọi khuôn mặt", (True, True), False),
-    ("Chỉ hiện người đã đăng ký", (False, True), True),
-    ("Che người đã đăng ký", (True, False), True),
-    ("Tắt che khuôn mặt", (False, False), False),
-)
 DOCUMENT_HINT_CLASSES = frozenset({"id_card", "document", "receipt"})
 
 
