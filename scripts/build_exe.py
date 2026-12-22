@@ -36,8 +36,10 @@ def stage_bundle(config: ConfigLoader, build_dir: Path, *, without_face_verifica
         ModelManifest.load(manifest).validate_asset(model)
         return add(model, f"models/{name}.onnx"), add(manifest, f"models/{name}.manifest.json")
 
-    model, manifest = detector_assets(config)
-    if model.suffix.lower() == ".pt":
+    try:
+        model, manifest = detector_assets(config)
+    except (FileNotFoundError, ValueError):
+        # The checkpoint has no matching ONNX export yet: create it, then resolve again.
         subprocess.run(
             [sys.executable, str(ROOT / "scripts/export_onnx_model.py"), "--config", str(config.config_path)],
             check=True, cwd=ROOT,

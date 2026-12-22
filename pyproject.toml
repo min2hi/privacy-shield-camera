@@ -2,6 +2,9 @@
 testpaths = ["tests"]
 pythonpath = ["privacy-shield-app"]
 addopts = "--strict-markers --strict-config"
+markers = [
+    "slow: runs real ONNX models over many synthetic frames",
+]
 
 [tool.ruff]
 target-version = "py312"
@@ -20,5 +23,5 @@ check_untyped_defs = true
 ignore_missing_imports = true
 
 [[tool.mypy.overrides]]
-module = ["cv2.*", "onnxruntime.*", "ultralytics.*", "pyvirtualcam.*", "PySide6.*"]
+module = ["cv2.*", "onnxruntime.*", "pyvirtualcam.*", "PySide6.*"]
 ignore_missing_imports = true

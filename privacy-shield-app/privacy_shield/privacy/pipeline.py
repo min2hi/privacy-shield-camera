@@ -5,10 +5,12 @@ from __future__ import annotations
 import time
 from collections.abc import Sequence
 from itertools import chain
+from typing import Any, cast
 
 import cv2
 import numpy as np
 
+from privacy_shield.contracts import Detection, FaceDetector, FrameMetrics, ObjectDetector
 from privacy_shield.logging_config import get_logger
 from privacy_shield.privacy.face_policy import face_masks
 from privacy_shield.privacy.masking import Masker
@@ -60,7 +62,7 @@ def _duplicates_visible_face(detection, faces):
 
 
 class PrivacyPipeline:
-    def __init__(self, config: ConfigLoader, *, detector, face_recognizer):
+    def __init__(self, config: ConfigLoader, *, detector: ObjectDetector, face_recognizer: FaceDetector):
         self.config = config
         self.detector = detector
         self.face_recognizer = face_recognizer
@@ -74,8 +76,8 @@ class PrivacyPipeline:
             default_mask_mode=config.get("privacy.mask_mode", "mosaic"),
             expand_ratio=config.get("privacy.expand_bbox_ratio", 0.15),
         )
-        self._last_policy = None
-        self._last_frame_at = None
+        self._last_policy: tuple[object, ...] | None = None
+        self._last_frame_at: float | None = None
         self._fps = 0.0
 
     def reset_tracking(self) -> None:
@@ -119,7 +121,9 @@ class PrivacyPipeline:
         )
         return screen
 
-    def process_frame(self, frame: np.ndarray, selected_classes: Sequence[str] | None = None):
+    def process_frame(
+        self, frame: np.ndarray, selected_classes: Sequence[str] | None = None,
+    ) -> tuple[np.ndarray, FrameMetrics]:
         started = time.perf_counter()
         required = None if selected_classes is None else frozenset(selected_classes)
         try:
@@ -144,19 +148,17 @@ class PrivacyPipeline:
             observed_faces = self.face_recognizer.detect_faces(frame) if need_face_context else []
             torso_zones = _torso_zones_from_faces(observed_faces, frame.shape) if observed_faces else ()
 
-            objects = []
+            objects: list[Detection] = []
             if required is None or required:
-                prev_zones = getattr(self.detector, "_active_excluded_zones", ())
-                self.detector._active_excluded_zones = torso_zones
-                try:
-                    objects = self.detector.detect(frame, selected_classes=required)
-                finally:
-                    self.detector._active_excluded_zones = prev_zones
+                # Pass request-scoped context explicitly; never mutate detector state.
+                objects = self.detector.detect(
+                    frame, selected_classes=required, excluded_zones=tuple(torso_zones),
+                )
 
             check_documents = self.face_rec_enabled and any(
                 _is_heuristic_document(detection) for detection in chain(objects, self.smoothing.active_boxes)
             )
-            faces = []
+            faces: list[Detection] = []
             if mask_faces:
                 faces, _ = face_masks(
                     self.face_recognizer, frame, self.mask_owner_face, self.mask_strangers_face, faces=observed_faces,
@@ -166,14 +168,17 @@ class PrivacyPipeline:
                 def discard(detection):
                     return _duplicates_visible_face(detection, observed_faces)
 
-            detections = self.smoothing.update(objects + faces, discard=discard, frame=frame)
+            # TemporalSmoothing still stores plain dicts; the schema is enforced at this boundary.
+            detections = cast(list[Detection], self.smoothing.update(
+                cast(list[dict[str, Any]], objects + faces), discard=discard, frame=frame,
+            ))
             processed = self.masker.apply_masks(frame, detections)
         except Exception as exc:
             logger.exception("Privacy pipeline could not process the frame")
             self.reset_tracking()
             return self.privacy_screen(frame, "PROCESSING ERROR"), {
                 "state": "error", "error": str(exc), "detections": [],
-                "fps": 0.0, "latency_ms": 0.0, "detected_count": 0,
+                "fps": 0.0, "latency_ms": 0.0, "detected_count": 0, "unsupported_classes": [],
             }
 
         finished = time.perf_counter()

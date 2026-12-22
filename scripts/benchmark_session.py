@@ -211,7 +211,7 @@ def run(args, config, source=None, event_loop=None):
     raw_screen = pipeline.privacy_screen
     pipeline.privacy_screen = lambda *pos, **kw: mark(raw_screen(*pos, **kw), COVER)
     classes = sorted(pipeline.detector.supported_class_names & config.get("model.class_mask_presets").keys())
-    profile.attach_timer(pipeline.detector.model, "detect" if pipeline.detector.engine == "onnxruntime" else "predict", "yolo")
+    profile.attach_timer(pipeline.detector.model, "detect", "yolo")
     if pipeline.detector.phone_model is not None:
         profile.attach_timer(pipeline.detector.phone_model, "detect", "phone_reference")
     profile.attach_timer(pipeline.detector, "_detect_qr_and_cards", "qr_and_documents")

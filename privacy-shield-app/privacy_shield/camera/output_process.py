@@ -6,6 +6,9 @@ import ctypes
 import multiprocessing
 import os
 import time
+from multiprocessing.connection import Connection
+from multiprocessing.process import BaseProcess
+from typing import Any
 
 import numpy as np
 
@@ -95,19 +98,23 @@ class ProcessVirtualCameraOutput:
         self.fps = fps
         self.backend_name = backend_name
         self.device_name = None
-        self._process = None
-        self._connection = None
-        self._frame = None
+        self._process: BaseProcess | None = None
+        # Connection on POSIX, PipeConnection on Windows.
+        self._connection: Connection | Any | None = None
+        self._frame: np.ndarray | None = None
         self._generation_source = None
 
     def bind_generation(self, source):
         self._generation_source = source
 
     def _receive(self, timeout: float):
-        if not self._connection.poll(timeout):
+        connection = self._connection
+        if connection is None:
+            raise RuntimeError("Virtual-camera worker is not open")
+        if not connection.poll(timeout):
             raise TimeoutError("Virtual-camera worker did not respond in time")
         try:
-            success, detail = self._connection.recv()
+            success, detail = connection.recv()
         except EOFError as exc:
             raise RuntimeError("Virtual-camera worker exited unexpectedly") from exc
         if not success:
@@ -147,9 +154,12 @@ class ProcessVirtualCameraOutput:
     def _send_frame(self, frame: np.ndarray, deadline: float | None = None, generation: int | None = None) -> bool:
         if deadline is not None and time.perf_counter() >= deadline:
             return False
-        np.copyto(self._frame, fit_processed_frame(frame, self.width, self.height))
+        shared_frame, connection = self._frame, self._connection
+        if shared_frame is None or connection is None:
+            raise RuntimeError("Virtual-camera worker is not open")
+        np.copyto(shared_frame, fit_processed_frame(frame, self.width, self.height))
         try:
-            self._connection.send(("frame", deadline, generation))
+            connection.send(("frame", deadline, generation))
             return bool(self._receive(IO_TIMEOUT))
         except (OSError, EOFError, RuntimeError):
             self._dispose()

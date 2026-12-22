@@ -10,20 +10,11 @@ from PySide6.QtCore import QSettings, Qt, QTimer, Slot
 from PySide6.QtGui import QKeySequence, QShortcut
 from PySide6.QtMultimedia import QCamera, QMediaDevices
 from PySide6.QtWidgets import (
-    QCheckBox,
     QComboBox,
-    QDialog,
-    QDialogButtonBox,
-    QFormLayout,
-    QFrame,
     QHBoxLayout,
-    QLabel,
     QMainWindow,
     QMessageBox,
     QPushButton,
-    QScrollArea,
-    QSlider,
-    QSpinBox,
     QTabWidget,
     QVBoxLayout,
     QWidget,
@@ -31,6 +22,7 @@ from PySide6.QtWidgets import (
 
 from privacy_shield.camera.capture import DEMO_DEVICE
 from privacy_shield.camera.session import mirror_zone, rotate_zone
+from privacy_shield.desktop import presenter
 from privacy_shield.desktop.app_icon import brand_header_pixmap, load_app_icon
 from privacy_shield.desktop.camera_source import (
     QtCameraSource,
@@ -40,65 +32,16 @@ from privacy_shield.desktop.camera_source import (
 )
 from privacy_shield.desktop.camera_worker import CameraWorker
 from privacy_shield.desktop.enrollment_dialog import FaceEnrollmentDialog
+from privacy_shield.desktop.panels import OutputCard, RulesTab, TuningTab
 from privacy_shield.desktop.preferences import DesktopPreferences, DesktopProfile
+from privacy_shield.desktop.presenter import OUTPUT_LABELS, PRESETS, PREVIEW_LABELS
 from privacy_shield.desktop.theme import APP_STYLE
 from privacy_shield.desktop.video_preview import VideoPreview
+from privacy_shield.desktop.widgets import label, panel
+from privacy_shield.desktop.zone_dialog import ZoneDialog
 from privacy_shield.logging_config import get_logger
 
 logger = get_logger(__name__)
-
-CLASS_NAMES = {
-    "cell phone": "Điện thoại",
-    "qr_code": "Mã QR",
-    "id_card": "Giấy tờ định danh",
-    "credit_card": "Thẻ thanh toán",
-    "receipt": "Hóa đơn",
-    "document": "Tài liệu",
-    "smartphone_screen": "Màn hình điện thoại",
-}
-OUTPUT_LABELS = {
-    "stopped": ("Chưa phát", "Bấm Bắt đầu phát để truyền hình đã xử lý sang camera ảo."),
-    "opening": ("Đang mở camera ảo", "Đang chờ backend nhận khung hình đầu tiên."),
-    "sending": ("Đang gửi hình đã xử lý", "Chọn camera ảo của backend trong Zoom, Teams hoặc OBS."),
-    "cover_pending": ("Đang yêu cầu che", "Chờ camera ảo xác nhận đã nhận màn hình che."),
-    "covering": ("Đang gửi màn hình che", "Camera ảo đã nhận màn hình che."),
-    "stopping": ("Đang dừng camera ảo", "Đang gửi màn hình che trước khi đóng."),
-    "error": ("Camera ảo gặp lỗi", "Kiểm tra cấu hình backend."),
-}
-PREVIEW_LABELS = {
-    "stopped": ("Camera đang tắt", "Mở camera hoặc chọn Cảnh kiểm thử."),
-    "starting": ("Đang chuẩn bị hình ảnh", "Chờ khung hình đầu tiên theo quy tắc mới."),
-    "protected": ("Đang xử lý", ""),
-    "paused_safe": ("Màn hình che đang bật", "Chọn Tiếp tục để trở lại hình ảnh đã xử lý."),
-    "degraded": ("Đang hiển thị màn hình che", "Khung hình vượt thời gian chờ hoặc thiếu quy tắc."),
-    "error": ("Nguồn hình gặp lỗi", "Kiểm tra camera rồi thử mở lại."),
-}
-PRESETS = ("low", "medium", "high")
-
-
-def label(text, name="", wrap=False):
-    item = QLabel(text)
-    item.setObjectName(name)
-    item.setWordWrap(wrap)
-    return item
-
-
-def panel(name="panel"):
-    frame = QFrame()
-    frame.setObjectName(name)
-    layout = QVBoxLayout(frame)
-    layout.setContentsMargins(16, 14, 16, 14)
-    layout.setSpacing(10)
-    return frame, layout
-
-
-def scroll_panel(contents):
-    scroll = QScrollArea()
-    scroll.setWidgetResizable(True)
-    scroll.setFrameShape(QFrame.Shape.NoFrame)
-    scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
-    scroll.setWidget(contents)
-    return scroll
 
 
 class MainWindow(QMainWindow):
@@ -220,21 +163,14 @@ class MainWindow(QMainWindow):
         right = QVBoxLayout(sidebar)
         right.setContentsMargins(0, 0, 0, 0)
         right.setSpacing(10)
-        output_panel, output = panel()
-        output.setContentsMargins(14, 11, 14, 11)
-        output.setSpacing(6)
-        output.addWidget(label("Camera ảo", "section_title"))
-        self.vcam_status_lbl = label("", "output_state", wrap=True)
-        output.addWidget(self.vcam_status_lbl)
-        self.output_detail = label("", "muted", wrap=True)
-        output.addWidget(self.output_detail)
-        self.vcam_switch = QPushButton("Bắt đầu phát")
-        self.vcam_switch.setObjectName("publish_button")
-        self.vcam_switch.setCheckable(True)
-        self.vcam_switch.setChecked(self.config.get("output.virtual_camera.enabled", False))
-        self.vcam_switch.toggled.connect(self.on_vcam_toggled)
-        output.addWidget(self.vcam_switch)
-        right.addWidget(output_panel)
+        self.output_card = OutputCard(
+            publish_initially=self.config.get("output.virtual_camera.enabled", False),
+            on_publish=self.on_vcam_toggled,
+        )
+        self.vcam_status_lbl = self.output_card.status_label
+        self.output_detail = self.output_card.detail_label
+        self.vcam_switch = self.output_card.publish_button
+        right.addWidget(self.output_card.widget)
 
         tabs = QTabWidget()
         tabs.addTab(self._build_rules(), "Quy tắc")
@@ -245,147 +181,59 @@ class MainWindow(QMainWindow):
         self.status_bar.setSizeGripEnabled(False)
 
     def _build_rules(self):
-        contents = QWidget()
-        contents.setObjectName("tab_contents")
-        layout = QVBoxLayout(contents)
-        layout.setContentsMargins(13, 9, 13, 9)
-        layout.setSpacing(5)
-        layout.addWidget(label("Khuôn mặt", "section_title"))
-        self.face_combo = QComboBox()
-        self.face_combo.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
-        self.face_combo.setAccessibleName("Quy tắc che khuôn mặt")
-        self.face_combo.addItem("Che mọi khuôn mặt", (True, True))
-        if self._verification_enabled:
-            self.face_combo.addItem("Chỉ hiện người đã đăng ký", (False, True))
-            self.face_combo.addItem("Che người đã đăng ký", (True, False))
-        self.face_combo.addItem("Tắt che khuôn mặt", (False, False))
-        desired = (bool(self.pipeline.mask_owner_face), bool(self.pipeline.mask_strangers_face))
-        self.face_combo.setCurrentIndex(max(0, self._find_face_policy_index(desired)))
-        face_available = getattr(self.pipeline, "face_rec_enabled", True)
-        self.face_combo.setEnabled(face_available)
-        self.face_combo.currentIndexChanged.connect(self.on_face_config_changed)
-        layout.addWidget(self.face_combo)
-        self.face_status_lbl = label("", "muted", wrap=True)
-        layout.addWidget(self.face_status_lbl)
-        face_buttons = QHBoxLayout()
-        face_buttons.setSpacing(8)
-        self.enroll_button = QPushButton("Đăng ký mẫu")
-        self.enroll_button.setEnabled(False)
-        self.enroll_button.setToolTip("Mở camera thật để đăng ký mẫu khuôn mặt trên máy.")
-        self.enroll_button.setVisible(self._verification_enabled)
-        self.enroll_button.clicked.connect(self.on_enroll_clicked)
-        face_buttons.addWidget(self.enroll_button, 1)
-        self.remove_face_button = QPushButton("Xóa mẫu")
-        self.remove_face_button.clicked.connect(self.on_reset_face_clicked)
-        face_buttons.addWidget(self.remove_face_button, 1)
-        layout.addLayout(face_buttons)
+        self.rules_tab = RulesTab(
+            verification_enabled=self._verification_enabled,
+            face_available=getattr(self.pipeline, "face_rec_enabled", True),
+            initial_policy=(bool(self.pipeline.mask_owner_face), bool(self.pipeline.mask_strangers_face)),
+            configured_classes=self.config.get("model.class_mask_presets", {}),
+            supported=self.pipeline.detector.supported_class_names,
+            experimental=getattr(self.pipeline.detector, "experimental_class_names", ()),
+            on_face_policy=self.on_face_config_changed,
+            on_enroll=self.on_enroll_clicked,
+            on_remove_face=self.on_reset_face_clicked,
+            on_classes=self.on_classes_changed,
+            on_draw_toggled=self._on_draw_toggled,
+            on_edit_zone=self._edit_zone,
+            on_clear_zone=lambda: self._set_zone(None),
+        )
+        tab = self.rules_tab
+        self.face_combo = tab.face_combo
+        self.face_status_lbl = tab.face_status
+        self.enroll_button = tab.enroll_button
+        self.remove_face_button = tab.remove_face_button
+        self.class_checkboxes = tab.class_checkboxes
+        self.zone_status = tab.zone_status
+        self.draw_button = tab.draw_button
+        self.clear_zone_button = tab.clear_zone_button
         self.update_face_status_label()
-
-        layout.addSpacing(4)
-        layout.addWidget(label("Đối tượng nhạy cảm", "section_title"))
-        supported = self.pipeline.detector.supported_class_names
-        experimental = getattr(self.pipeline.detector, "experimental_class_names", ())
-        self.class_checkboxes = {}
-        for name, title in CLASS_NAMES.items():
-            if name not in self.config.get("model.class_mask_presets", {}):
-                continue
-            if name == "smartphone_screen" and name not in supported:
-                continue
-            suffix = " · Chưa khả dụng" if name not in supported else " · Thử nghiệm" if name in experimental else ""
-            box = QCheckBox(title + suffix)
-            box.setEnabled(name in supported)
-            box.setChecked(name in supported)
-            box.toggled.connect(self.on_classes_changed)
-            layout.addWidget(box)
-            self.class_checkboxes[name] = box
         self.on_classes_changed()
-
-        layout.addSpacing(4)
-        layout.addWidget(label("Vùng che cố định", "section_title"))
-        if {"id_card", "document", "receipt"}.intersection(experimental, self.class_checkboxes):
-            layout.addWidget(label(
-                "Giấy tờ có thể bị che sót khi đặt nghiêng hoặc thiếu sáng. "
-                "Nếu giấy nằm ở một vị trí cố định, hãy vẽ vùng che tại đó.",
-                "muted", wrap=True,
-            ))
-        self.zone_status = label("", "muted", wrap=True)
-        layout.addWidget(self.zone_status)
-        zone_buttons = QHBoxLayout()
-        zone_buttons.setSpacing(8)
-        self.draw_button = QPushButton("Vẽ vùng che")
-        self.draw_button.setToolTip("Kéo trên hình xem trước để đặt vùng che cho camera đang chọn.")
-        self.draw_button.setCheckable(True)
-        self.draw_button.setEnabled(False)
-        self.draw_button.toggled.connect(self._on_draw_toggled)
-        zone_buttons.addWidget(self.draw_button, 3)
-        coordinates = QPushButton("Tọa độ…")
-        coordinates.clicked.connect(self._edit_zone)
-        zone_buttons.addWidget(coordinates, 2)
-        self.clear_zone_button = QPushButton("Xóa")
-        self.clear_zone_button.clicked.connect(lambda: self._set_zone(None))
-        zone_buttons.addWidget(self.clear_zone_button, 2)
-        layout.addLayout(zone_buttons)
-        layout.addStretch()
-
-        return scroll_panel(contents)
+        return tab.widget
 
     def _build_diagnostics(self):
-        contents = QWidget()
-        contents.setObjectName("tab_contents")
-        layout = QVBoxLayout(contents)
-        layout.setContentsMargins(13, 9, 13, 9)
-        layout.setSpacing(6)
-        layout.addWidget(label("Hiệu năng trực tiếp", "section_title"))
-        self.metrics_label = label("Đang chờ khung hình", "metrics", wrap=True)
-        self.metrics_label.setMinimumHeight(118)
-        self.metrics_label.setAlignment(Qt.AlignmentFlag.AlignTop | Qt.AlignmentFlag.AlignLeft)
-        layout.addWidget(self.metrics_label)
-        self.flip_checkbox = QCheckBox("Sửa ảnh bị lật trái–phải")
-        self.flip_checkbox.setToolTip("Áp dụng cho ảnh xem trước và camera ảo. Dùng chữ in để kiểm tra chiều ảnh.")
-        self.flip_checkbox.toggled.connect(self._on_flip_changed)
-        layout.addWidget(self.flip_checkbox)
-        layout.addWidget(label("Độ mở rộng mặt nạ", "section_title"))
-        self.preset_combo = QComboBox()
-        self.preset_combo.setAccessibleName("Độ mở rộng mặt nạ")
-        self.preset_combo.addItems(["Hẹp", "Tiêu chuẩn", "Rộng"])
-        preset = self.config.get("app.privacy_mode", "medium")
-        self.preset_combo.setCurrentIndex(PRESETS.index(preset) if preset in PRESETS else 1)
-        self.preset_combo.currentIndexChanged.connect(self.on_preset_changed)
-        layout.addWidget(self.preset_combo)
-        layout.addWidget(label("Kiểu che điện thoại", "section_title"))
-        self.mask_mode_combo = QComboBox()
-        self.mask_mode_combo.setAccessibleName("Kiểu che điện thoại")
-        self.mask_mode_combo.addItems(["Theo cấu hình", "Phủ kín", "Làm mờ", "Mosaic"])
-        self.mask_mode_combo.currentIndexChanged.connect(self.on_mask_mode_changed)
-        layout.addWidget(self.mask_mode_combo)
-        self.phone_mask_note = label("Mức Rộng luôn phủ kín điện thoại.", "muted", wrap=True)
-        self.phone_mask_note.hide()
-        layout.addWidget(self.phone_mask_note)
-        layout.addWidget(label("Ngưỡng phát hiện vật thể", "section_title"))
         self._default_conf = round(self.config.get("model.confidence", 0.25) * 100)
-        self.conf_slider = QSlider(Qt.Orientation.Horizontal)
-        self.conf_slider.setRange(1, 99)
-        self.conf_slider.setAccessibleName("Ngưỡng phát hiện vật thể")
-        self.conf_slider.setValue(self._default_conf)
-        self.conf_val_label = label("", "muted", wrap=True)
-        self.conf_val_label.setMinimumHeight(22)
-        self.reset_conf_button = QPushButton("Mặc định")
-        self.reset_conf_button.setToolTip(f"Khôi phục ngưỡng chuẩn ({self._default_conf / 100:.2f})")
-        self.reset_conf_button.clicked.connect(lambda: self.conf_slider.setValue(self._default_conf))
-        self.conf_slider.valueChanged.connect(self.on_confidence_changed)
-        self.conf_slider.sliderReleased.connect(self._commit_slider_confidence)
+        self.tuning_tab = TuningTab(
+            preset=self.config.get("app.privacy_mode", "medium"),
+            default_confidence=self._default_conf,
+            on_flip=self._on_flip_changed,
+            on_preset=self.on_preset_changed,
+            on_mask_mode=self.on_mask_mode_changed,
+            on_confidence=self.on_confidence_changed,
+            on_confidence_released=self._commit_slider_confidence,
+        )
+        tab = self.tuning_tab
+        self.metrics_label = tab.metrics_label
+        self.flip_checkbox = tab.flip_checkbox
+        self.preset_combo = tab.preset_combo
+        self.mask_mode_combo = tab.mask_mode_combo
+        self.phone_mask_note = tab.phone_mask_note
+        self.conf_slider = tab.conf_slider
+        self.conf_val_label = tab.conf_value_label
+        self.reset_conf_button = tab.reset_conf_button
         self.on_confidence_changed(self.conf_slider.value())
-        layout.addWidget(self.conf_slider)
-        conf_footer = QHBoxLayout()
-        conf_footer.setSpacing(8)
-        conf_footer.addWidget(self.conf_val_label, 1)
-        conf_footer.addWidget(self.reset_conf_button)
-        layout.addLayout(conf_footer)
-        layout.addStretch()
-        return scroll_panel(contents)
+        return tab.widget
 
     def _refresh_cameras(self, *, initial=False, demo=False):
-        raw_devices = [device for device in QMediaDevices.videoInputs() if bytes(device.id())]
+        raw_devices = [device for device in QMediaDevices.videoInputs() if bytes(device.id())]  # type: ignore[call-overload]
         ordered = sorted(raw_devices, key=is_virtual_camera_device)
         self._camera_devices = {camera_id(device): device for device in ordered}
         selected = self.camera_combo.currentData()
@@ -610,19 +458,9 @@ class MainWindow(QMainWindow):
             and getattr(self.pipeline, "face_rec_enabled", True)
         )
         self._update_enroll_tooltip()
-        count = metrics.get("detected_count", 0)
-        zones = metrics.get("fixed_zone_count", 0)
-        self.live_detection_pill.setText(f"{count} vùng phát hiện  ·  {zones} vùng cố định" if state == "protected" else "")
-        classes = {item["class_name"] for item in metrics.get("detections", ())}
-        mask_labels = sorted("Khuôn mặt" if name == "face" else CLASS_NAMES.get(name, name) for name in classes)
-        if zones:
-            mask_labels.append("Vùng che cố định")
-        active_masks = f"\nĐang che: {', '.join(mask_labels)}" if state == "protected" and mask_labels else ""
-        self.metrics_label.setText(
-            f"{metrics.get('fps', 0):.1f} FPS xử lý\n"
-            f"{metrics.get('latency_ms', 0):.1f} ms xử lý mỗi khung\n"
-            f"{metrics.get('capture_to_preview_ms', 0):.1f} ms từ nhận khung đến xử lý xong{active_masks}"
-        )
+        pill, metrics_text = presenter.detection_summary(metrics)
+        self.live_detection_pill.setText(pill)
+        self.metrics_label.setText(metrics_text)
 
     @Slot(str)
     def on_camera_error(self, message):
@@ -706,24 +544,13 @@ class MainWindow(QMainWindow):
         self._update_status_banner(state)
 
     def _mask_override(self):
-        if self.preset_combo.currentIndex() == PRESETS.index("high"):
-            return "solid_mask"
-        return {1: "solid_mask", 2: "gaussian_blur", 3: "mosaic"}.get(self.mask_mode_combo.currentIndex())
+        return presenter.mask_override(self.preset_combo.currentIndex(), self.mask_mode_combo.currentIndex())
 
     def on_mask_mode_changed(self, _index):
         self._apply_live_rules(override_mask=self._mask_override(), reset_tracking=True)
 
     def _preset_changes(self) -> dict[str, object]:
-        index = self.preset_combo.currentIndex()
-        if not 0 <= index < len(PRESETS):
-            return {}
-        preset = self.config.get(f"privacy_presets.{PRESETS[index]}", {})
-        mapping = (
-            ("mask_mode", "default_mask_mode"),
-            ("expand_bbox_ratio", "expand_ratio"),
-            ("hold_frames", "hold_frames"),
-        )
-        return {arg: preset[cfg_key] for cfg_key, arg in mapping if cfg_key in preset}
+        return presenter.preset_changes(self.config.get("privacy_presets", {}) or {}, self.preset_combo.currentIndex())
 
     def on_preset_changed(self, index):
         if not 0 <= index < len(PRESETS):
@@ -749,13 +576,7 @@ class MainWindow(QMainWindow):
 
     def on_confidence_changed(self, value):
         ratio = value / 100
-        if value > 60:
-            text = f"{ratio:.2f} · Ngưỡng cao dễ bỏ sót vật nhạy cảm"
-        elif value < 12:
-            text = f"{ratio:.2f} · Ngưỡng thấp dễ che nhầm nền"
-        else:
-            text = f"{ratio:.2f}"
-        self.conf_val_label.setText(text)
+        self.conf_val_label.setText(presenter.confidence_hint(value))
         if hasattr(self, "reset_conf_button"):
             self.reset_conf_button.setEnabled(value != getattr(self, "_default_conf", 25))
         if self.conf_slider.isSliderDown():
@@ -799,7 +620,7 @@ class MainWindow(QMainWindow):
         style.unpolish(self.vcam_status_lbl)
         style.polish(self.vcam_status_lbl)
         self.output_detail.setText(detail or help_text)
-        active = state in {"opening", "sending", "cover_pending", "covering", "stopping"}
+        active = state in presenter.OUTPUT_ACTIVE_STATES
         self.vcam_switch.blockSignals(True)
         self.vcam_switch.setChecked(active)
         self.vcam_switch.blockSignals(False)
@@ -811,12 +632,7 @@ class MainWindow(QMainWindow):
         self._apply_live_rules(selected_classes=self.selected_classes, reset_tracking=True)
 
     def _face_policy(self):
-        policy = self.face_combo.currentData()
-        if policy is None:
-            return True, True
-        if policy in {(True, False), (False, True)} and not self._has_registered_face:
-            return True, True
-        return policy
+        return presenter.effective_face_policy(self.face_combo.currentData(), self._has_registered_face)
 
     def on_face_config_changed(self, _index=None):
         self.update_face_status_label()
@@ -827,12 +643,11 @@ class MainWindow(QMainWindow):
     def update_face_status_label(self):
         samples = self.pipeline.face_recognizer.registered_embeddings
         self._has_registered_face = any(sample is not None for sample in samples)
-        message = "Đã lưu mẫu trên máy" if self._has_registered_face else "Chưa có mẫu khuôn mặt"
-        if not self._verification_enabled:
-            message = "Gói này hỗ trợ che mọi khuôn mặt bằng YuNet."
-        elif not self._has_registered_face and self.face_combo.currentData() in {(True, False), (False, True)}:
-            message = "Chưa có mẫu. Đang dùng quy tắc che mọi khuôn mặt."
-        self.face_status_lbl.setText(message)
+        self.face_status_lbl.setText(presenter.face_status_text(
+            verification_enabled=self._verification_enabled,
+            has_registered_face=self._has_registered_face,
+            policy=self.face_combo.currentData(),
+        ))
         if hasattr(self, "remove_face_button"):
             can_delete = (
                 hasattr(self.pipeline.face_recognizer, "delete_registered_faces")
@@ -986,43 +801,12 @@ class MainWindow(QMainWindow):
     def _create_zone_dialog(self):
         device = self.camera_combo.currentData()
         orientation = (self._source_rotation, self._source_flipped)
-        dialog = QDialog(self)
-        dialog.setWindowTitle("Tọa độ vùng che")
-        dialog.setMinimumWidth(300)
-        form = QFormLayout(dialog)
-        form.setContentsMargins(18, 16, 18, 16)
-        form.setSpacing(10)
-        fields = []
-        for title, value in zip(("Trái", "Trên", "Phải", "Dưới"), self.zone or (0.2, 0.2, 0.8, 0.8), strict=True):
-            field = QSpinBox()
-            field.setRange(0, 100)
-            field.setSuffix(" %")
-            field.setValue(round(100 * value))
-            fields.append(field)
-            form.addRow(title, field)
-        message = label("", "muted", wrap=True)
-        form.addRow(message)
-        buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Save | QDialogButtonBox.StandardButton.Cancel)
-        save_btn = buttons.button(QDialogButtonBox.StandardButton.Save)
-        save_btn.setText("Lưu")
-        save_btn.setObjectName("primary_action")
-        buttons.button(QDialogButtonBox.StandardButton.Cancel).setText("Hủy")
-        form.addRow(buttons)
-
-        def save():
-            if self.camera_combo.currentData() != device:
-                dialog.reject()
-                return
-            left, top, right, bottom = (field.value() / 100 for field in fields)
-            if left >= right or top >= bottom:
-                message.setText("Cạnh trái và trên phải nhỏ hơn cạnh phải và dưới.")
-                return
-            self._set_zone((left, top, right, bottom), preview_orientation=orientation)
-            dialog.accept()
-
-        buttons.accepted.connect(save)
-        buttons.rejected.connect(dialog.reject)
-        return dialog
+        return ZoneDialog(
+            self,
+            self.zone,
+            is_current=lambda: self.camera_combo.currentData() == device,
+            on_save=lambda zone: self._set_zone(zone, preview_orientation=orientation),
+        )
 
     def _edit_zone(self):
         self._create_zone_dialog().exec()
@@ -1034,13 +818,10 @@ class MainWindow(QMainWindow):
             return
         super().keyPressEvent(event)
 
-    _CANONICAL_FACE_POLICIES = ((True, True), (False, True), (True, False), (False, False))
+    _CANONICAL_FACE_POLICIES = presenter.CANONICAL_FACE_POLICIES
 
     def _find_face_policy_index(self, target_policy) -> int:
-        for idx in range(self.face_combo.count()):
-            if self.face_combo.itemData(idx) == target_policy:
-                return idx
-        return -1
+        return self.rules_tab.find_face_policy(target_policy)
 
     def _current_profile(self):
         policy = self.face_combo.currentData()

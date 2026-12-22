@@ -97,7 +97,9 @@ def test_optimized_bundle_follows_the_configured_checkpoint(tmp_path):
     paths["model.path"] = custom_checkpoint
     paths["model.manifest_path"] = custom_manifest
 
-    assert detector_assets(config) == (custom_checkpoint, custom_manifest)
+    # A stale export must fail loudly instead of silently loading the training checkpoint.
+    with pytest.raises(ValueError, match="export_onnx_model"):
+        detector_assets(config)
 
 
 def test_package_staging_relocates_candidate_and_phone_reference(tmp_path):

@@ -11,7 +11,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 APP_ROOT = ROOT / "privacy-shield-app"
-REQUIRED_MODULES = ("cv2", "numpy", "yaml", "PySide6", "ultralytics", "onnxruntime", "zxingcpp", "cryptography")
+REQUIRED_MODULES = ("cv2", "numpy", "yaml", "PySide6", "onnxruntime", "zxingcpp", "cryptography")
 REQUIRED_ASSETS = (
     APP_ROOT / "configs" / "default.yaml",
     APP_ROOT / "models" / "privacy_yolov8n.pt",

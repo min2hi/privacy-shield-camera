@@ -283,8 +283,8 @@ def assess(manifest, config, threshold, review_dir=None, split=None):
     raw_boxes = []
     detect = pipeline.detector.detect
 
-    def observe_detection(frame, selected_classes):
-        objects = detect(frame, selected_classes=selected_classes)
+    def observe_detection(frame, selected_classes=None, **kwargs):
+        objects = detect(frame, selected_classes=selected_classes, **kwargs)
         raw_boxes.extend((obj["class_name"], tuple(obj["bbox"])) for obj in objects)
         return objects
 

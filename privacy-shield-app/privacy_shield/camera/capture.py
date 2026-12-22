@@ -114,7 +114,7 @@ class DemoVideoCapture:
         cv2.putText(frame, "TONG: 1.250.000", (rx1 + 10, ry2 - 16), cv2.FONT_HERSHEY_SIMPLEX, 0.38, (15, 15, 15), 1)
 
         if not hasattr(self, "_qr"):
-            code = cv2.QRCodeEncoder_create().encode("Privacy Shield Camera demo")
+            code = cv2.QRCodeEncoder_create().encode("Privacy Shield Camera demo")  # type: ignore[attr-defined]
             self._qr = cv2.resize(code, (102, 102), interpolation=cv2.INTER_NEAREST)
         qr_left = w - 182
         frame[335:437, qr_left:qr_left + 102] = self._qr[:, :, None]

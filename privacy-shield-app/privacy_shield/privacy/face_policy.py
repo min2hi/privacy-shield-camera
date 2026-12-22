@@ -1,14 +1,28 @@
 """Pick opaque face masks using only evidence from the current frame."""
 
+from collections.abc import Mapping, Sequence
+from typing import Any
+
+import numpy as np
+
+from privacy_shield.contracts import BBox, Detection
 from privacy_shield.logging_config import get_logger
 
 logger = get_logger(__name__)
 
 
-def face_masks(recognizer, frame, mask_owner: bool, mask_strangers: bool, *, faces=None):
+def face_masks(
+    recognizer,
+    frame: np.ndarray,
+    mask_owner: bool,
+    mask_strangers: bool,
+    *,
+    faces: Sequence[Mapping[str, Any]] | None = None,
+) -> tuple[list[Detection], list[BBox]]:
+    """Return masks in ``(x1, y1, x2, y2)`` plus every observed face box."""
     if faces is None:
         faces = recognizer.detect_faces(frame)
-    boxes = []
+    boxes: list[BBox] = []
     for face in faces:
         x, y, width, height = face["bbox"]
         boxes.append((x, y, x + width, y + height))

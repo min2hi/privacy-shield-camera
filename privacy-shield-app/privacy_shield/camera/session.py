@@ -62,7 +62,7 @@ class CameraSession:
         self._stopped = threading.Event()
         self.safe_mode_active = True
         self.override_mask_mode = None
-        self.fixed_zones = ()
+        self.fixed_zones: tuple[tuple[float, ...], ...] = ()
         self._flip_horizontal = False
         self.enroll_pose_index = -1
         self.enroll_start_time = 0.0
@@ -132,7 +132,7 @@ class CameraSession:
 
     def delete_face_template(self) -> bool:
         with self._pipeline_lock:
-            removed = self.pipeline.face_recognizer.delete_registered_faces()
+            removed = bool(self.pipeline.face_recognizer.delete_registered_faces())
             self.pipeline.reset_tracking()
             return removed
 

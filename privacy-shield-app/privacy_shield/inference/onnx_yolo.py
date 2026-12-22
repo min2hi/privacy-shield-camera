@@ -127,7 +127,7 @@ class OnnxYolo:
         if classes is not None:
             keep = np.isin(labels, list(classes))
             xywh, scores, labels = xywh[keep], scores[keep], labels[keep]
-        indexes = []
+        indexes: list[int] = []
         for label in np.unique(labels):
             group = np.flatnonzero(labels == label)
             kept = cv2.dnn.NMSBoxes(

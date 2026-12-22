@@ -11,7 +11,7 @@
 | Khuôn mặt | YuNet | Có chế độ che mọi mặt, không cần mẫu |
 | Xác minh người đã đăng ký | MobileFaceNet ONNX | Tùy chọn, cần đo nhận nhầm và bỏ sót trên webcam thật |
 
-App đọc model từ máy. Detector có thể dùng model PyTorch hoặc ONNX từ Ultralytics có class map phù hợp. Khi dùng manifest, app kiểm tra SHA-256 và các lớp đã khai báo. Model mặc định vẫn là gói phát triển.
+App đọc model từ máy và chỉ chạy ONNX qua ONNX Runtime. Checkpoint PyTorch (Ultralytics, AGPL-3.0) chỉ dùng khi train và phải xuất sang ONNX bằng `scripts/export_onnx_model.py` trước khi chạy. Khi dùng manifest, app kiểm tra SHA-256 và các lớp đã khai báo. Model mặc định vẫn là gói phát triển.
 
 ## Dữ liệu để nâng detector
 
