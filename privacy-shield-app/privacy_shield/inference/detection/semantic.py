@@ -122,7 +122,10 @@ class SemanticVerifier:
                     patch = dark_ref[max(0, y1): min(height, y2), max(0, x1): min(width, x2)]
                     if patch.size > 0:
                         hsv = cv2.cvtColor(patch, cv2.COLOR_BGR2HSV)
-                        if float(np.median(hsv[:, :, 1])) > t.document_max_saturation:
+                        if (
+                            float(np.median(hsv[:, :, 1])) > t.document_max_saturation
+                            or float(np.median(hsv[:, :, 2])) < t.document_min_value
+                        ):
                             continue
             elif conf < base_confidence:
                 continue

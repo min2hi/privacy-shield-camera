@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-22 - Khắc phục che nhầm màn hình điện thoại khi tắt quy tắc `Điện thoại`
+
+- **Loại trừ chéo điện thoại không được chọn (`object_detector.py`, `semantic.py`, `tuning.py`):** Khi người dùng bỏ tích `Điện thoại` nhưng bật các quy tắc thẻ/giấy tờ, nếu phát sinh ứng viên `id_card`/`credit_card`/`receipt`/`document`, detector đối chiếu lười (0 ms khi không có ứng viên) với `phone_model` (`yolov8n.onnx`) để loại bỏ hộp trùng hoặc nằm gọn trong thân/màn hình điện thoại (`IoU >= 0.40` hoặc tỷ lệ bao phủ `>= 0.75`), đồng thời vẫn giữ nguyên phát hiện `qr_code` hiển thị trên màn hình và thẻ thật cầm cạnh điện thoại.
+- **Mở rộng lọc bảng tối nhiều dòng & nền OLED đen (`SemanticVerifier`):** Hạ `menu_board_min_aspect` xuống `0.40` để loại màn hình chat dọc nền tối `>= 5` dòng khỏi lớp thẻ ID-1, và thêm `document_min_value = 45.0` để không nhận nhầm màn hình OLED nền đen (`V < 45`) thành giấy in/hóa đơn.
+
 ## 2026-12-20 - Hoàn thiện kiến trúc (branch `refactor/architecture-hardening`)
 
 - **Runtime chỉ dùng ONNX.** Ứng dụng không còn import Ultralytics/PyTorch; bản ONNX lệch checkpoint sẽ báo lỗi thay vì âm thầm nạp `.pt`. Phụ thuộc train tách sang `requirements-training.txt`. `THIRD_PARTY_NOTICES.txt` ghi rõ trọng số YOLOv8 thuộc AGPL-3.0 và chặn phân phối ngoài kiểm thử nội bộ cho tới khi có quyết định giấy phép.
