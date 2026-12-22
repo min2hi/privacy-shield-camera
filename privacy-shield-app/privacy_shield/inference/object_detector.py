@@ -26,6 +26,7 @@ from privacy_shield.inference.model_bundle import ModelManifest
 from privacy_shield.inference.onnx_text_detector import OnnxTextDetector
 from privacy_shield.inference.onnx_yolo import OnnxYolo
 from privacy_shield.logging_config import get_logger
+from privacy_shield.privacy.temporal_smoothing import calculate_iou
 
 logger = get_logger(__name__)
 
@@ -33,6 +34,24 @@ HYBRID_PRIVACY_CLASSES: frozenset[str] = TEXT_VERIFIED_CLASSES | frozenset({"qr_
 EXPERIMENTAL_CLASSES: frozenset[str] = frozenset({"smartphone_screen"})
 
 __all__ = ["EXPERIMENTAL_CLASSES", "HYBRID_PRIVACY_CLASSES", "TEXT_VERIFIED_CLASSES", "Detector"]
+
+
+def _overlaps_unselected_phone(
+    box: BBox,
+    phone_boxes: Sequence[BBox],
+    *,
+    min_iou: float,
+    min_cover_ratio: float,
+) -> bool:
+    x1, y1, x2, y2 = box
+    area = max(1, (x2 - x1) * (y2 - y1))
+    for px1, py1, px2, py2 in phone_boxes:
+        if calculate_iou(box, (px1, py1, px2, py2)) >= min_iou:
+            return True
+        inter = max(0, min(x2, px2) - max(x1, px1)) * max(0, min(y2, py2) - max(y1, py1))
+        if inter / area >= min_cover_ratio:
+            return True
+    return False
 
 
 class Detector:
@@ -235,6 +254,7 @@ class Detector:
         excluded = tuple(excluded_zones) if excluded_zones is not None else ()
         learned_conf = self.learned_confidence
         has_dedicated_phone = self.phone_model is not None and learned_conf.get("cell phone", 0) >= 1.0
+        phone_unselected = selected_classes is not None and "cell phone" not in selected_classes
 
         yolo_classes: list[int] | None = None
         all_non_phone_ids: list[int] | None = None
@@ -254,7 +274,8 @@ class Detector:
 
         raw: list[dict[str, Any]] = []
         if run_yolo:
-            # OnnxYolo scores every class so unselected proposals can suppress duplicates.
+            # OnnxYolo scores every active class so unselected proposals can suppress duplicates,
+            # while respecting learned_confidence >= 1.0 (disabled noisy primary classes).
             ids = all_non_phone_ids if isinstance(self.model, OnnxYolo) else yolo_classes
             raw = self.model.detect(frame, ids, self.confidence, self.iou)
 
@@ -263,7 +284,13 @@ class Detector:
         verified = self.verifier.filter(
             frame, raw, text_detector=self.text_detector, base_confidence=self.confidence, use_cache=True,
         )
-        keep_conf = self.tuning.semantic.unselected_suppression_confidence
+        sem_tuning = self.tuning.semantic
+        keep_conf = sem_tuning.unselected_suppression_confidence
+        phone_conf = sem_tuning.unselected_phone_confidence
+        unselected_phone_boxes: list[BBox] = (
+            [d["bbox"] for d in verified if d["class_name"] == "cell phone" and float(d["confidence"]) >= phone_conf]
+            if phone_unselected else []
+        )
         semantic_boxes = [
             d["bbox"] for d in verified
             if selected_classes is None or d["class_name"] in selected_classes or float(d["confidence"]) >= keep_conf
@@ -287,6 +314,24 @@ class Detector:
             ):
                 extra.setdefault("source", "heuristic")
                 detections.append(extra)
+
+        if phone_unselected and any(d["class_name"] in TEXT_VERIFIED_CLASSES for d in detections):
+            if self.phone_model is not None and np.any(frame):
+                ref_phones = self.phone_model.detect(frame, [self._phone_class_id], self.confidence, self.iou)
+                unselected_phone_boxes.extend(
+                    d["bbox"] for d in ref_phones if float(d["confidence"]) >= phone_conf
+                )
+            if unselected_phone_boxes:
+                detections = [
+                    d for d in detections
+                    if d["class_name"] not in TEXT_VERIFIED_CLASSES
+                    or not _overlaps_unselected_phone(
+                        d["bbox"],
+                        unselected_phone_boxes,
+                        min_iou=sem_tuning.unselected_phone_iou,
+                        min_cover_ratio=sem_tuning.unselected_phone_cover_ratio,
+                    )
+                ]
 
         return cast(list[Detection], detections)
 

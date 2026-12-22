@@ -520,3 +520,87 @@ def test_runtime_package_does_not_import_ultralytics():
     )
     result = subprocess.run([sys.executable, "-c", code], cwd=app_root, capture_output=True, text=True)
     assert result.returncode == 0, result.stderr
+
+
+def test_unselected_phone_suppresses_overlapping_card_and_document_false_positives(monkeypatch):
+    """When 'cell phone' is unchecked, a phone screen must not be masked as a card/document,
+    while an on-screen QR code and a real card beside the phone are still masked."""
+    from types import SimpleNamespace
+
+    from privacy_shield.inference import qr_regions
+    from privacy_shield.inference.object_detector import Detector
+
+    phone_calls = []
+
+    class PrimaryBackend:
+        names = {0: "id_card", 1: "credit_card", 2: "cell phone", 3: "receipt", 4: "document"}
+
+        def __init__(self):
+            self.proposals = [
+                # False credit_card hallucinated on the dark Messenger phone screen
+                (1, {"class_name": "credit_card", "confidence": 0.61, "bbox": (413, 3, 778, 651)}),
+                # Real ID card held separately next to the phone
+                (0, {"class_name": "id_card", "confidence": 0.78, "bbox": (60, 220, 280, 360)}),
+            ]
+
+        def detect(self, _frame, classes, _conf, _iou):
+            return [dict(item) for cid, item in self.proposals if classes is None or cid in classes]
+
+    def detect_phone(_frame, classes, _conf, _iou):
+        phone_calls.append(classes)
+        return [{"class_name": "cell phone", "confidence": 0.90, "bbox": (411, 10, 763, 648)}]
+
+    primary = PrimaryBackend()
+    phone_ref = SimpleNamespace(names={67: "cell phone"}, detect=detect_phone)
+    det = Detector.from_backend(
+        primary,
+        phone_model=phone_ref,
+        learned_confidence={"cell phone": 1.0},
+    )
+    # Place a small QR inside the phone screen; QR must still be masked when qr_code is selected!
+    monkeypatch.setattr(qr_regions, "find_qr_regions", lambda _f: [(500, 240, 620, 360)])
+
+    frame = np.full((720, 1280, 3), 120, dtype=np.uint8)
+    selected = ["qr_code", "id_card", "credit_card", "receipt", "document"]
+    results = det.detect(frame, selected_classes=selected)
+
+    assert [(r["class_name"], r["bbox"]) for r in results] == [
+        ("id_card", (60, 220, 280, 360)),
+        ("qr_code", (500, 240, 620, 360)),
+    ]
+    assert len(phone_calls) == 1
+
+    # Lazy check: when there are NO card/document candidates, phone_model is not called at all.
+    phone_calls.clear()
+    primary.proposals = []
+    det.reset_caches()
+    only_qr = det.detect(frame, selected_classes=selected)
+    assert [(r["class_name"], r["bbox"]) for r in only_qr] == [("qr_code", (500, 240, 620, 360))]
+    assert phone_calls == []
+
+
+def test_dark_portrait_chat_phone_is_not_masked_as_card_when_phone_rule_disabled():
+    """Real ONNX pipeline: a portrait dark-mode chat phone UI (Messenger-like rows) must not
+    trigger a credit_card/id_card mask when 'cell phone' is unchecked."""
+    import cv2
+    from privacy_shield.bootstrap import build_pipeline
+    from privacy_shield.storage.config import APP_ROOT, ConfigLoader
+
+    pipeline = build_pipeline(ConfigLoader(APP_ROOT / "configs" / "default.yaml"))
+    canvas = np.full((720, 1280, 3), (122, 126, 130), dtype=np.uint8)
+    phone = np.full((570, 290, 3), (20, 22, 26), dtype=np.uint8)
+    cv2.rectangle(phone, (4, 4), (285, 565), (75, 80, 88), 3)
+    cv2.rectangle(phone, (14, 18), (276, 552), (14, 15, 18), -1)
+    cv2.putText(phone, "10:54", (26, 36), cv2.FONT_HERSHEY_SIMPLEX, 0.40, (220, 225, 230), 1)
+    cv2.putText(phone, "messenger", (24, 72), cv2.FONT_HERSHEY_SIMPLEX, 0.72, (240, 244, 248), 2)
+    for idx, y in enumerate(range(150, 520, 38)):
+        cv2.circle(phone, (40, y + 8), 14, (120, 130, 145), -1)
+        cv2.putText(phone, f"Contact {idx + 1:02d}", (66, y + 4), cv2.FONT_HERSHEY_SIMPLEX, 0.44, (232, 236, 240), 1)
+        cv2.putText(
+            phone, f"Tin nhan thu {idx + 1} luc 10:{20 + idx}", (66, y + 20),
+            cv2.FONT_HERSHEY_SIMPLEX, 0.35, (155, 162, 170), 1,
+        )
+    canvas[75:645, 495:785] = phone
+
+    selected = ["qr_code", "id_card", "credit_card", "receipt", "document"]
+    assert pipeline.detector.detect(canvas, selected_classes=selected) == []
