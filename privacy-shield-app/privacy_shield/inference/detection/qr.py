@@ -63,8 +63,10 @@ class QRStage:
         boxes: list[BBox] = []
         for points in symbols:
             pts = np.asarray(points, dtype=np.float32).reshape(-1, 2)
+            if pts.size < 4 or not np.isfinite(pts).all():
+                continue
             qx1, qy1 = int(np.clip(pts[:, 0].min(), 0, sw - 1)), int(np.clip(pts[:, 1].min(), 0, sh - 1))
-            qx2, qy2 = int(np.clip(pts[:, 0].max(), 0, sw - 1)), int(np.clip(pts[:, 1].max(), 0, sh - 1))
+            qx2, qy2 = int(np.clip(pts[:, 0].max(), 0, sw)), int(np.clip(pts[:, 1].max(), 0, sh))
             qw, qh = qx2 - qx1, qy2 - qy1
             if (
                 qw >= t.opencv_min_side and qh >= t.opencv_min_side
@@ -76,7 +78,7 @@ class QRStage:
                     boxes.append((
                         int(np.clip(qx1 * inv_x, 0, w - 1)),
                         int(np.clip(qy1 * inv_y, 0, h - 1)),
-                        int(np.clip(qx2 * inv_x, 0, w - 1)),
-                        int(np.clip(qy2 * inv_y, 0, h - 1)),
+                        int(np.clip(qx2 * inv_x, 0, w)),
+                        int(np.clip(qy2 * inv_y, 0, h)),
                     ))
         return boxes

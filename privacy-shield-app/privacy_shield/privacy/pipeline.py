@@ -10,9 +10,9 @@ from typing import Any, cast
 import cv2
 import numpy as np
 
-from privacy_shield.contracts import Detection, FaceDetector, FrameMetrics, ObjectDetector
+from privacy_shield.contracts import BBox, Detection, FaceDetector, FrameMetrics, ObjectDetector
 from privacy_shield.logging_config import get_logger
-from privacy_shield.privacy.face_policy import face_masks
+from privacy_shield.privacy.face_policy import face_masks_with_owners
 from privacy_shield.privacy.masking import Masker
 from privacy_shield.privacy.temporal_smoothing import TemporalSmoothing, calculate_iou
 from privacy_shield.storage.config import ConfigLoader
@@ -45,10 +45,12 @@ def _torso_zones_from_faces(faces, frame_shape: tuple[int, int]) -> list[tuple[i
 def _duplicates_visible_face(detection, faces):
     if not _is_heuristic_document(detection):
         return False
+    if detection.get("source") != "text_cluster" and detection["class_name"] in {"id_card", "credit_card"}:
+        return False
     left, top, right, bottom = detection["bbox"]
     for face in faces:
         landmarks = face.get("face_object")
-        if landmarks is None or landmarks[-1] < 0.80:
+        if landmarks is None or len(landmarks) < 15 or float(landmarks[-1]) < 0.80:
             continue
         x, y, width, height = face["bbox"]
         if calculate_iou(detection["bbox"], (x, y, x + width, y + height)) < 0.40:
@@ -96,8 +98,13 @@ class PrivacyPipeline:
         fallback_size: tuple[int, int] = (480, 640),
     ) -> np.ndarray:
         """Create a fail-closed frame without retaining any source pixels."""
-        if frame is not None:
-            h, w = frame.shape[:2]
+        if (
+            frame is not None
+            and getattr(frame, "ndim", 0) >= 2
+            and frame.shape[0] >= 2
+            and frame.shape[1] >= 2
+        ):
+            h, w = int(frame.shape[0]), int(frame.shape[1])
         else:
             h, w = fallback_size
         screen = np.zeros((h, w, 3), dtype=np.uint8)
@@ -127,7 +134,14 @@ class PrivacyPipeline:
         started = time.perf_counter()
         required = None if selected_classes is None else frozenset(selected_classes)
         try:
-            policy = (required, self.face_rec_enabled, self.mask_owner_face, self.mask_strangers_face)
+            policy = (
+                required,
+                self.face_rec_enabled,
+                self.mask_owner_face,
+                self.mask_strangers_face,
+                getattr(self.detector, "confidence", None),
+                getattr(self.detector, "iou", None),
+            )
             if policy != self._last_policy:
                 self.reset_tracking()
                 self._last_policy = policy
@@ -159,14 +173,21 @@ class PrivacyPipeline:
                 _is_heuristic_document(detection) for detection in chain(objects, self.smoothing.active_boxes)
             )
             faces: list[Detection] = []
+            verified_owners: list[BBox] = []
             if mask_faces:
-                faces, _ = face_masks(
+                faces, _, verified_owners = face_masks_with_owners(
                     self.face_recognizer, frame, self.mask_owner_face, self.mask_strangers_face, faces=observed_faces,
                 )
             discard = None
-            if check_documents and observed_faces:
+            if (check_documents and observed_faces) or verified_owners:
                 def discard(detection):
-                    return _duplicates_visible_face(detection, observed_faces)
+                    if (
+                        verified_owners
+                        and detection.get("class_name") == "face"
+                        and any(calculate_iou(detection["bbox"], ob) >= 0.40 for ob in verified_owners)
+                    ):
+                        return True
+                    return bool(check_documents and observed_faces and _duplicates_visible_face(detection, observed_faces))
 
             # TemporalSmoothing still stores plain dicts; the schema is enforced at this boundary.
             detections = cast(list[Detection], self.smoothing.update(

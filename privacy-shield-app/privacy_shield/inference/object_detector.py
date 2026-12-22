@@ -10,6 +10,7 @@ from collections.abc import Collection, Mapping, Sequence
 from pathlib import Path
 from typing import Any, cast
 
+import cv2
 import numpy as np
 
 from privacy_shield.contracts import BBox, Detection
@@ -43,15 +44,44 @@ def _overlaps_unselected_phone(
     *,
     min_iou: float,
     min_cover_ratio: float,
+    min_area_ratio: float = 0.52,
 ) -> bool:
     x1, y1, x2, y2 = box
     area = max(1, (x2 - x1) * (y2 - y1))
     for px1, py1, px2, py2 in phone_boxes:
         if calculate_iou(box, (px1, py1, px2, py2)) >= min_iou:
             return True
+        phone_area = max(1, (px2 - px1) * (py2 - py1))
+        if area < phone_area * min_area_ratio:
+            continue
         inter = max(0, min(x2, px2) - max(x1, px1)) * max(0, min(y2, py2) - max(y1, py1))
         if inter / area >= min_cover_ratio:
             return True
+    return False
+
+
+def _overlaps_electronic_screen(
+    frame: np.ndarray,
+    box: BBox,
+    screen_boxes: Sequence[BBox],
+    *,
+    min_iou: float,
+) -> bool:
+    if not screen_boxes:
+        return False
+    fh, fw = frame.shape[:2]
+    x1, y1 = max(0, box[0]), max(0, box[1])
+    x2, y2 = min(fw, box[2]), min(fh, box[3])
+    area = max(1, (x2 - x1) * (y2 - y1))
+    for sx1, sy1, sx2, sy2 in screen_boxes:
+        if calculate_iou(box, (sx1, sy1, sx2, sy2)) < min_iou:
+            continue
+        screen_area = max(1, (sx2 - sx1) * (sy2 - sy1))
+        if area < screen_area * 0.75 and x2 > x1 and y2 > y1:
+            hsv = cv2.cvtColor(frame[y1:y2, x1:x2], cv2.COLOR_BGR2HSV)
+            if float(np.median(hsv[:, :, 2])) >= 165.0 and float(np.median(hsv[:, :, 1])) <= 48.0:
+                continue
+        return True
     return False
 
 
@@ -286,18 +316,27 @@ class Detector:
         height, width = frame.shape[:2]
         frame_area = float(max(1, height * width))
         sem_tuning = self.tuning.semantic
+        vetoed_boxes: list[BBox] = []
         verified = self.verifier.filter(
-            frame, raw, text_detector=self.text_detector, base_confidence=self.confidence, use_cache=True,
+            frame,
+            raw,
+            text_detector=self.text_detector,
+            base_confidence=self.confidence,
+            use_cache=True,
+            vetoed_boxes=vetoed_boxes,
         )
         keep_conf = sem_tuning.unselected_suppression_confidence
-        phone_conf = min(self.confidence, sem_tuning.unselected_phone_confidence)
+        phone_conf = sem_tuning.unselected_phone_confidence
         unselected_phone_boxes: list[BBox] = (
             [d["bbox"] for d in verified if d["class_name"] == "cell phone" and float(d["confidence"]) >= phone_conf]
             if phone_unselected else []
         )
         semantic_boxes = [
-            d["bbox"] for d in verified
-            if selected_classes is None or d["class_name"] in selected_classes or float(d["confidence"]) >= keep_conf
+            *vetoed_boxes,
+            *(
+                d["bbox"] for d in verified
+                if selected_classes is None or d["class_name"] in selected_classes or float(d["confidence"]) >= keep_conf
+            ),
         ]
         detections = suppress_dominated_by_unselected(
             verified,
@@ -322,6 +361,8 @@ class Detector:
             for extra in self._detect_qr_and_cards(
                 frame, selected_classes, excluded_zones=excluded, existing=detections, semantic_boxes=semantic_boxes,
             ):
+                if float(extra["confidence"]) < self.confidence:
+                    continue
                 extra.setdefault("source", "heuristic")
                 detections.append(extra)
 
@@ -333,8 +374,9 @@ class Detector:
                     query_ids.append(self._phone_class_id)
                 query_ids.extend(self._screen_class_ids)
                 if query_ids:
-                    query_floor = phone_conf if phone_unselected else min(
-                        self.confidence, sem_tuning.unselected_screen_confidence,
+                    query_floor = (
+                        min(phone_conf, sem_tuning.unselected_screen_confidence)
+                        if phone_unselected else sem_tuning.unselected_screen_confidence
                     )
                     ref_hits = self.phone_model.detect(frame, query_ids, query_floor, self.iou)
                     if phone_unselected:
@@ -357,10 +399,13 @@ class Detector:
                             unselected_phone_boxes,
                             min_iou=sem_tuning.unselected_phone_iou,
                             min_cover_ratio=sem_tuning.unselected_phone_cover_ratio,
+                            min_area_ratio=sem_tuning.unselected_phone_min_area_ratio,
                         )
-                        and not any(
-                            calculate_iou(d["bbox"], sb) >= sem_tuning.unselected_screen_iou
-                            for sb in screen_boxes
+                        and not _overlaps_electronic_screen(
+                            frame,
+                            d["bbox"],
+                            screen_boxes,
+                            min_iou=sem_tuning.unselected_screen_iou,
                         )
                     )
                 ]

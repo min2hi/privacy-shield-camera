@@ -10,6 +10,9 @@ APP_ROOT: Path = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parents[
 ALLOWED_MASK_MODES: set[str] = {"solid_mask", "mosaic", "gaussian_blur"}
 
 
+_DEFAULT_CONFIG_REL = Path("configs/default.yaml")
+
+
 class ConfigLoader:
     config_path: Path
     config: dict[str, Any]
@@ -17,8 +20,12 @@ class ConfigLoader:
     def __init__(self, config_path: str | Path = "configs/default.yaml") -> None:
         candidate = Path(config_path).expanduser()
         if not candidate.is_absolute():
+            bundled = (APP_ROOT / candidate).resolve()
             cwd_candidate = (Path.cwd() / candidate).resolve()
-            candidate = cwd_candidate if cwd_candidate.exists() else (APP_ROOT / candidate).resolve()
+            if getattr(sys, "frozen", False) and candidate == _DEFAULT_CONFIG_REL and bundled.is_file():
+                candidate = bundled
+            else:
+                candidate = cwd_candidate if cwd_candidate.exists() else bundled
         self.config_path = candidate.resolve()
         self.config = {}
         self.load_config()

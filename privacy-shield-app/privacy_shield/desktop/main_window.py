@@ -68,6 +68,7 @@ class MainWindow(QMainWindow):
         self._source_zone = None
         self._source_rotation = 0
         self._source_flipped = False
+        self._loading_settings = True
         if settings is None:
             settings = QSettings("PrivacyShield", "PrivacyShieldCamera")
         self.preferences = DesktopPreferences(settings)
@@ -84,6 +85,7 @@ class MainWindow(QMainWindow):
         self.media_devices.videoInputsChanged.connect(self._refresh_cameras)
         self._refresh_cameras(initial=True, demo=demo)
         self._load_settings()
+        self._loading_settings = False
         self._load_camera_settings()
         self.camera_combo.currentIndexChanged.connect(self.on_camera_changed)
         self._update_status_banner("stopped")
@@ -242,7 +244,11 @@ class MainWindow(QMainWindow):
             configured = int(self.config.get("camera.device_index", 0))
             if demo or configured == DEMO_DEVICE:
                 selected = DEMO_DEVICE
-            elif selected is None:
+            elif (
+                selected is None
+                or selected not in self._camera_devices
+                or is_virtual_camera_device(self._camera_devices.get(selected))
+            ):
                 physical = [device for device in ordered if not is_virtual_camera_device(device)]
                 if physical:
                     index = configured if 0 <= configured < len(physical) else 0
@@ -338,6 +344,8 @@ class MainWindow(QMainWindow):
         if self.worker is not None:
             self._update_status_banner("stopped")
             self.camera_button.setEnabled(False)
+            if not self._restart_pending:
+                self.cover_button.setEnabled(False)
             self.worker.stop()
             self._sync_output_status()
             if self.worker.source is not None:
@@ -428,17 +436,18 @@ class MainWindow(QMainWindow):
         if metrics.get("policy_revision") != worker.policy_revision:
             return
         state = metrics["state"]
+        if "source_rotation" in metrics or "source_flipped" in metrics:
+            rotation = metrics.get("source_rotation", self._source_rotation)
+            flipped = metrics.get("source_flipped", self._source_flipped)
+            if (rotation, flipped) != (self._source_rotation, self._source_flipped):
+                self.draw_button.setChecked(False)
+                self._source_rotation, self._source_flipped = rotation, flipped
+                self.video_label.set_saved_zone(self.zone)
         if state == "protected":
             deadline = metrics.get("preview_deadline")
             if deadline is None or deadline <= time.perf_counter() or image.isNull():
                 self._update_status_banner("degraded")
                 return
-            rotation = metrics.get("source_rotation", 0)
-            flipped = metrics.get("source_flipped", False)
-            if (rotation, flipped) != (self._source_rotation, self._source_flipped):
-                self.draw_button.setChecked(False)
-                self._source_rotation, self._source_flipped = rotation, flipped
-                self.video_label.set_saved_zone(self.zone)
             self._preview_deadline = deadline
             self._arm_preview_timer()
         else:
@@ -481,7 +490,9 @@ class MainWindow(QMainWindow):
 
     def on_camera_changed(self, _index):
         self.draw_button.setChecked(False)
-        self.preferences.save_camera(self.camera_combo.currentData())
+        current_device = self.camera_combo.currentData()
+        if isinstance(current_device, str) and not is_virtual_camera_device(self._camera_devices.get(current_device)):
+            self.preferences.save_camera(current_device)
         self._load_camera_settings()
         if self.worker is not None:
             self.start_camera()
@@ -537,10 +548,10 @@ class MainWindow(QMainWindow):
         self.on_protection_toggled(not covered)
 
     def on_protection_toggled(self, enabled):
-        if self.worker:
+        if self.worker and self.worker.running:
             self.worker.update_config(safe_mode=enabled)
             self._sync_output_status()
-        state = "paused_safe" if not enabled else "starting" if self.worker else "stopped"
+        state = "paused_safe" if not enabled else "starting" if (self.worker and self.worker.running) else "stopped"
         self._update_status_banner(state)
 
     def _mask_override(self):
@@ -763,6 +774,8 @@ class MainWindow(QMainWindow):
         self.flip_checkbox.setChecked(self._source_flipped)
         self.flip_checkbox.blockSignals(False)
         self.flip_checkbox.setEnabled(isinstance(device, str))
+        if hasattr(self, "rules_tab") and hasattr(self.rules_tab, "coordinates_button"):
+            self.rules_tab.coordinates_button.setEnabled(device is not None)
         self._update_zone_label()
 
     def _update_zone_label(self):
@@ -859,13 +872,14 @@ class MainWindow(QMainWindow):
         self.on_preset_changed(self.preset_combo.currentIndex())
 
     def _save_settings(self):
-        self.preferences.save_profile(self._current_profile())
+        if not getattr(self, "_loading_settings", False) and hasattr(self, "preferences"):
+            self.preferences.save_profile(self._current_profile())
 
     def closeEvent(self, event):
+        self._save_settings()
         if self.worker is not None:
             self._closing = True
             self._stop_camera()
             event.ignore()
             return
-        self._save_settings()
         event.accept()

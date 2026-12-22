@@ -30,11 +30,12 @@ def setup_logging(level: int = logging.INFO, log_file: str | Path | None = None)
         datefmt="%H:%M:%S",
     )
     
-    # Console handler (luôn bật)
-    console_handler = logging.StreamHandler(sys.stdout)
-    console_handler.setLevel(level)
-    console_handler.setFormatter(formatter)
-    root_logger.addHandler(console_handler)
+    # Console handler (bật khi stdout khả dụng; bỏ qua khi --windowed không có console)
+    if sys.stdout is not None:
+        console_handler = logging.StreamHandler(sys.stdout)
+        console_handler.setLevel(level)
+        console_handler.setFormatter(formatter)
+        root_logger.addHandler(console_handler)
     
     # File handler (nếu được chỉ định)
     if log_file:

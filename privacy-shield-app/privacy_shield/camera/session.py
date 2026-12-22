@@ -246,14 +246,14 @@ class CameraSession:
                 self.on_frame(frame, metrics)
 
     @staticmethod
-    def _estimate_pose(recognize, shape):
+    def _estimate_pose(recognize, shape, *, mirrored: bool = False):
         try:
-            return recognize.estimate_head_pose(shape, mirrored=False)
+            return recognize.estimate_head_pose(shape, mirrored=mirrored)
         except TypeError:
             pose = recognize.estimate_head_pose(shape)
-            return (3 - pose) if pose in (1, 2) else pose
+            return pose if mirrored else ((3 - pose) if pose in (1, 2) else pose)
 
-    def _emit_enrollment_guide(self, frame, faces, detected_pose, target_pose=-1):
+    def _emit_enrollment_guide(self, frame, faces, detected_pose, target_pose=-1, *, liveness_ok: bool = True):
         callback = self.on_enrollment_frame
         if callback is None:
             return
@@ -265,22 +265,29 @@ class CameraSession:
         scale = min(1.0, 320.0 / max(1, w))
         pw, ph = max(1, round(w * scale)), max(1, round(h * scale))
         guide = cv2.resize(frame, (pw, ph), interpolation=cv2.INTER_AREA) if scale < 1.0 else frame.copy()
-        guide = cv2.flip(guide, 1)
+        already_mirrored = bool(getattr(self, "_applied_flip", False))
+        if not already_mirrored:
+            guide = cv2.flip(guide, 1)
         if not faces:
             hint = "Chưa thấy khuôn mặt trong khung hình"
         elif len(faces) > 1:
             hint = "Chỉ để một khuôn mặt trong khung hình"
         else:
             fx, fy, fw, fh = faces[0]["bbox"]
-            gx2 = pw - round(fx * scale)
-            gx1 = pw - round((fx + fw) * scale)
+            if already_mirrored:
+                gx1, gx2 = round(fx * scale), round((fx + fw) * scale)
+            else:
+                gx2 = pw - round(fx * scale)
+                gx1 = pw - round((fx + fw) * scale)
             gy1, gy2 = round(fy * scale), round((fy + fh) * scale)
             pose_ok = detected_pose == target_pose if target_pose >= 0 else detected_pose in (0, 1, 2)
-            ready = min(fw, fh) >= 100 and pose_ok
+            ready = min(fw, fh) >= 100 and pose_ok and liveness_ok
             color = (152, 198, 140) if ready else (140, 185, 220)
             cv2.rectangle(guide, (max(0, gx1), max(0, gy1)), (min(pw - 1, gx2), min(ph - 1, gy2)), color, 2)
             if min(fw, fh) < 100:
                 hint = "Đưa khuôn mặt lại gần camera hơn"
+            elif not liveness_ok:
+                hint = "Cải thiện ánh sáng và tránh lóa kính để chụp mẫu"
             elif detected_pose == -2:
                 hint = "Giữ đầu ngang tầm mắt, tránh cúi hoặc ngửa quá nhiều"
             elif detected_pose == 1:
@@ -298,15 +305,20 @@ class CameraSession:
         if not enrolling and pose < 0:
             return
         recognize = self.pipeline.face_recognizer
+        liveness = getattr(recognize, "liveness_detector", None)
+        mirrored = bool(getattr(self, "_applied_flip", False))
         detected_pose = None
+        liveness_ok = True
         with self._pipeline_lock:
             faces = recognize.detect_faces(frame)
             if len(faces) == 1:
                 face = faces[0]
                 _, _, width, height = face["bbox"]
                 shape = face["face_object"]
-                detected_pose = self._estimate_pose(recognize, shape)
-                if pose >= 0 and min(width, height) >= 100 and detected_pose == pose:
+                detected_pose = self._estimate_pose(recognize, shape, mirrored=mirrored)
+                if liveness is not None:
+                    liveness_ok = bool(liveness.is_live_for_biometrics(frame, face["bbox"], face_object=shape))
+                if pose >= 0 and min(width, height) >= 100 and detected_pose == pose and liveness_ok:
                     with self._config_lock:
                         still_active = (pose, started) == (self.enroll_pose_index, self.enroll_start_time)
                     if not still_active:
@@ -314,11 +326,11 @@ class CameraSession:
                     success = recognize.register_face_pose(frame, face["bbox"], pose, face_object=shape)
                     if success:
                         if enrolling:
-                            self._emit_enrollment_guide(frame, faces, detected_pose, pose)
+                            self._emit_enrollment_guide(frame, faces, detected_pose, pose, liveness_ok=True)
                         self._finish_enrollment(pose, started, True, "Đã lấy mẫu")
                         return
         if enrolling:
-            self._emit_enrollment_guide(frame, faces, detected_pose, pose)
+            self._emit_enrollment_guide(frame, faces, detected_pose, pose, liveness_ok=liveness_ok)
         if pose >= 0 and time.monotonic() - started > 5:
             self._finish_enrollment(pose, started, False, "Cần đúng một khuôn mặt thật rõ nét, ở đúng góc")
 
@@ -412,6 +424,8 @@ class CameraSession:
                 except Exception:
                     logger.exception("Frame processing failed")
                     processed, metrics = self._fallback("error", "PROCESSING ERROR", "Không xử lý được khung hình")
+                metrics.setdefault("source_rotation", rotation)
+                metrics.setdefault("source_flipped", self._applied_flip)
                 self._publish(processed, metrics, captured_at)
         except Exception:
             logger.exception("Camera session failed")
