@@ -17,7 +17,10 @@ import cv2
 import numpy as np
 
 from privacy_shield.contracts import BBox
-from privacy_shield.inference.detection.semantic import SemanticVerifier
+from privacy_shield.inference.detection.semantic import (
+    SemanticVerifier,
+    suppress_dominated_by_unselected,
+)
 from privacy_shield.inference.detection.tuning import DocumentRecoveryTuning
 from privacy_shield.inference.onnx_text_detector import TextOrientationCandidate
 from privacy_shield.privacy.temporal_smoothing import calculate_iou
@@ -197,9 +200,16 @@ class DocumentRecoveryStage:
                 inv_mat = cv2.invertAffineTransform(mat)
 
             hits = primary.model.detect(rot_src, yolo_ids, primary.confidence, primary.iou)
-            verified = self.verifier.filter(
-                rot_src, hits, text_detector=text_detector, base_confidence=primary.confidence,
-                use_cache=False, raw_dark_frame=rot_dark,
+            sem_t = self.verifier.tuning
+            verified = suppress_dominated_by_unselected(
+                self.verifier.filter(
+                    rot_src, hits, text_detector=text_detector, base_confidence=primary.confidence,
+                    use_cache=False, raw_dark_frame=rot_dark,
+                ),
+                active_set,
+                min_winner_confidence=sem_t.unselected_suppression_confidence,
+                min_margin=sem_t.unselected_dominance_margin,
+                min_iou=sem_t.cross_class_iou,
             )
             recovered: list[dict[str, Any]] = []
             for hit in verified:

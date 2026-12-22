@@ -22,6 +22,7 @@ from privacy_shield.inference.detection import (
     SceneChangeMonitor,
     SemanticVerifier,
 )
+from privacy_shield.inference.detection.semantic import suppress_dominated_by_unselected
 from privacy_shield.inference.model_bundle import ModelManifest
 from privacy_shield.inference.onnx_text_detector import OnnxTextDetector
 from privacy_shield.inference.onnx_yolo import OnnxYolo
@@ -162,14 +163,17 @@ class Detector:
     def phone_model(self, model: Any) -> None:
         """Bind the phone reference and resolve its class id together, so they never drift."""
         phone_class_id = -1
+        screen_ids: tuple[int, ...] = ()
         names = getattr(model, "names", None)
         if model is not None and isinstance(names, Mapping):
             phone_ids = [index for index, name in names.items() if name == "cell phone"]
             if len(phone_ids) != 1:
                 raise ValueError("The reference model must contain exactly one cell phone class")
             phone_class_id = phone_ids[0]
+            screen_ids = tuple(sorted(index for index, name in names.items() if name in {"tv", "laptop"}))
         self._phone_model = model
         self._phone_class_id = phone_class_id
+        self._screen_class_ids = screen_ids
 
     @property
     def qr_backend(self) -> str:
@@ -281,12 +285,12 @@ class Detector:
 
         height, width = frame.shape[:2]
         frame_area = float(max(1, height * width))
+        sem_tuning = self.tuning.semantic
         verified = self.verifier.filter(
             frame, raw, text_detector=self.text_detector, base_confidence=self.confidence, use_cache=True,
         )
-        sem_tuning = self.tuning.semantic
         keep_conf = sem_tuning.unselected_suppression_confidence
-        phone_conf = sem_tuning.unselected_phone_confidence
+        phone_conf = min(self.confidence, sem_tuning.unselected_phone_confidence)
         unselected_phone_boxes: list[BBox] = (
             [d["bbox"] for d in verified if d["class_name"] == "cell phone" and float(d["confidence"]) >= phone_conf]
             if phone_unselected else []
@@ -295,7 +299,13 @@ class Detector:
             d["bbox"] for d in verified
             if selected_classes is None or d["class_name"] in selected_classes or float(d["confidence"]) >= keep_conf
         ]
-        detections = [d for d in verified if selected_classes is None or d["class_name"] in selected_classes]
+        detections = suppress_dominated_by_unselected(
+            verified,
+            selected_classes,
+            min_winner_confidence=keep_conf,
+            min_margin=sem_tuning.unselected_dominance_margin,
+            min_iou=sem_tuning.cross_class_iou,
+        )
 
         if learned_conf:
             minimum_area = frame_area * self.learned_confidence_min_box_fraction
@@ -315,21 +325,43 @@ class Detector:
                 extra.setdefault("source", "heuristic")
                 detections.append(extra)
 
-        if phone_unselected and any(d["class_name"] in TEXT_VERIFIED_CLASSES for d in detections):
+        if any(d["class_name"] in TEXT_VERIFIED_CLASSES for d in detections):
+            screen_boxes: list[BBox] = []
             if self.phone_model is not None and np.any(frame):
-                ref_phones = self.phone_model.detect(frame, [self._phone_class_id], self.confidence, self.iou)
-                unselected_phone_boxes.extend(
-                    d["bbox"] for d in ref_phones if float(d["confidence"]) >= phone_conf
-                )
-            if unselected_phone_boxes:
+                query_ids: list[int] = []
+                if phone_unselected:
+                    query_ids.append(self._phone_class_id)
+                query_ids.extend(self._screen_class_ids)
+                if query_ids:
+                    query_floor = phone_conf if phone_unselected else min(
+                        self.confidence, sem_tuning.unselected_screen_confidence,
+                    )
+                    ref_hits = self.phone_model.detect(frame, query_ids, query_floor, self.iou)
+                    if phone_unselected:
+                        unselected_phone_boxes.extend(
+                            d["bbox"] for d in ref_hits
+                            if d["class_name"] == "cell phone" and float(d["confidence"]) >= phone_conf
+                        )
+                    screen_boxes.extend(
+                        d["bbox"] for d in ref_hits
+                        if d["class_name"] in {"tv", "laptop"}
+                        and float(d["confidence"]) >= sem_tuning.unselected_screen_confidence
+                    )
+            if unselected_phone_boxes or screen_boxes:
                 detections = [
                     d for d in detections
                     if d["class_name"] not in TEXT_VERIFIED_CLASSES
-                    or not _overlaps_unselected_phone(
-                        d["bbox"],
-                        unselected_phone_boxes,
-                        min_iou=sem_tuning.unselected_phone_iou,
-                        min_cover_ratio=sem_tuning.unselected_phone_cover_ratio,
+                    or (
+                        not _overlaps_unselected_phone(
+                            d["bbox"],
+                            unselected_phone_boxes,
+                            min_iou=sem_tuning.unselected_phone_iou,
+                            min_cover_ratio=sem_tuning.unselected_phone_cover_ratio,
+                        )
+                        and not any(
+                            calculate_iou(d["bbox"], sb) >= sem_tuning.unselected_screen_iou
+                            for sb in screen_boxes
+                        )
                     )
                 ]
 

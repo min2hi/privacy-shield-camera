@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Collection, Sequence
 from typing import Any
 
 import cv2
@@ -11,9 +11,42 @@ import numpy as np
 from privacy_shield.contracts import BBox
 from privacy_shield.inference.detection.tuning import SemanticFilterTuning
 from privacy_shield.inference.onnx_text_detector import RoiTextLayout
+from privacy_shield.privacy.temporal_smoothing import calculate_iou
 
 TEXT_VERIFIED_CLASSES: frozenset[str] = frozenset({"id_card", "credit_card", "receipt", "document"})
 _ROI_CACHE_LIMIT = 32
+
+
+def suppress_dominated_by_unselected(
+    verified: Sequence[dict[str, Any]],
+    selected_classes: Collection[str] | None,
+    *,
+    min_winner_confidence: float,
+    min_margin: float,
+    min_iou: float,
+) -> list[dict[str, Any]]:
+    """Drop selected runner-up ghosts when a confident unselected class clearly owns the box."""
+    if selected_classes is None:
+        return list(verified)
+    unselected_winners = [
+        d for d in verified
+        if d["class_name"] not in selected_classes and float(d["confidence"]) >= min_winner_confidence
+    ]
+    if not unselected_winners:
+        return [d for d in verified if d["class_name"] in selected_classes]
+    kept: list[dict[str, Any]] = []
+    for det in verified:
+        if det["class_name"] not in selected_classes:
+            continue
+        conf = float(det["confidence"])
+        if any(
+            float(w["confidence"]) - conf >= min_margin
+            and calculate_iou(det["bbox"], w["bbox"]) >= min_iou
+            for w in unselected_winners
+        ):
+            continue
+        kept.append(det)
+    return kept
 
 
 def roi_layout(text_detector: Any, frame: np.ndarray, bbox: BBox) -> RoiTextLayout:
