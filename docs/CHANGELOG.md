@@ -1,9 +1,10 @@
 # Changelog
 
-## 2026-12-22 - Khắc phục che nhầm màn hình điện thoại khi tắt quy tắc `Điện thoại`
+## 2026-12-22 - Khắc phục che nhầm màn hình điện thoại & cô lập chéo toàn bộ quy tắc
 
-- **Loại trừ chéo điện thoại không được chọn (`object_detector.py`, `semantic.py`, `tuning.py`):** Khi người dùng bỏ tích `Điện thoại` nhưng bật các quy tắc thẻ/giấy tờ, nếu phát sinh ứng viên `id_card`/`credit_card`/`receipt`/`document`, detector đối chiếu lười (0 ms khi không có ứng viên) với `phone_model` (`yolov8n.onnx`) để loại bỏ hộp trùng hoặc nằm gọn trong thân/màn hình điện thoại (`IoU >= 0.40` hoặc tỷ lệ bao phủ `>= 0.75`), đồng thời vẫn giữ nguyên phát hiện `qr_code` hiển thị trên màn hình và thẻ thật cầm cạnh điện thoại.
-- **Mở rộng lọc bảng tối nhiều dòng & nền OLED đen (`SemanticVerifier`):** Hạ `menu_board_min_aspect` xuống `0.40` để loại màn hình chat dọc nền tối `>= 5` dòng khỏi lớp thẻ ID-1, và thêm `document_min_value = 45.0` để không nhận nhầm màn hình OLED nền đen (`V < 45`) thành giấy in/hóa đơn.
+- **Loại trừ chéo điện thoại nền sáng/tối & màn hình máy tính nền (`object_detector.py`, `tuning.py`):** Khi bỏ tích `Điện thoại`, detector đối chiếu lười với `phone_model` ở ngưỡng `0.25` (bao phủ cả giao diện Light Mode lẫn Dark Mode) và các lớp màn hình điện tử `tv`/`laptop` (`>= 0.45`) để hủy các ứng viên thẻ/giấy tờ trùng vùng, đồng thời vẫn che chuẩn `qr_code` hiển thị trên màn hình và thẻ thật cầm cạnh thiết bị.
+- **Khử hộp á quân chồng lấn giữa các lớp (`suppress_dominated_by_unselected` trong `semantic.py`, `documents.py`):** Khi một đối tượng đã được xác định rõ thuộc một lớp đang tắt (`confidence >= 0.72`, hơn lớp á quân `>= 0.15` tại `IoU >= 0.55`), hộp bóng mờ của lớp á quân trên cùng vật thể bị triệt tiêu để không che nhầm sang quy tắc khác đang bật; đồng thời giữ nguyên cơ chế fail-safe `CLOSEUP_PRIORITY` cho vật in dí sát tràn khung hoặc bị ngón tay che góc.
+- **Mở rộng lọc bảng tối nhiều dòng sang màn hình ngang & nền OLED đen (`SemanticVerifier`):** Mở dải tỷ lệ `menu_board` thành `0.40..2.40` (chặn cả màn hình chat dọc lẫn màn hình máy tính widescreen 16:9/16:10 nền tối `>= 5` dòng) và thêm `document_min_value = 45.0` loại nền OLED đen khỏi lớp giấy in/hóa đơn.
 
 ## 2026-12-20 - Hoàn thiện kiến trúc (branch `refactor/architecture-hardening`)
 

@@ -604,3 +604,105 @@ def test_dark_portrait_chat_phone_is_not_masked_as_card_when_phone_rule_disabled
 
     selected = ["qr_code", "id_card", "credit_card", "receipt", "document"]
     assert pipeline.detector.detect(canvas, selected_classes=selected) == []
+
+
+def test_identified_document_is_not_relabeled_as_card_or_receipt_when_document_rule_disabled():
+    """When a visible-boundary A4 sheet is identified as 'document' while 'document' is unchecked,
+    it must not be relabeled into 'receipt', 'id_card' or 'credit_card'; whereas an unclassifiable
+    edge-overflowing close-up sheet still fails safe under CLOSEUP_PRIORITY."""
+    import cv2
+    from privacy_shield.bootstrap import build_pipeline
+    from privacy_shield.storage.config import APP_ROOT, ConfigLoader
+
+    pipeline = build_pipeline(ConfigLoader(APP_ROOT / "configs" / "default.yaml"))
+    scene = np.full((720, 1280, 3), (70, 75, 84), dtype=np.uint8)
+    a4 = np.full((340, 250, 3), (244, 246, 248), dtype=np.uint8)
+    cv2.rectangle(a4, (2, 2), (247, 337), (60, 65, 72), 2)
+    cv2.putText(a4, "TAI LIEU HOP", (20, 36), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (22, 25, 30), 2)
+    for idx in range(9):
+        cv2.putText(
+            a4, f"Muc {idx + 1}: Noi dung bao cao ky thuat", (16, 72 + idx * 28),
+            cv2.FONT_HERSHEY_SIMPLEX, 0.36, (35, 40, 46), 1,
+        )
+    scene[190:530, 515:765] = a4
+
+    assert pipeline.detector.detect(scene, selected_classes=["receipt", "id_card", "credit_card", "qr_code"]) == []
+    pipeline.detector.reset_caches()
+    with_doc = pipeline.detector.detect(scene, selected_classes=["document"])
+    assert any(d["class_name"] == "document" for d in with_doc)
+
+
+def test_cross_class_nms_prevents_runner_up_class_leak_when_winning_class_disabled():
+    """OnnxYolo per-class NMS can emit both 'receipt' (0.91) and 'document' (0.66) on the exact same
+    physical sheet. When 'receipt' is unchecked, the dominated runner-up 'document' ghost must not leak."""
+    from privacy_shield.inference.object_detector import Detector
+    from privacy_shield.inference.onnx_yolo import OnnxYolo
+
+    class OverlappingOnnxYolo(OnnxYolo):
+        def __init__(self):
+            self.names = {0: "id_card", 1: "credit_card", 2: "cell phone", 3: "receipt", 4: "document"}
+
+        def detect(self, _frame, classes, _conf, _iou):
+            proposals = [
+                (3, {"class_name": "receipt", "confidence": 0.91, "bbox": (368, 219, 428, 322)}),
+                (4, {"class_name": "document", "confidence": 0.66, "bbox": (366, 219, 431, 323)}),
+                (0, {"class_name": "id_card", "confidence": 0.85, "bbox": (100, 120, 300, 240)}),
+                (1, {"class_name": "credit_card", "confidence": 0.62, "bbox": (102, 122, 298, 239)}),
+            ]
+            return [dict(item) for cid, item in proposals if classes is None or cid in classes]
+
+    det = Detector.from_backend(OverlappingOnnxYolo(), learned_confidence={"cell phone": 1.0})
+    frame = np.full((480, 640, 3), 120, dtype=np.uint8)
+
+    # Winning classes ('receipt' and 'id_card') unchecked: dominated runner-up ghosts must NOT leak!
+    runner_ups = det.detect(frame, selected_classes=["document", "credit_card"], use_heuristics=False)
+    assert runner_ups == []
+
+    # When winning classes ARE checked, they are returned normally.
+    winners = det.detect(frame, selected_classes=["receipt", "id_card"], use_heuristics=False)
+    assert [d["class_name"] for d in winners] == ["receipt", "id_card"]
+
+
+def test_widescreen_dark_monitor_is_not_masked_as_credit_card():
+    """A 16:10 dark monitor/code window in the background must not be masked as a credit card."""
+    import cv2
+    from privacy_shield.bootstrap import build_pipeline
+    from privacy_shield.storage.config import APP_ROOT, ConfigLoader
+
+    pipeline = build_pipeline(ConfigLoader(APP_ROOT / "configs" / "default.yaml"))
+    scene = np.full((720, 1280, 3), (110, 115, 122), dtype=np.uint8)
+    cv2.rectangle(scene, (80, 60), (620, 400), (25, 28, 32), -1)
+    cv2.rectangle(scene, (96, 76), (604, 380), (30, 32, 38), -1)
+    cv2.rectangle(scene, (310, 400), (390, 455), (45, 48, 54), -1)
+    cv2.rectangle(scene, (250, 455), (450, 470), (55, 58, 64), -1)
+    for idx in range(7):
+        cv2.putText(
+            scene, f"Menu Option {idx + 1} - Dashboard Analytics Overview", (118, 120 + idx * 36),
+            cv2.FONT_HERSHEY_SIMPLEX, 0.48, (210, 218, 228), 1,
+        )
+
+    assert pipeline.detector.detect(scene) == []
+
+
+def test_light_mode_phone_is_not_masked_as_document_when_phone_rule_disabled():
+    """When 'cell phone' is unchecked, a light-mode phone screen where phone_model scores
+    0.26..0.44 (>= base confidence 0.25) must still veto false 'document'/'receipt' masks."""
+    from types import SimpleNamespace
+
+    from privacy_shield.inference.object_detector import Detector
+
+    class PrimaryBackend:
+        names = {0: "id_card", 1: "credit_card", 2: "cell phone", 3: "receipt", 4: "document"}
+
+        def detect(self, _frame, _classes, _conf, _iou):
+            return [{"class_name": "document", "confidence": 0.68, "bbox": (443, 119, 761, 537)}]
+
+    phone_ref = SimpleNamespace(
+        names={67: "cell phone"},
+        detect=lambda _f, _c, _conf, _iou: [
+            {"class_name": "cell phone", "confidence": 0.27, "bbox": (435, 110, 765, 545)}
+        ],
+    )
+    det = Detector.from_backend(PrimaryBackend(), phone_model=phone_ref, learned_confidence={"cell phone": 1.0})
+    frame = np.full((720, 1280, 3), 120, dtype=np.uint8)
+    assert det.detect(frame, selected_classes=["document", "receipt", "id_card", "credit_card"], use_heuristics=False) == []
