@@ -172,9 +172,15 @@ class SemanticVerifier:
                     patch = dark_ref[max(0, y1): min(height, y2), max(0, x1): min(width, x2)]
                     if patch.size > 0:
                         hsv = cv2.cvtColor(patch, cv2.COLOR_BGR2HSV)
-                        if (
-                            float(np.median(hsv[:, :, 1])) > t.document_max_saturation
-                            or float(np.median(hsv[:, :, 2])) < t.document_min_value
+                        med_s = float(np.median(hsv[:, :, 1]))
+                        med_v = float(np.median(hsv[:, :, 2]))
+                        is_pastel_note = (
+                            med_v >= t.sticky_note_min_value
+                            and med_s <= t.sticky_note_max_saturation
+                            and float(np.std(hsv[:, :, 1])) <= t.sticky_note_max_std_saturation
+                        )
+                        if med_v < t.document_min_value or (
+                            med_s > t.document_max_saturation and not is_pastel_note
                         ):
                             continue
             elif conf < base_confidence:

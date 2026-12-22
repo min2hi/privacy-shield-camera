@@ -13,10 +13,14 @@ class SceneChangeMonitor:
         self.tuning = tuning
         self._qr_ref: np.ndarray | None = None
         self._doc_ref: np.ndarray | None = None
+        self._active_ref: np.ndarray | None = None
+        self.active_changed: bool = True
 
     def reset(self) -> None:
         self._qr_ref = None
         self._doc_ref = None
+        self._active_ref = None
+        self.active_changed = True
 
     def update(self, frame: np.ndarray) -> tuple[bool, bool]:
         """Return ``(qr_scene_changed, document_scene_changed)`` against each stage's last reference frame."""
@@ -41,5 +45,14 @@ class SceneChangeMonitor:
             )
         if doc_changed:
             self._doc_ref = thumb
+
+        if self._active_ref is None or self._active_ref.shape != thumb.shape:
+            active_changed = True
+        else:
+            active_delta = np.abs(thumb - self._active_ref)
+            active_changed = float(np.max(active_delta)) > t.active_recovery_max_delta
+        if active_changed or doc_changed:
+            self._active_ref = thumb
+        self.active_changed = active_changed or doc_changed
 
         return qr_changed, doc_changed

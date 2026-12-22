@@ -30,6 +30,7 @@ class SceneChangeTuning:
     qr_max_delta: float = 10.0
     document_mean_delta: float = 5.5
     document_max_delta: float = 16.0
+    active_recovery_max_delta: float = 6.0
 
 
 @dataclass(frozen=True, slots=True)
@@ -64,16 +65,19 @@ class SemanticFilterTuning:
     # Invariant B: tall slabs must carry text across the whole card body.
     slab_min_area: float = 0.10
     slab_min_height_factor: float = 1.05
-    # Documents/receipts are paper: reject saturated or pitch-black (OLED/chalkboard) surfaces.
+    # Documents/receipts are paper (including bright uniform pastel sticky notes); reject OLED/saturated graphics.
     document_max_saturation: float = 75.0
     document_min_value: float = 45.0
+    sticky_note_min_value: float = 195.0
+    sticky_note_max_saturation: float = 165.0
+    sticky_note_max_std_saturation: float = 42.0
     # Unselected proposals above this score suppress heuristic duplicates and runner-up ghosts.
     unselected_suppression_confidence: float = 0.72
     unselected_dominance_margin: float = 0.15
     cross_class_iou: float = 0.55
     # Unselected 'cell phone' boxes suppress overlapping card/document hallucinations without dropping smaller cards on a phone.
     unselected_phone_confidence: float = 0.25
-    unselected_phone_iou: float = 0.47
+    unselected_phone_iou: float = 0.44
     unselected_phone_cover_ratio: float = 0.75
     unselected_phone_min_area_ratio: float = 0.52
     # Electronic monitor/laptop screens ('tv', 'laptop') are never paper cards/documents.

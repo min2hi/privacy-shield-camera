@@ -69,7 +69,7 @@ class OnnxTextDetector:
             model_path,
             threads=threads,
             device=device,
-            strict_cuda=True,
+            strict_cuda=False,
         )
         inputs = self.session.get_inputs()
         outputs = self.session.get_outputs()
@@ -448,7 +448,8 @@ class OnnxTextDetector:
             if med_v < 110.0:
                 continue
             is_bright_paper = med_v >= 165.0 and med_s <= 48.0
-            if not (std_s <= 75.0 if is_bright_paper else std_s <= 38.0):
+            is_pastel_note = med_v >= 195.0 and med_s <= 165.0 and std_s <= 42.0
+            if not (is_pastel_note or (std_s <= 75.0 if is_bright_paper else std_s <= 38.0)):
                 continue
 
             # If centered inside a user's torso zone, reject clothing graphics on shirts/hoodies

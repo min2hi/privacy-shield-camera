@@ -10,7 +10,6 @@ from collections.abc import Collection, Mapping, Sequence
 from pathlib import Path
 from typing import Any, cast
 
-import cv2
 import numpy as np
 
 from privacy_shield.contracts import BBox, Detection
@@ -39,48 +38,66 @@ __all__ = ["EXPERIMENTAL_CLASSES", "HYBRID_PRIVACY_CLASSES", "TEXT_VERIFIED_CLAS
 
 
 def _overlaps_unselected_phone(
-    box: BBox,
+    det: Mapping[str, Any],
     phone_boxes: Sequence[BBox],
     *,
     min_iou: float,
     min_cover_ratio: float,
     min_area_ratio: float = 0.52,
 ) -> bool:
+    box: BBox = det["bbox"]
     x1, y1, x2, y2 = box
     area = max(1, (x2 - x1) * (y2 - y1))
+    cls_name = det.get("class_name")
+    source = det.get("source")
+    conf = float(det.get("confidence", 0.0))
     for px1, py1, px2, py2 in phone_boxes:
         if calculate_iou(box, (px1, py1, px2, py2)) >= min_iou:
             return True
-        phone_area = max(1, (px2 - px1) * (py2 - py1))
-        if area < phone_area * min_area_ratio:
-            continue
         inter = max(0, min(x2, px2) - max(x1, px1)) * max(0, min(y2, py2) - max(y1, py1))
-        if inter / area >= min_cover_ratio:
-            return True
+        cover = inter / area
+        if cover < min_cover_ratio:
+            continue
+        phone_area = max(1, (px2 - px1) * (py2 - py1))
+        if (
+            area < phone_area * min_area_ratio
+            and cls_name in {"id_card", "credit_card"}
+            and source != "text_cluster"
+            and conf >= 0.74
+            and cover < 0.97
+        ):
+            continue
+        return True
     return False
 
 
 def _overlaps_electronic_screen(
-    frame: np.ndarray,
-    box: BBox,
+    det: Mapping[str, Any],
     screen_boxes: Sequence[BBox],
     *,
     min_iou: float,
 ) -> bool:
     if not screen_boxes:
         return False
-    fh, fw = frame.shape[:2]
-    x1, y1 = max(0, box[0]), max(0, box[1])
-    x2, y2 = min(fw, box[2]), min(fh, box[3])
+    box: BBox = det["bbox"]
+    x1, y1, x2, y2 = box
     area = max(1, (x2 - x1) * (y2 - y1))
+    cls_name = det.get("class_name")
+    source = det.get("source")
+    conf = float(det.get("confidence", 0.0))
     for sx1, sy1, sx2, sy2 in screen_boxes:
-        if calculate_iou(box, (sx1, sy1, sx2, sy2)) < min_iou:
+        inter = max(0, min(x2, sx2) - max(x1, sx1)) * max(0, min(y2, sy2) - max(y1, sy1))
+        cover = inter / area
+        if calculate_iou(box, (sx1, sy1, sx2, sy2)) < min_iou and cover < 0.75:
             continue
         screen_area = max(1, (sx2 - sx1) * (sy2 - sy1))
-        if area < screen_area * 0.75 and x2 > x1 and y2 > y1:
-            hsv = cv2.cvtColor(frame[y1:y2, x1:x2], cv2.COLOR_BGR2HSV)
-            if float(np.median(hsv[:, :, 2])) >= 165.0 and float(np.median(hsv[:, :, 1])) <= 48.0:
-                continue
+        if (
+            area < screen_area * 0.35
+            and cls_name in {"id_card", "credit_card"}
+            and source != "text_cluster"
+            and conf >= 0.74
+        ):
+            continue
         return True
     return False
 
@@ -395,15 +412,14 @@ class Detector:
                     if d["class_name"] not in TEXT_VERIFIED_CLASSES
                     or (
                         not _overlaps_unselected_phone(
-                            d["bbox"],
+                            d,
                             unselected_phone_boxes,
                             min_iou=sem_tuning.unselected_phone_iou,
                             min_cover_ratio=sem_tuning.unselected_phone_cover_ratio,
                             min_area_ratio=sem_tuning.unselected_phone_min_area_ratio,
                         )
                         and not _overlaps_electronic_screen(
-                            frame,
-                            d["bbox"],
+                            d,
                             screen_boxes,
                             min_iou=sem_tuning.unselected_screen_iou,
                         )
@@ -439,6 +455,6 @@ class Detector:
         extra.extend(self.documents.detect(
             frame, selected_classes, text_detector=self.text_detector, primary=primary,
             excluded_zones=excluded_zones, known=[*existing, *extra], semantic_boxes=semantic_boxes,
-            scene_changed=doc_changed,
+            scene_changed=doc_changed, active_changed=self.scene.active_changed,
         ))
         return extra

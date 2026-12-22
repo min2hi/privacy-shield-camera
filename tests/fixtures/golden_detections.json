@@ -12073,6 +12073,17 @@
     {
      "class_name": "id_card",
      "bbox": [
+      764,
+      148,
+      880,
+      317
+     ],
+     "confidence": 0.3544,
+     "source": "heuristic"
+    },
+    {
+     "class_name": "id_card",
+     "bbox": [
       56,
       103,
       242,
@@ -12354,6 +12365,17 @@
      ],
      "confidence": 0.9514,
      "source": "model"
+    },
+    {
+     "class_name": "id_card",
+     "bbox": [
+      716,
+      105,
+      960,
+      369
+     ],
+     "confidence": 0.5673,
+     "source": "heuristic"
     },
     {
      "class_name": "id_card",

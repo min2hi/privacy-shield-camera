@@ -81,6 +81,6 @@ face_recognition:
     manifest_path: "models/optimized/face_liveness_minifasnet.manifest.json"
     min_live_prob: 0.50
   template_path: "configs/registered_face.npy"
-  threshold: 1.15            # Ngưỡng khoảng cách Euclidean (Chuẩn MobileFaceNet L2: 1.05 - 1.15)
+  threshold: 1.04            # Ngưỡng khoảng cách Euclidean L2 chặt (chặn nhận nhầm người lạ trong khung hình)
   mask_owner: true           # Tự động che khuôn mặt chủ sở hữu nếu phát hiện khớp mẫu
   mask_stranger: true        # Cùng mask_owner tạo chế độ che mọi mặt, không cần đăng ký

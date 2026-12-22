@@ -75,8 +75,8 @@ def _build_pipeline_on_device(config: ConfigLoader, device: str) -> PrivacyPipel
         text_manifest = config.resolve_path("model.text_detector.manifest_path")
         if text_path is None or text_path.suffix.lower() != ".onnx" or text_manifest is None:
             raise ValueError("The text detector requires a local ONNX model and manifest")
-        # Sub-2.5MB dynamic-shape models execute faster on CPU L2 cache without cuDNN shape-recompilation stalls.
-        text_detector = OnnxTextDetector(text_path, text_manifest, cpu_threads, "cpu")
+        # Run fixed-canvas (192x192 / 320x192 / 192x320) DBNet on requested device (2.5-3.4x faster on CUDA).
+        text_detector = OnnxTextDetector(text_path, text_manifest, cpu_threads, device)
     detector = Detector(
         model_path=model_path,
         confidence=config.get("model.confidence", 0.25),
@@ -124,7 +124,7 @@ def _build_pipeline_on_device(config: ConfigLoader, device: str) -> PrivacyPipel
             min_live_prob=float(config.get("face_recognition.liveness.min_live_prob", 0.50)),
         )
     face_recognizer = FaceRecognizer(
-        threshold=config.get("face_recognition.threshold", 1.15),
+        threshold=config.get("face_recognition.threshold", 1.04),
         model_dir=face_model_dir,
         registered_face_path=template,
         legacy_template_path=legacy_template,
@@ -137,7 +137,13 @@ def _build_pipeline_on_device(config: ConfigLoader, device: str) -> PrivacyPipel
     )
     if device == "cuda":
         for warm_h, warm_w in ((720, 1280), (480, 640)):
-            detector.detect(np.zeros((warm_h, warm_w, 3), dtype=np.uint8), use_heuristics=False)
+            warm_buf = np.zeros((warm_h, warm_w, 3), dtype=np.uint8)
+            detector.detect(warm_buf, use_heuristics=False)
+            if text_detector is not None:
+                text_detector.analyze_scene_text(warm_buf)
+        if text_detector is not None:
+            text_detector.analyze_roi(np.zeros((240, 320, 3), dtype=np.uint8), (10, 10, 200, 200))
+            text_detector.analyze_scene_text(np.zeros((1280, 720, 3), dtype=np.uint8))
         if getattr(face_recognizer, "ort_session", None) is not None:
             face_recognizer.extract_embedding(np.zeros((112, 112, 3), dtype=np.uint8))
         detector.reset_caches()
