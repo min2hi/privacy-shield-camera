@@ -159,7 +159,7 @@ class ConfigLoader:
             if not isinstance(self.get(bool_key, True), bool):
                 errors.append(f"{bool_key} phải là true hoặc false")
 
-        face_thresh = self.get("face_recognition.threshold", 1.15)
+        face_thresh = self.get("face_recognition.threshold", 1.04)
         if not isinstance(face_thresh, (int, float)) or isinstance(face_thresh, bool) or face_thresh <= 0:
             errors.append("face_recognition.threshold phải là số > 0")
 

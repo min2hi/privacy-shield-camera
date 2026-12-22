@@ -24,7 +24,10 @@ from privacy_shield.inference.detection.tuning import (
     SemanticFilterTuning,
 )
 from privacy_shield.inference.face_recognizer import FaceRecognizer
-from privacy_shield.inference.object_detector import _overlaps_unselected_phone
+from privacy_shield.inference.object_detector import (
+    _overlaps_electronic_screen,
+    _overlaps_unselected_phone,
+)
 from privacy_shield.inference.onnx_text_detector import RoiTextLayout
 from privacy_shield.inference.onnx_yolo import OnnxYolo
 from privacy_shield.privacy.face_policy import face_masks
@@ -39,12 +42,14 @@ def shared_pipeline() -> PrivacyPipeline:
 
 
 def test_real_card_on_or_across_unselected_phone_is_not_suppressed():
-    """A smaller physical card inside a clear phone case or sticking across a phone edge must stay masked."""
+    """Physical cards on/across unselected phones stay masked, while light-mode phone UIs & monitor windows are suppressed."""
     phone_box = (422, 5, 762, 625)  # area = 340 * 620 = 210,800
-    card_in_case = (475, 340, 715, 490)  # area = 240 * 150 = 36,000 (ratio ~0.17, IoU ~0.17, cover = 1.0)
-    card_across_edge = (580, 340, 820, 500)  # sticking out right edge (IoU ~0.15, cover ~0.76)
-    full_phone_screen = (430, 14, 738, 617)  # light/dark phone screen UI (IoU ~0.88, ratio ~0.88)
-    half_phone_chat = (528, 237, 901, 620)  # rotated Messenger chat list (IoU ~0.49, ratio ~0.56)
+    card_in_case = {"class_name": "id_card", "confidence": 0.805, "bbox": (427, 328, 742, 638), "source": "heuristic"}
+    card_across_edge = {"class_name": "id_card", "confidence": 0.901, "bbox": (586, 334, 822, 502), "source": "heuristic"}
+    full_phone_screen = {"class_name": "document", "confidence": 0.94, "bbox": (430, 14, 738, 617), "source": None}
+    half_phone_chat = {"class_name": "credit_card", "confidence": 0.62, "bbox": (528, 237, 901, 620), "source": None}
+    light_phone_cluster = {"class_name": "document", "confidence": 0.82, "bbox": (440, 80, 730, 310), "source": "text_cluster"}
+    phone_sub_ui_ghost = {"class_name": "credit_card", "confidence": 0.64, "bbox": (445, 110, 735, 290), "source": None}
 
     tuning = SemanticFilterTuning()
     assert not _overlaps_unselected_phone(
@@ -56,7 +61,7 @@ def test_real_card_on_or_across_unselected_phone_is_not_suppressed():
     )
     assert not _overlaps_unselected_phone(
         card_across_edge,
-        [phone_box],
+        [(422, 5, 808, 627)],
         min_iou=tuning.unselected_phone_iou,
         min_cover_ratio=tuning.unselected_phone_cover_ratio,
         min_area_ratio=tuning.unselected_phone_min_area_ratio,
@@ -75,6 +80,29 @@ def test_real_card_on_or_across_unselected_phone_is_not_suppressed():
         min_cover_ratio=tuning.unselected_phone_cover_ratio,
         min_area_ratio=tuning.unselected_phone_min_area_ratio,
     )
+    assert _overlaps_unselected_phone(
+        light_phone_cluster,
+        [phone_box],
+        min_iou=tuning.unselected_phone_iou,
+        min_cover_ratio=tuning.unselected_phone_cover_ratio,
+        min_area_ratio=tuning.unselected_phone_min_area_ratio,
+    )
+    assert _overlaps_unselected_phone(
+        phone_sub_ui_ghost,
+        [phone_box],
+        min_iou=tuning.unselected_phone_iou,
+        min_cover_ratio=tuning.unselected_phone_cover_ratio,
+        min_area_ratio=tuning.unselected_phone_min_area_ratio,
+    )
+
+    # Light-mode browser/docs window covering 68% of monitor+stand OR laptop display panel must be suppressed!
+    monitor_box = (80, 60, 620, 470)  # includes monitor stand
+    white_browser_doc = {"class_name": "document", "confidence": 0.85, "bbox": (96, 76, 604, 380), "source": None}
+    laptop_panel_cluster = {"class_name": "document", "confidence": 0.82, "bbox": (110, 80, 580, 250), "source": "text_cluster"}
+    small_real_card_in_front = {"class_name": "id_card", "confidence": 0.88, "bbox": (240, 180, 440, 305), "source": None}
+    assert _overlaps_electronic_screen(white_browser_doc, [monitor_box], min_iou=tuning.unselected_screen_iou)
+    assert _overlaps_electronic_screen(laptop_panel_cluster, [monitor_box], min_iou=tuning.unselected_screen_iou)
+    assert not _overlaps_electronic_screen(small_real_card_in_front, [monitor_box], min_iou=tuning.unselected_screen_iou)
 
 
 def test_bright_square_wall_calendar_is_not_masked_as_card(shared_pipeline: PrivacyPipeline):
@@ -516,3 +544,83 @@ def test_bootstrap_falls_back_to_cpu_when_bundled_cuda_driver_unavailable(monkey
     monkeypatch.setattr(boot_mod, "OnnxYolo", fail_on_cuda)
     pipe = boot_mod.build_pipeline(config)
     assert pipe.detector.device == "cpu"
+
+
+def test_stationary_recovery_and_face_jitter_do_not_thrash_document_analysis():
+    """Stationary documents and ±3 px face torso-zone jitter must not re-run _analyse on every frame."""
+    verifier = SemanticVerifier(SemanticFilterTuning())
+    stage = DocumentRecoveryStage(DocumentRecoveryTuning(), verifier)
+    frame = np.full((480, 640, 3), 120, dtype=np.uint8)
+    calls = 0
+
+    class CountingTextDetector:
+        def analyze_scene_text(self, *_a, **_kw):
+            nonlocal calls
+            calls += 1
+            return [(100, 100, 420, 320)], []
+
+    td = CountingTextDetector()
+    # Frame 0: initial scan
+    stage.detect(
+        frame, ["document"], text_detector=td, primary=None,
+        excluded_zones=[(120, 200, 360, 470)], known=(), semantic_boxes=(),
+        scene_changed=True, active_changed=True,
+    )
+    assert calls == 1
+
+    # Frames 1..10: stationary document (scene_changed=False, active_changed=False) with ±3 px face torso jitter
+    for jitter in range(-3, 4):
+        res = stage.detect(
+            frame, ["document"], text_detector=td, primary=None,
+            excluded_zones=[(120 + jitter, 200 + jitter, 360 + jitter, 470)], known=(), semantic_boxes=(),
+            scene_changed=False, active_changed=False,
+        )
+        assert len(res) == 1
+    assert calls == 1, f"Stationary document + ±3px face jitter thrashed _analyse {calls} times!"
+
+    # Moving document (active_changed=True even when below coarse doc_changed) MUST refresh immediately
+    stage.detect(
+        frame, ["document"], text_detector=td, primary=None,
+        excluded_zones=[(120, 200, 360, 470)], known=(), semantic_boxes=(),
+        scene_changed=False, active_changed=True,
+    )
+    assert calls == 2
+
+
+def test_live_face_under_presentation_slide_banner_is_not_vetoed_as_poster():
+    """A real person (p_live ~ 0.18) sitting below a slide/banner header must NOT be dropped by poster text veto."""
+    from privacy_shield.inference.onnx_face_liveness import OnnxFaceLiveness
+
+    liveness = object.__new__(OnnxFaceLiveness)
+    liveness.min_live_prob = 0.50
+    # Backlit human at 2m distance in front of projector screen: p_live = 0.18
+    liveness.predict_proba = lambda *_a, **_kw: (0.40, 0.18, 0.42)  # type: ignore[method-assign]
+    valid_face = np.array([250, 180, 120, 140, 285, 225, 335, 225, 310, 255, 290, 285, 330, 285, 0.91], np.float32)
+    slide_text_det = SimpleNamespace(has_printed_text=lambda *_a, **_kw: True)
+    frame = np.full((720, 1280, 3), 180, dtype=np.uint8)
+
+    assert liveness.is_live_human_face(frame, [250, 180, 120, 140], face_object=valid_face, text_detector=slide_text_det)
+
+
+def test_default_biometric_threshold_rejects_impostor_at_1_11_distance():
+    """Default face_recognition.threshold must be <= 1.05 so impostors scoring 1.11 are never unmasked as owner."""
+    config = ConfigLoader(APP_ROOT / "configs" / "default.yaml")
+    threshold = float(config.get("face_recognition.threshold"))
+    assert threshold <= 1.05, f"Biometric threshold {threshold} is too loose (allows ~11.9% impostor FAR)"
+
+
+def test_bright_yellow_sticky_note_with_printed_password_is_accepted_as_document():
+    """Bright yellow 3M Post-it notes (high S ~ 150, very high V >= 200, uniform color) must pass document filter."""
+    verifier = SemanticVerifier(SemanticFilterTuning())
+    # Classic yellow Post-it: BGR=(95, 240, 250) -> HSV S ~ 158, V = 250, std_S = 0
+    frame = np.full((480, 640, 3), 120, dtype=np.uint8)
+    cv2.rectangle(frame, (180, 120), (420, 340), (95, 240, 250), -1)
+
+    class StickyTextDetector:
+        def analyze_roi(self, *_a):
+            return RoiTextLayout(True, True, 3, 0.20, 0.80)
+
+    raw = [{"class_name": "document", "confidence": 0.86, "bbox": (180, 120, 420, 340)}]
+    kept = verifier.filter(frame, raw, text_detector=StickyTextDetector(), base_confidence=0.25, use_cache=False)
+    assert len(kept) == 1, "Yellow Post-it note with password text was rejected by saturation filter!"
+

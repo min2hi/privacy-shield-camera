@@ -68,6 +68,7 @@ class DocumentRecoveryStage:
         known: Sequence[dict[str, Any]],
         semantic_boxes: Sequence[BBox],
         scene_changed: bool,
+        active_changed: bool = False,
     ) -> list[dict[str, Any]]:
         """Return new document detections not already explained by ``known``."""
         active = [c for c in CLOSEUP_PRIORITY if wanted is None or c in wanted]
@@ -77,24 +78,28 @@ class DocumentRecoveryStage:
         all_known = list(known)
         non_qr_known_boxes = [d["bbox"] for d in all_known if d.get("class_name") != "qr_code"]
         known_boxes = list({*semantic_boxes, *non_qr_known_boxes})
-        zones_key = tuple((int(z[0]), int(z[1]), int(z[2]), int(z[3])) for z in excluded_zones)
+        raw_zones = tuple((int(z[0]), int(z[1]), int(z[2]), int(z[3])) for z in excluded_zones)
+        zones_changed = len(raw_zones) != len(self._previous_zones) or any(
+            max(abs(a[0] - b[0]), abs(a[1] - b[1]), abs(a[2] - b[2]), abs(a[3] - b[3])) > 16
+            for a, b in zip(raw_zones, self._previous_zones, strict=True)
+        )
         conf_key = (round(primary.confidence, 4), round(primary.iou, 4)) if primary is not None else None
         rules_key: tuple[object, ...] = (*active, conf_key)
         has_active_recovery = bool(self._clusters or self._canonical)
         if (
             scene_changed
-            or has_active_recovery
+            or (has_active_recovery and active_changed)
             or self._tick % t.refresh_interval == 0
             or len(known_boxes) < self._previous_known
-            or zones_key != self._previous_zones
+            or zones_changed
             or rules_key != self._previous_rules
         ):
             self._clusters, self._canonical = self._analyse(
                 frame, text_detector, primary, active, excluded_zones, known_boxes,
             )
+            self._previous_zones = raw_zones
         self._tick += 1
         self._previous_known = len(known_boxes)
-        self._previous_zones = zones_key
         self._previous_rules = rules_key
 
         min_conf = primary.confidence if primary is not None else 0.0

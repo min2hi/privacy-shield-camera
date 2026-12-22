@@ -52,7 +52,7 @@ class FaceRecognizer:
 
     def __init__(
         self,
-        threshold: float = 1.1,
+        threshold: float = 1.04,
         model_dir: str | Path = "models",
         registered_face_path: str | Path = "configs/registered_face.npy",
         legacy_template_path: Path | None = None,
@@ -708,22 +708,26 @@ class FaceRecognizer:
 
         try:
             candidates: list[np.ndarray] = []
-            emb_crop = self.extract_embedding(face_crop)
-            if emb_crop is not None:
-                candidates.append(emb_crop)
-                is_matched_crop, dist_crop = self.verify_face(emb_crop)
-                # Nếu khớp rõ ràng ngay từ probe đầu tiên thì xác nhận liveness và trả về tức thì
-                if is_matched_crop and dist_crop < self.threshold * 0.88:
-                    return _confirm_owner_liveness(dist_crop)
-
             face_obj = face.get("face_object")
             emb_aligned: np.ndarray | None = None
+            dist_aligned = 999.0
             if face_obj is not None:
                 aligned_img = self.align_face(frame, face_obj)
                 if aligned_img is not None:
                     emb_aligned = self.extract_embedding(aligned_img)
                     if emb_aligned is not None:
                         candidates.append(emb_aligned)
+                        is_matched_aligned, dist_aligned = self.verify_face(emb_aligned)
+                        if is_matched_aligned and dist_aligned < self.threshold * 0.88:
+                            return _confirm_owner_liveness(dist_aligned)
+
+            emb_crop = self.extract_embedding(face_crop)
+            if emb_crop is not None:
+                if emb_aligned is None or dist_aligned < self.threshold * 1.12:
+                    candidates.append(emb_crop)
+                    is_matched_crop, dist_crop = self.verify_face(emb_crop)
+                    if is_matched_crop and dist_crop < self.threshold * 0.85:
+                        return _confirm_owner_liveness(dist_crop)
 
             # Tổ hợp trung bình cầu (Geodesic Fusion) giữa Crop và Aligned để giảm nhiễu góc nghiêng
             if emb_crop is not None and emb_aligned is not None:
