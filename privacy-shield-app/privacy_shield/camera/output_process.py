@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import contextlib
 import ctypes
 import multiprocessing
 import os
@@ -83,7 +84,8 @@ def _camera_process(connection, buffer, width, height, fps, backend, generation_
     except (BrokenPipeError, EOFError):
         pass
     except Exception as exc:
-        connection.send((False, str(exc)))
+        with contextlib.suppress(BrokenPipeError, EOFError, OSError):
+            connection.send((False, str(exc)))
     finally:
         try:
             output.close()
@@ -103,25 +105,41 @@ class ProcessVirtualCameraOutput:
         self._connection: Connection | Any | None = None
         self._frame: np.ndarray | None = None
         self._generation_source = None
+        self._cancelled = False
 
     def bind_generation(self, source):
         self._generation_source = source
 
+    def abort(self) -> None:
+        self._cancelled = True
+        self._dispose()
+
     def _receive(self, timeout: float):
-        connection = self._connection
-        if connection is None:
-            raise RuntimeError("Virtual-camera worker is not open")
-        if not connection.poll(timeout):
-            raise TimeoutError("Virtual-camera worker did not respond in time")
+        deadline = time.perf_counter() + timeout
+        while True:
+            if self._cancelled:
+                raise RuntimeError("Virtual-camera worker cancelled")
+            connection = self._connection
+            if connection is None:
+                raise RuntimeError("Virtual-camera worker is not open")
+            remaining = deadline - time.perf_counter()
+            if remaining <= 0:
+                raise TimeoutError("Virtual-camera worker did not respond in time")
+            try:
+                if connection.poll(min(0.2, remaining)):
+                    break
+            except (OSError, EOFError) as exc:
+                raise RuntimeError("Virtual-camera worker pipe closed") from exc
         try:
             success, detail = connection.recv()
-        except EOFError as exc:
+        except (OSError, EOFError) as exc:
             raise RuntimeError("Virtual-camera worker exited unexpectedly") from exc
         if not success:
             raise CameraBackendError(detail)
         return detail
 
     def open(self):
+        self._cancelled = False
         context = multiprocessing.get_context("spawn")
         parent, child = context.Pipe()
         buffer = context.RawArray("B", self.height * self.width * 3)

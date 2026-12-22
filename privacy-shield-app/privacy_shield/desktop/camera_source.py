@@ -112,9 +112,9 @@ class QtCameraSource(QObject):
         if formats:
             preferred = min(
                 formats, key=lambda fmt: (
-                    max(0, fps - fmt.maxFrameRate()),
+                    max(0.0, fps - 0.5 - fmt.maxFrameRate()),
                     abs(width - fmt.resolution().width()) + abs(height - fmt.resolution().height()),
-                    abs(fps - fmt.maxFrameRate()),
+                    abs(fps - round(fmt.maxFrameRate())),
                 ),
             )
             self.camera.setCameraFormat(preferred)

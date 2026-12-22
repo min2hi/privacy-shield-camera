@@ -50,12 +50,17 @@ class SemanticFilterTuning:
     # Confident, not-too-large proposals may rely on blurred text (motion).
     motion_relaxed_confidence: float = 0.74
     motion_relaxed_max_area: float = 0.35
-    # Invariant A: ID-1 cards are not dark portrait/square/widescreen multi-row boards or monitors.
+    # Invariant A: ID-1 cards are not dark portrait/square/widescreen multi-row boards, monitors, or square calendars.
     menu_board_min_area: float = 0.05
     menu_board_min_aspect: float = 0.40
     menu_board_max_aspect: float = 2.40
     menu_board_min_rows: int = 5
     menu_board_max_median: float = 80.0
+    square_grid_min_area: float = 0.08
+    square_grid_min_aspect: float = 0.85
+    square_grid_max_aspect: float = 1.18
+    square_grid_min_rows: int = 3
+    square_grid_min_span_ratio: float = 0.55
     # Invariant B: tall slabs must carry text across the whole card body.
     slab_min_area: float = 0.10
     slab_min_height_factor: float = 1.05
@@ -66,10 +71,11 @@ class SemanticFilterTuning:
     unselected_suppression_confidence: float = 0.72
     unselected_dominance_margin: float = 0.15
     cross_class_iou: float = 0.55
-    # Unselected 'cell phone' boxes suppress overlapping card/document hallucinations.
+    # Unselected 'cell phone' boxes suppress overlapping card/document hallucinations without dropping smaller cards on a phone.
     unselected_phone_confidence: float = 0.25
-    unselected_phone_iou: float = 0.40
+    unselected_phone_iou: float = 0.47
     unselected_phone_cover_ratio: float = 0.75
+    unselected_phone_min_area_ratio: float = 0.52
     # Electronic monitor/laptop screens ('tv', 'laptop') are never paper cards/documents.
     unselected_screen_confidence: float = 0.45
     unselected_screen_iou: float = 0.50

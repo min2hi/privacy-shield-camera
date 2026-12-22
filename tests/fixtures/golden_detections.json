@@ -12073,17 +12073,6 @@
     {
      "class_name": "id_card",
      "bbox": [
-      764,
-      148,
-      880,
-      317
-     ],
-     "confidence": 0.3544,
-     "source": "heuristic"
-    },
-    {
-     "class_name": "id_card",
-     "bbox": [
       56,
       103,
       242,
@@ -12365,17 +12354,6 @@
      ],
      "confidence": 0.9514,
      "source": "model"
-    },
-    {
-     "class_name": "id_card",
-     "bbox": [
-      716,
-      105,
-      960,
-      369
-     ],
-     "confidence": 0.5673,
-     "source": "heuristic"
     },
     {
      "class_name": "id_card",
@@ -15033,9 +15011,9 @@
     {
      "class_name": "id_card",
      "bbox": [
-      89,
+      95,
       28,
-      496,
+      502,
       510
      ],
      "confidence": 0.82,
@@ -15046,9 +15024,37 @@
     {
      "class_name": "id_card",
      "bbox": [
-      89,
+      90,
       28,
-      496,
+      502,
+      510
+     ],
+     "confidence": 0.82,
+     "source": "model"
+    }
+   ]
+  },
+  {
+   "raw": [
+    {
+     "class_name": "id_card",
+     "bbox": [
+      95,
+      28,
+      505,
+      510
+     ],
+     "confidence": 0.82,
+     "source": "text_cluster"
+    }
+   ],
+   "masks": [
+    {
+     "class_name": "id_card",
+     "bbox": [
+      91,
+      28,
+      505,
       510
      ],
      "confidence": 0.82,
@@ -15089,9 +15095,9 @@
     {
      "class_name": "id_card",
      "bbox": [
-      89,
+      95,
       28,
-      496,
+      502,
       510
      ],
      "confidence": 0.82,
@@ -15102,9 +15108,9 @@
     {
      "class_name": "id_card",
      "bbox": [
-      89,
+      90,
       28,
-      496,
+      502,
       510
      ],
      "confidence": 0.82,
@@ -15117,9 +15123,9 @@
     {
      "class_name": "id_card",
      "bbox": [
-      89,
+      95,
       28,
-      496,
+      505,
       510
      ],
      "confidence": 0.82,
@@ -15130,37 +15136,9 @@
     {
      "class_name": "id_card",
      "bbox": [
-      89,
+      91,
       28,
-      496,
-      510
-     ],
-     "confidence": 0.82,
-     "source": "model"
-    }
-   ]
-  },
-  {
-   "raw": [
-    {
-     "class_name": "id_card",
-     "bbox": [
-      89,
-      28,
-      496,
-      510
-     ],
-     "confidence": 0.82,
-     "source": "text_cluster"
-    }
-   ],
-   "masks": [
-    {
-     "class_name": "id_card",
-     "bbox": [
-      89,
-      28,
-      496,
+      505,
       510
      ],
      "confidence": 0.82,

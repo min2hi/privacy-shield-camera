@@ -265,8 +265,12 @@ class OnnxTextDetector:
             return [], []
 
         orients = self._estimate_scharr_text_orientations(frame, known_boxes, excluded_zones)
-        orient = orients[0] if orients else None
-        resized = cv2.resize(frame, (_CLOSEUP_W, _CLOSEUP_H), interpolation=cv2.INTER_LINEAR)
+        orient = next(
+            (cand for cand in orients if not cand.is_dark_surface and 14.0 <= abs(cand.angle_deg) <= 76.0),
+            None,
+        )
+        cw_buf, ch_buf = (_CLOSEUP_H, _CLOSEUP_W) if fh > fw else (_CLOSEUP_W, _CLOSEUP_H)
+        resized = cv2.resize(frame, (cw_buf, ch_buf), interpolation=cv2.INTER_LINEAR)
         prob = self._run_map(resized)
         max_p = float(prob.max())
         clusters: list[tuple[int, int, int, int]] = []
@@ -281,12 +285,7 @@ class OnnxTextDetector:
                     frame, prob, binary, excluded_zones, known_boxes, vertical_text=True
                 )
 
-        if (
-            not clusters
-            and orient is not None
-            and not orient.is_dark_surface
-            and 14.0 <= abs(orient.angle_deg) <= 76.0
-        ):
+        if not clusters and orient is not None:
             mat_full = cv2.getRotationMatrix2D((orient.cx, orient.cy), orient.angle_deg, 1.0)
             mat_full[0, 2] += fw / 2.0 - orient.cx
             mat_full[1, 2] += fh / 2.0 - orient.cy
@@ -297,7 +296,7 @@ class OnnxTextDetector:
                 flags=cv2.INTER_LINEAR,
                 borderMode=cv2.BORDER_REPLICATE,
             )
-            rot_resized = cv2.resize(rot_frame, (_CLOSEUP_W, _CLOSEUP_H), interpolation=cv2.INTER_LINEAR)
+            rot_resized = cv2.resize(rot_frame, (cw_buf, ch_buf), interpolation=cv2.INTER_LINEAR)
             rot_prob = self._run_map(rot_resized)
             if float(rot_prob.max()) >= 0.42:
                 inv_full = cv2.invertAffineTransform(mat_full)
@@ -348,20 +347,21 @@ class OnnxTextDetector:
         vertical_text: bool,
     ) -> list[tuple[int, int, int, int]]:
         fh, fw = frame.shape[:2]
+        ph, pw = prob.shape[:2]
         kernel = cv2.getStructuringElement(cv2.MORPH_RECT, (1, 9) if vertical_text else (9, 1))
         merged = cv2.dilate(binary, kernel, iterations=1)
         num_cc, _, stats, _ = cv2.connectedComponentsWithStats(merged, connectivity=8)
 
-        sx = fw / _CLOSEUP_W
-        sy = fh / _CLOSEUP_H
+        sx = fw / max(1, pw)
+        sy = fh / max(1, ph)
         lines: list[tuple[int, int, int, int]] = []
         for idx in range(1, num_cc):
             lx, ly, lw, lh, area = (int(stats[idx, k]) for k in range(5))
             if not vertical_text:
-                if area < 18 or lw < 18 or lh > _CLOSEUP_H * 0.30:
+                if area < 18 or lw < 18 or lh > ph * 0.30:
                     continue
             else:
-                if area < 18 or lh < 18 or lw > _CLOSEUP_W * 0.30:
+                if area < 18 or lh < 18 or lw > pw * 0.30:
                     continue
             line_prob = prob[ly : ly + lh, lx : lx + lw]
             active = binary[ly : ly + lh, lx : lx + lw] > 0

@@ -13,8 +13,11 @@ from privacy_shield.inference.object_detector import Detector
 from privacy_shield.inference.onnx_face_liveness import OnnxFaceLiveness
 from privacy_shield.inference.onnx_text_detector import OnnxTextDetector
 from privacy_shield.inference.onnx_yolo import OnnxYolo
+from privacy_shield.logging_config import get_logger
 from privacy_shield.privacy.pipeline import PrivacyPipeline
 from privacy_shield.storage.config import ConfigLoader
+
+logger = get_logger(__name__)
 
 
 def detector_assets(config: ConfigLoader) -> tuple[Path, Path | None]:
@@ -51,13 +54,9 @@ def detector_assets(config: ConfigLoader) -> tuple[Path, Path | None]:
     return optimized, optimized_manifest
 
 
-def build_pipeline(config: ConfigLoader) -> PrivacyPipeline:
-    # Set the process-wide OpenCV policy before model and camera workers start.
-    # Repeated short operations are slower when they wake the full pool between frames.
-    cv2.setNumThreads(1)
+def _build_pipeline_on_device(config: ConfigLoader, device: str) -> PrivacyPipeline:
     model_path, manifest_path = detector_assets(config)
     cpu_threads = config.get("model.cpu_threads", 2)
-    device = config.get("model.device", "cpu")
     phone_model = None
     if config.get("model.phone_reference") is not None:
         phone_path = config.resolve_path("model.phone_reference.path")
@@ -143,3 +142,17 @@ def build_pipeline(config: ConfigLoader) -> PrivacyPipeline:
             face_recognizer.extract_embedding(np.zeros((112, 112, 3), dtype=np.uint8))
         detector.reset_caches()
     return PrivacyPipeline(config, detector=detector, face_recognizer=face_recognizer)
+
+
+def build_pipeline(config: ConfigLoader) -> PrivacyPipeline:
+    # Set the process-wide OpenCV policy before model and camera workers start.
+    # Repeated short operations are slower when they wake the full pool between frames.
+    cv2.setNumThreads(1)
+    requested_device = str(config.get("model.device", "cpu"))
+    try:
+        return _build_pipeline_on_device(config, requested_device)
+    except (RuntimeError, OSError) as exc:
+        if requested_device != "cuda" or config.get("model.strict_cuda", False):
+            raise
+        logger.warning("CUDA initialization failed (%s); falling back to CPUExecutionProvider", exc)
+        return _build_pipeline_on_device(config, "cpu")

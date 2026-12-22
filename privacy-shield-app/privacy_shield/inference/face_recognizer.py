@@ -47,7 +47,7 @@ class FaceRecognizer:
     _last_input_size: tuple[int, int] | None = None
     _aligned_pose_embeddings: dict[int, np.ndarray]
     _enrollment_backup: tuple[list[np.ndarray | None], dict[int, np.ndarray]] | None = None
-    _gallery_cache_key: tuple[int, ...] | None = None
+    _gallery_cache_key: tuple[object, ...] | None = None
     _gallery_cache: list[np.ndarray]
 
     def __init__(
@@ -161,7 +161,10 @@ class FaceRecognizer:
             if not np.isfinite(kps).all():
                 return None
             matrix, _ = cv2.estimateAffinePartial2D(kps, cls._ARCFACE_DST, method=cv2.LMEDS)
-            if matrix is None:
+            if matrix is None or not np.isfinite(matrix).all():
+                return None
+            scale = float(np.linalg.norm(matrix[:, 0]))
+            if not (0.05 <= scale <= 20.0):
                 return None
             aligned = cv2.warpAffine(
                 frame,
@@ -625,7 +628,14 @@ class FaceRecognizer:
                 if emb is not None
             ]
             all_valid = valid + extra
-            cache_key = tuple(id(e) for e in all_valid)
+            cache_key = (
+                len(all_valid),
+                tuple(
+                    (int(e.shape[0]), float(e.flat[0]), float(e.flat[-1]), float(e.sum()))
+                    for e in all_valid
+                    if e.size > 0
+                ),
+            )
             if (
                 getattr(self, "_gallery_cache_key", None) == cache_key
                 and hasattr(self, "_gallery_cache")

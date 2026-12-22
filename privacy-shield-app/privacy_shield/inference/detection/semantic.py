@@ -97,6 +97,7 @@ class SemanticVerifier:
         base_confidence: float,
         use_cache: bool,
         raw_dark_frame: np.ndarray | None = None,
+        vetoed_boxes: list[BBox] | None = None,
     ) -> list[dict[str, Any]]:
         t = self.tuning
         height, width = source_frame.shape[:2]
@@ -137,18 +138,34 @@ class SemanticVerifier:
 
                 if cls_name in {"id_card", "credit_card"}:
                     bw, bh = max(1, x2 - x1), max(1, y2 - y1)
+                    aspect = bw / bh
+                    if (
+                        box_area > frame_area * t.square_grid_min_area
+                        and t.square_grid_min_aspect <= aspect <= t.square_grid_max_aspect
+                        and layout.horizontal_rows >= t.square_grid_min_rows
+                        and (layout.max_y_frac - layout.min_y_frac) >= t.square_grid_min_span_ratio
+                    ):
+                        if vetoed_boxes is not None:
+                            vetoed_boxes.append((x1, y1, x2, y2))
+                        continue
                     if (
                         box_area > frame_area * t.menu_board_min_area
-                        and t.menu_board_min_aspect <= bw / bh <= t.menu_board_max_aspect
+                        and t.menu_board_min_aspect <= aspect <= t.menu_board_max_aspect
                         and layout.horizontal_rows >= t.menu_board_min_rows
                     ):
                         patch = dark_ref[max(0, y1): min(height, y2), max(0, x1): min(width, x2)]
                         if patch.size > 0 and float(np.median(patch)) < t.menu_board_max_median:
+                            if vetoed_boxes is not None:
+                                vetoed_boxes.append((x1, y1, x2, y2))
                             continue
+                    has_badge_text_block = (
+                        layout.horizontal_rows >= 2 and (layout.max_y_frac - layout.min_y_frac) >= 0.18
+                    )
                     if (
-                        box_area > frame_area * t.slab_min_area
+                        not motion_relaxed
+                        and box_area > frame_area * t.slab_min_area
                         and bh > bw * t.slab_min_height_factor
-                        and not layout.spans_card_body
+                        and not (layout.spans_card_body or has_badge_text_block)
                     ):
                         continue
                 elif cls_name in {"document", "receipt"}:

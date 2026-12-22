@@ -79,28 +79,25 @@ def apply_gaussian_blur(
     roi_h, roi_w = roi.shape[:2]
 
     if min(roi_h, roi_w) >= 48 and kernel_size >= 21:
-        small_w = max(1, roi_w // 4)
-        small_h = max(1, roi_h // 4)
-        small_roi = cv2.resize(roi, (small_w, small_h), interpolation=cv2.INTER_LINEAR)
+        factor = max(4, min(roi_h, roi_w) // 24)
+        small_w = max(1, roi_w // factor)
+        small_h = max(1, roi_h // factor)
+        small_roi = cv2.resize(roi, (small_w, small_h), interpolation=cv2.INTER_AREA)
         k = max(3, (kernel_size // 4) | 1)
-        max_k = max(1, min(small_h, small_w))
-        if max_k % 2 == 0:
-            max_k -= 1
-        k = max(1, min(k, max_k))
-        blurred_small = cv2.GaussianBlur(small_roi, (k, k), 0)
+        kx = min(k, small_w if small_w % 2 == 1 else max(1, small_w - 1))
+        ky = min(k, small_h if small_h % 2 == 1 else max(1, small_h - 1))
+        blurred_small = cv2.GaussianBlur(small_roi, (max(1, kx), max(1, ky)), 0)
         frame[y1:y2, x1:x2] = cv2.resize(
             blurred_small, (roi_w, roi_h), interpolation=cv2.INTER_LINEAR
         )
         return
 
-    max_kernel = max(1, min(roi_h, roi_w))
-    if max_kernel % 2 == 0:
-        max_kernel -= 1
-    effective_kernel = min(kernel_size, max_kernel)
-    if effective_kernel % 2 == 0:
-        effective_kernel -= 1
-    effective_kernel = max(1, effective_kernel)
-    blurred = cv2.GaussianBlur(roi, (effective_kernel, effective_kernel), 0)
+    max_kx = roi_w if roi_w % 2 == 1 else max(1, roi_w - 1)
+    max_ky = roi_h if roi_h % 2 == 1 else max(1, roi_h - 1)
+    req_k = kernel_size if kernel_size % 2 == 1 else max(1, kernel_size - 1)
+    kx = max(1, min(req_k, max_kx))
+    ky = max(1, min(req_k, max_ky))
+    blurred = cv2.GaussianBlur(roi, (kx, ky), 0)
     frame[y1:y2, x1:x2] = blurred
 
 
@@ -158,36 +155,36 @@ class Masker:
         """
         processed_frame = frame.copy()
         h, w = processed_frame.shape[:2]
-        solid_boxes = []
+        solid_boxes: list[tuple[int, int, int, int]] = []
+        non_solid_ops: list[tuple[str, tuple[int, int, int, int]]] = []
 
         for det in detections:
             class_name = det["class_name"]
             bbox = det["bbox"]
-
-            # 1. Mở rộng bounding box
             expanded_box = expand_bbox(bbox, (h, w), self.expand_ratio)
 
-            # 2. Xác định phương pháp che
-            # Face detections luôn giữ mask_mode riêng (gaussian_blur cho owner, mosaic cho stranger)
-            # Override chỉ áp dụng cho object detections (card, phone, etc.)
             if class_name in CRITICAL_CLASSES or (class_name == "cell phone" and self.default_mask_mode == "solid_mask"):
                 mask_mode = "solid_mask"
-            elif class_name == "face" and det.get("mask_mode"):
-                mask_mode = det["mask_mode"]
+            elif class_name == "face":
+                mask_mode = det.get("mask_mode") or "solid_mask"
             elif self.override_mask_mode:
                 mask_mode = self.override_mask_mode
             else:
                 mask_mode = det.get("mask_mode") or self.class_mask_presets.get(class_name, self.default_mask_mode)
 
-            # 3. Áp dụng hiệu ứng
             if mask_mode == "solid_mask":
                 solid_boxes.append(expanded_box)
-            elif mask_mode == "gaussian_blur":
-                apply_gaussian_blur(processed_frame, expanded_box)
-            elif mask_mode == "mosaic":
-                apply_mosaic(processed_frame, expanded_box)
             else:
-                # Fallback mặc định
+                non_solid_ops.append((mask_mode, expanded_box))
+
+        # Zero solid regions BEFORE blur/mosaic so sensitive pixels never bleed outward into adjacent mosaic cells.
+        for box in solid_boxes:
+            apply_solid_mask(processed_frame, box)
+
+        for mask_mode, expanded_box in non_solid_ops:
+            if mask_mode == "gaussian_blur":
+                apply_gaussian_blur(processed_frame, expanded_box)
+            else:
                 apply_mosaic(processed_frame, expanded_box)
 
         for box in solid_boxes:

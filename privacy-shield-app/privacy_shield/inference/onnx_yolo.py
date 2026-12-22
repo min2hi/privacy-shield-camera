@@ -62,7 +62,7 @@ class OnnxYolo:
         height, width = frame.shape[:2]
         input_h, input_w = self.static_size or (self.image_size, self.image_size)
         gain = min(input_h / height, input_w / width)
-        resized_w, resized_h = round(width * gain), round(height * gain)
+        resized_w, resized_h = max(1, round(width * gain)), max(1, round(height * gain))
         delta_x, delta_y = input_w - resized_w, input_h - resized_h
         if self.static_size is None:
             delta_x %= self.stride

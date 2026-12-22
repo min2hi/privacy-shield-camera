@@ -55,7 +55,7 @@ class DocumentRecoveryStage:
         self._canonical: list[dict[str, Any]] = []
         self._previous_known = 0
         self._previous_zones: tuple[BBox, ...] = ()
-        self._previous_rules: tuple[str, ...] = ()
+        self._previous_rules: tuple[object, ...] = ()
 
     def detect(
         self,
@@ -75,11 +75,15 @@ class DocumentRecoveryStage:
             return []
         t = self.tuning
         all_known = list(known)
-        known_boxes = list({*semantic_boxes, *(d["bbox"] for d in all_known)})
+        non_qr_known_boxes = [d["bbox"] for d in all_known if d.get("class_name") != "qr_code"]
+        known_boxes = list({*semantic_boxes, *non_qr_known_boxes})
         zones_key = tuple((int(z[0]), int(z[1]), int(z[2]), int(z[3])) for z in excluded_zones)
-        rules_key = tuple(active)
+        conf_key = (round(primary.confidence, 4), round(primary.iou, 4)) if primary is not None else None
+        rules_key: tuple[object, ...] = (*active, conf_key)
+        has_active_recovery = bool(self._clusters or self._canonical)
         if (
             scene_changed
+            or has_active_recovery
             or self._tick % t.refresh_interval == 0
             or len(known_boxes) < self._previous_known
             or zones_key != self._previous_zones
@@ -93,9 +97,12 @@ class DocumentRecoveryStage:
         self._previous_zones = zones_key
         self._previous_rules = rules_key
 
+        min_conf = primary.confidence if primary is not None else 0.0
         found: list[dict[str, Any]] = []
         for candidate in self._canonical:
-            if not any(calculate_iou(candidate["bbox"], k["bbox"]) >= t.known_iou for k in all_known):
+            if float(candidate["confidence"]) < min_conf:
+                continue
+            if not self._canonical_explained(candidate["bbox"], all_known):
                 found.append(dict(candidate))
                 all_known.append(candidate)
 
@@ -107,12 +114,30 @@ class DocumentRecoveryStage:
                 })
         return found
 
+    def _canonical_explained(self, box: BBox, known: Sequence[dict[str, Any]]) -> bool:
+        cx1, cy1, cx2, cy2 = box
+        area = max(1, (cx2 - cx1) * (cy2 - cy1))
+        for item in known:
+            kx1, ky1, kx2, ky2 = item["bbox"]
+            inter = max(0, min(cx2, kx2) - max(cx1, kx1)) * max(0, min(cy2, ky2) - max(cy1, ky1))
+            if item.get("class_name") == "qr_code":
+                if inter / area >= 0.80:
+                    return True
+                continue
+            if calculate_iou(box, item["bbox"]) >= self.tuning.known_iou:
+                return True
+        return False
+
     def _explained(self, box: BBox, known: Sequence[dict[str, Any]]) -> bool:
         cx1, cy1, cx2, cy2 = box
         area = max(1, (cx2 - cx1) * (cy2 - cy1))
         for item in known:
             kx1, ky1, kx2, ky2 = item["bbox"]
             inter = max(0, min(cx2, kx2) - max(cx1, kx1)) * max(0, min(cy2, ky2) - max(cy1, ky1))
+            if item.get("class_name") == "qr_code":
+                if inter / area >= 0.80:
+                    return True
+                continue
             if inter / area >= self.tuning.known_cover_ratio or calculate_iou(box, item["bbox"]) >= self.tuning.known_iou:
                 return True
         return False
@@ -215,6 +240,8 @@ class DocumentRecoveryStage:
             for hit in verified:
                 if hit["class_name"] not in active_set:
                     continue
+                if float(hit["confidence"]) < primary.learned_confidence.get(hit["class_name"], 0.0):
+                    continue
                 if (
                     not orient.is_dark_surface and abs(phi) <= t.upright_angle
                     and float(hit["confidence"]) < max(t.upright_min_confidence, primary.confidence)
@@ -235,10 +262,28 @@ class DocumentRecoveryStage:
                     fy2 = min(fh, int(np.ceil(y2 * inv_sy)))
                 if fx2 <= fx1 or fy2 <= fy1:
                     continue
-                if orient.is_dark_surface and (fx2 - fx1) * (fy2 - fy1) > frame_area * t.dark_surface_max_area:
+                fbw, fbh = fx2 - fx1, fy2 - fy1
+                if (
+                    inv_mat is not None
+                    and hit["class_name"] in {"id_card", "credit_card"}
+                    and fbw * fbh > frame_area * sem_t.square_grid_min_area
+                    and sem_t.square_grid_min_aspect <= (fbw / fbh) <= sem_t.square_grid_max_aspect
+                ):
+                    orig_layout = self.verifier.cached_layout(text_detector, frame, (fx1, fy1, fx2, fy2))
+                    if (
+                        orig_layout is not None
+                        and orig_layout.horizontal_rows >= sem_t.square_grid_min_rows
+                        and (orig_layout.max_y_frac - orig_layout.min_y_frac) >= sem_t.square_grid_min_span_ratio
+                    ):
+                        continue
+                if orient.is_dark_surface and fbw * fbh > frame_area * t.dark_surface_max_area:
                     continue
                 ccx, ccy = (fx1 + fx2) // 2, (fy1 + fy2) // 2
-                if any(ex1 <= ccx <= ex2 and ey1 <= ccy <= ey2 for ex1, ey1, ex2, ey2 in excluded_zones):
+                verified_card = (
+                    hit["class_name"] in {"id_card", "credit_card"}
+                    and float(hit["confidence"]) >= max(0.55, primary.confidence)
+                )
+                if not verified_card and any(ex1 <= ccx <= ex2 and ey1 <= ccy <= ey2 for ex1, ey1, ex2, ey2 in excluded_zones):
                     hsv = cv2.cvtColor(frame[fy1:fy2, fx1:fx2], cv2.COLOR_BGR2HSV)
                     bright_paper = (
                         float(np.median(hsv[:, :, 2])) >= t.excluded_zone_min_value

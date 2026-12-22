@@ -14,6 +14,8 @@ MOTION_INPUT_SIDE = 480
 
 def motion_image(frame: np.ndarray) -> np.ndarray:
     height, width = frame.shape[:2]
+    if height < 1 or width < 1:
+        return np.zeros((1, 1), dtype=np.uint8)
     factor = min(1.0, MOTION_INPUT_SIDE / max(width, height))
     resized = cv2.resize(frame, (max(1, round(width * factor)), max(1, round(height * factor))),
                          interpolation=cv2.INTER_AREA) if factor < 1 else frame

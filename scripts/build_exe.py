@@ -162,12 +162,15 @@ def main():
     subprocess.run(command, cwd=ROOT, check=True, env=env)
     if args.gpu:
         internal_dir = destination / name / "_internal"
+        prune_non_runtime = shutil.ignore_patterns("include", "lib", "__pycache__", "*tensorrt*")
         nvidia_src = gpu_runtime / "nvidia"
         if nvidia_src.is_dir():
-            shutil.copytree(nvidia_src, internal_dir / "nvidia", dirs_exist_ok=True)
+            shutil.copytree(nvidia_src, internal_dir / "nvidia", dirs_exist_ok=True, ignore=prune_non_runtime)
         ort_capi_src = gpu_runtime / "onnxruntime" / "capi"
         if ort_capi_src.is_dir():
-            shutil.copytree(ort_capi_src, internal_dir / "onnxruntime" / "capi", dirs_exist_ok=True)
+            shutil.copytree(
+                ort_capi_src, internal_dir / "onnxruntime" / "capi", dirs_exist_ok=True, ignore=prune_non_runtime
+            )
     print(destination / name / f"{name}.exe")
 
 

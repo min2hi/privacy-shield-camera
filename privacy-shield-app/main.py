@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import multiprocessing
+import os
 import sys
 from contextlib import nullcontext
 from pathlib import Path
@@ -97,7 +98,11 @@ def main() -> int:
     if args.check_camera_output:
         return check_camera_output(args.config)
 
-    setup_logging()
+    log_file: Path | None = None
+    if not args.verify_demo:
+        base_dir = Path(os.environ["LOCALAPPDATA"]) if os.environ.get("LOCALAPPDATA") else Path.home() / ".local" / "share"
+        log_file = base_dir / "PrivacyShieldCamera" / "logs" / "privacy_shield.log"
+    setup_logging(log_file=log_file)
     configure_windows_app_id()
     app = QApplication(sys.argv)
     app.setWindowIcon(load_app_icon())
@@ -130,6 +135,11 @@ def main() -> int:
             return result if verification is None or verification() else 2
         finally:
             if window is not None:
+                window._save_settings()
+                if window.worker is not None:
+                    window._restart_pending = False
+                    window._stop_camera()
+                    window.worker.wait(5000)
                 window.deleteLater()
                 QCoreApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)
             app.shutdown()

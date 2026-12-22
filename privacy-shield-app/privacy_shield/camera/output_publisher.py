@@ -30,6 +30,7 @@ class OutputPublisher:
         self._cover_required = False
         self._urgent = False
         self._status = ("stopped", "")
+        self._opening: object | None = None
 
     @property
     def status(self) -> tuple[str, str]:
@@ -37,6 +38,7 @@ class OutputPublisher:
             return self._status
 
     def configure(self, revision: int, *, enabled=None, cover=False):
+        abort_target = None
         with self._condition:
             if self._shutdown:
                 return
@@ -47,6 +49,8 @@ class OutputPublisher:
             if enabled is not None and enabled != self._enabled:
                 self._enabled = enabled
                 self._status = ("opening" if enabled else "stopping", "")
+                if not enabled:
+                    abort_target, self._opening = self._opening, None
             if self._enabled and cover:
                 self._cover_required = True
                 self._status = ("cover_pending", "")
@@ -54,6 +58,8 @@ class OutputPublisher:
                 self._thread = threading.Thread(target=self._run, name="virtual-camera-output", daemon=True)
                 self._thread.start()
             self._condition.notify()
+        if abort_target is not None:
+            self._abort_opening(abort_target)
 
     def submit(self, frame, revision: int, captured_at: float):
         with self._condition:
@@ -73,7 +79,10 @@ class OutputPublisher:
                 self._status = ("stopping", "")
             self._enabled = False
             self._latest = None
+            abort_target, self._opening = self._opening, None
             self._condition.notify()
+        if abort_target is not None:
+            self._abort_opening(abort_target)
 
     def wait_closed(self, timeout: float):
         if self._thread is not None:
@@ -128,16 +137,32 @@ class OutputPublisher:
                     continue
 
                 if output is None:
+                    candidate = None
                     try:
-                        output = self._factory()
-                        bind_generation = getattr(output, "bind_generation", None)
+                        candidate = self._factory()
+                        with self._condition:
+                            if not self._enabled or self._shutdown:
+                                self._close(candidate)
+                                continue
+                            self._opening = candidate
+                        bind_generation = getattr(candidate, "bind_generation", None)
                         if bind_generation is not None:
                             bind_generation(self._generation)
-                        output.open()
+                        candidate.open()
+                        with self._condition:
+                            self._opening = None
+                            if not self._enabled or self._shutdown:
+                                self._close(candidate)
+                                continue
+                        output = candidate
                         due = 0.0
                     except Exception as exc:
-                        self._fail("Không mở được camera ảo. Kiểm tra driver và ứng dụng đang giữ thiết bị.", exc)
-                        self._close(output)
+                        with self._condition:
+                            self._opening = None
+                            cancelled = not self._enabled or self._shutdown
+                        if not cancelled:
+                            self._fail("Không mở được camera ảo. Kiểm tra driver và ứng dụng đang giữ thiết bị.", exc)
+                        self._close(candidate)
                         output = None
                     continue
 
@@ -188,6 +213,17 @@ class OutputPublisher:
             return send_before(frame, deadline)
         output.send_bgr(frame)
         return True
+
+    @staticmethod
+    def _abort_opening(output) -> None:
+        abort = getattr(output, "abort", None)
+        if callable(abort):
+            try:
+                abort()
+                return
+            except Exception:
+                logger.exception("Could not abort opening virtual-camera backend")
+        OutputPublisher._close(output)
 
     @staticmethod
     def _close(output):

@@ -84,7 +84,7 @@ QComboBox::drop-down {{
     border-top-right-radius: 9px; border-bottom-right-radius: 9px;
 }}
 QComboBox::down-arrow {{
-    image: url({_CHEVRON_ICON}); width: 13px; height: 13px; margin-right: 6px;
+    image: url("{_CHEVRON_ICON}"); width: 13px; height: 13px; margin-right: 6px;
 }}
 QSpinBox {{ padding-right: 28px; }}
 QSpinBox::up-button {{
@@ -95,8 +95,8 @@ QSpinBox::down-button {{
     subcontrol-origin: border; subcontrol-position: bottom right; width: 24px;
     border: none; background: transparent; margin-bottom: 2px;
 }}
-QSpinBox::up-arrow {{ image: url({_CHEVRON_UP_ICON}); width: 11px; height: 11px; }}
-QSpinBox::down-arrow {{ image: url({_CHEVRON_ICON}); width: 11px; height: 11px; }}
+QSpinBox::up-arrow {{ image: url("{_CHEVRON_UP_ICON}"); width: 11px; height: 11px; }}
+QSpinBox::down-arrow {{ image: url("{_CHEVRON_ICON}"); width: 11px; height: 11px; }}
 QPushButton:hover, QComboBox:hover, QSpinBox:hover {{
     background: #294036; border-color: #7ab998;
 }}
@@ -169,7 +169,7 @@ QCheckBox::indicator {{
 }}
 QCheckBox::indicator:hover {{ border-color: #84c7a4; background: #1b2d26; }}
 QCheckBox::indicator:checked {{
-    background: #84d6ab; border-color: #9be4be; image: url({_CHECK_ICON});
+    background: #84d6ab; border-color: #9be4be; image: url("{_CHECK_ICON}");
 }}
 QCheckBox::indicator:disabled {{
     background: #17231e; border-color: #2b3c35;
